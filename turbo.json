@@ -18,6 +18,11 @@
         "!.next/cache/**",
         "dist/**",
         "storybook-static/**"
+      ],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "CRON_SECRET",
+        "API_URL"
       ]
     },
     "dev": {
