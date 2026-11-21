@@ -114,6 +114,10 @@ function parseNearbyList($: cheerio.CheerioAPI): ScrapedStation[] {
  * Loads the first station's page and reads both its own price and its "nearby stations" list, which together
  * usually cover every station. Any station still missing is read from its own page, which has no distance.
  */
+
+// mbenzin API key bude na: https://www.mbenzin.cz/klic/O1tXAHfAaiwe8MCqPawPyRkU
+
+
 export async function scrapeStations(): Promise<ScrapedStation[]> {
   const [firstUrl] = STATION_URLS;
   const $ = await fetchPage(firstUrl!);

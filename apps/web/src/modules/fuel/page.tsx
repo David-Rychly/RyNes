@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { CardBoundary } from "@/components/states/card-boundary";
+import { fetchPricesNow } from "./actions";
 import { fetchGasPriceHistory, fetchGasStations } from "./api";
+import { FetchNow } from "./components/fetch-now";
 import { FuelPrices, FuelPricesSkeleton } from "./components/fuel-prices";
 import { PriceHistory, PriceHistorySkeleton } from "./components/price-history";
 import { toDailyPrices } from "./lib";
@@ -25,11 +27,14 @@ export default function FuelPage() {
 
   return (
     <section className="flex flex-col gap-8">
-      <div className="flex items-center gap-4">
-        <span className="grid size-13 place-items-center rounded-md bg-primary-soft text-primary">
-          <Icon className="size-6" strokeWidth={1.75} />
-        </span>
-        <h1 className="type-h1">{fuelModule.name}</h1>
+      <div className="flex max-w-4xl flex-wrap items-start justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="grid size-13 place-items-center rounded-md bg-primary-soft text-primary">
+            <Icon className="size-6" strokeWidth={1.75} />
+          </span>
+          <h1 className="type-h1">{fuelModule.name}</h1>
+        </div>
+        <FetchNow action={fetchPricesNow} />
       </div>
 
       <div className="flex max-w-4xl flex-col gap-6">

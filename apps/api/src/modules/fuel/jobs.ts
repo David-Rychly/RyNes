@@ -18,12 +18,9 @@ export const fetchPricesJob: RequestHandler = async (req, res) => {
   try {
     res.json(await fuelService.fetchAndStorePrices());
   } catch (err) {
-    // The price site refused us: say so plainly in the cron log instead of a generic 500.
-    if (err instanceof BrowserCheckError) {
-      console.error(err.message);
-      res.status(502).json({ error: err.message });
-      return;
-    }
-    throw err;
+    // Say why plainly, in the cron log and to the manual "Fetch now" button, instead of a generic 500.
+    console.error(err);
+    const message = err instanceof Error ? err.message : String(err);
+    res.status(err instanceof BrowserCheckError ? 502 : 500).json({ error: message });
   }
 };
