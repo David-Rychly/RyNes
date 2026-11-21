@@ -17,8 +17,8 @@
     "lint": "eslint ."
   },
   "peerDependencies": {
-    "react": "^19",
-    "react-dom": "^19"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@repo/config": "workspace:*",
