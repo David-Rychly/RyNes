@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk, Geist_Mono, Onest } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DEFAULT_SCHEME, SCHEME_SCRIPT } from "@repo/ui/schemes";
 import "./globals.css";
 
@@ -44,7 +47,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Applies the saved color scheme before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: SCHEME_SCRIPT }} />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        {/* Page views and real-device load times, reported to Vercel. Cookieless; nothing is sent in local dev.
+            Suspense because they read the current route, which keeps the rest of the layout static. */}
+        <Suspense fallback={null}>
+          <Analytics />
+          <SpeedInsights />
+        </Suspense>
+      </body>
     </html>
   );
 }
