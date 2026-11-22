@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { SkeletonCard } from "@repo/ui/components/skeleton";
-import { Greeting, TodayDate } from "@/components/shell/greeting";
+import { GreetingBoundary, GreetingHeading, GreetingSkeleton, TodayDate } from "@/components/shell/greeting";
 import { CardBoundary } from "@/components/states/card-boundary";
 import { UserGreeting } from "@/core/auth/account";
 import { DASHBOARD_CARDS } from "@/modules/dashboard";
@@ -21,11 +21,13 @@ export default function Dashboard() {
         <span className="type-label text-subtle">
           <TodayDate />
         </span>
-        <h1 className="type-display text-[44px] leading-[44px] tracking-[-0.035em] text-balance sm:text-[72px] sm:leading-[70px]">
-          <Suspense fallback={<Greeting />}>
-            <UserGreeting />
+        <GreetingBoundary>
+          <Suspense fallback={<GreetingSkeleton />}>
+            <GreetingHeading>
+              <UserGreeting />
+            </GreetingHeading>
           </Suspense>
-        </h1>
+        </GreetingBoundary>
       </section>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
