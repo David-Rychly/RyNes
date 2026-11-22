@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { AppHeader } from "./app-header";
+import { DensityPicker } from "./density-picker";
 import { FullPageMenu } from "./full-page-menu";
-import { Greeting, GreetingHeading, GreetingSkeleton, TodayDate } from "./greeting";
 import { Logo } from "./logo";
 import { SchemePicker } from "./scheme-picker";
 import { SignedInCard, SignedInCardSkeleton } from "./signed-in-card";
+import { TodayDate } from "./today-date";
 
 const meta = {
   title: "App/Shell",
@@ -19,7 +20,7 @@ const account = <SignedInCard name="David" roleLabel="Admin" signOut={signOut} /
 
 export const Header: Story = { render: () => <AppHeader account={account} /> };
 
-/** Open it with the Menu button. The scheme picker inside it recolors this whole page. */
+/** Open it with the Menu button. */
 export const Menu: Story = { render: () => <FullPageMenu account={account} /> };
 
 /** Open it with the Menu button: the account is still loading. */
@@ -52,33 +53,27 @@ export const SignedInLoading: Story = {
 export const SchemePickerLarge: Story = { name: "Scheme picker", render: () => <SchemePicker /> };
 export const SchemePickerSmall: Story = { name: "Scheme picker · small", render: () => <SchemePicker size="sm" /> };
 
-export const Brand: Story = { name: "Logo", render: () => <Logo /> };
-
-export const Greeting_: Story = {
-  name: "Greeting",
+/** Changes the spacing for real: Auto, Roomy or Compact. */
+export const DensityPicker_: Story = {
+  name: "Spacing picker",
   render: () => (
-    <div className="flex flex-col gap-3">
-      <span className="type-label text-subtle">
-        <TodayDate />
-      </span>
-      <GreetingHeading>
-        <Greeting name="Mom" />
-      </GreetingHeading>
+    <div className="max-w-sm">
+      <DensityPicker />
     </div>
   ),
 };
 
-export const GreetingLoading: Story = {
-  name: "Greeting · loading",
-  render: () => <GreetingSkeleton />,
-};
+export const Brand: Story = { name: "Logo", render: () => <Logo /> };
 
-/** Shown when the signed-in user couldn't be loaded. */
-export const GreetingWithoutName: Story = {
-  name: "Greeting · no name",
+/** The dashboard's title: the page name with today's date under it. */
+export const PageTitle: Story = {
+  name: "Page title",
   render: () => (
-    <GreetingHeading>
-      <Greeting />
-    </GreetingHeading>
+    <header className="flex flex-col gap-1">
+      <h1 className="type-h1">Home</h1>
+      <p className="text-muted-foreground">
+        <TodayDate />
+      </p>
+    </header>
   ),
 };

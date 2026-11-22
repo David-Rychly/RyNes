@@ -8,7 +8,7 @@ import { StatCard, StatValue } from "@/components/dashboard/stat-card";
 export function FuelCard({ stations, now }: { stations: GasStation[]; now: Date }) {
   if (stations.length === 0) {
     return (
-      <StatCard label="Fuel prices" href="/fuel" linkLabel="Open Fuel prices">
+      <StatCard label="Fuel prices" href="/fuel" linkLabel="Open Fuel prices" variant="side">
         <EmptyState
           icon={<Fuel />}
           title="No prices yet"
@@ -21,7 +21,7 @@ export function FuelCard({ stations, now }: { stations: GasStation[]; now: Date 
   // Only stations from the latest update; a price left over from months ago would always look cheapest.
   const [cheapest, ...rest] = splitCurrent(stations).current;
   return (
-    <StatCard label="Fuel prices" href="/fuel" linkLabel="Open Fuel prices">
+    <StatCard label="Fuel prices" href="/fuel" linkLabel="Open Fuel prices" variant="side">
       <StatValue
         value={<span className="text-primary">{formatPrice(cheapest.price)}</span>}
         meta={
@@ -34,7 +34,7 @@ export function FuelCard({ stations, now }: { stations: GasStation[]; now: Date 
         {rest.slice(0, 3).map((s) => (
           <li
             key={s.id}
-            className="type-small flex justify-between gap-3 border-t py-2.5 first:border-t-0"
+            className="type-small flex justify-between gap-3 border-t py-row first:border-t-0"
           >
             <span className="truncate">{s.name}</span>
             <span className="type-num text-muted-foreground">{formatPrice(s.price)}</span>

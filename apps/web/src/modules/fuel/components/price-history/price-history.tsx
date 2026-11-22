@@ -19,7 +19,7 @@ export function PriceHistory({ history }: { history: PriceHistoryData }) {
 
   if (days.length === 0) {
     return (
-      <Card>
+      <Card variant="side">
         <CardHeader>
           <CardTitle>{TITLE}</CardTitle>
         </CardHeader>
@@ -36,16 +36,16 @@ export function PriceHistory({ history }: { history: PriceHistoryData }) {
   const older = days.length - shown.length;
 
   return (
-    <Card>
+    <Card variant="side">
       <CardHeader>
         <CardTitle>{TITLE}</CardTitle>
         <CardDescription>
           {days.length === 1 ? "1 day" : `${days.length} days`} of prices, newest first.
         </CardDescription>
       </CardHeader>
-      <div className="-mx-6 overflow-x-auto px-6">
+      <div className="-mx-card overflow-x-auto px-card">
         <table className="w-full text-left">
-          <thead className="type-label text-subtle">
+          <thead className="type-label text-muted-foreground">
             <tr>
               <th scope="col" className="pr-4 pb-2 font-medium">
                 Day

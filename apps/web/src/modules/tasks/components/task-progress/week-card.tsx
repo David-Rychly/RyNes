@@ -7,7 +7,7 @@ import { formatMinutes } from "../../lib";
 export function WeekCard({ stats, who }: { stats: StreakStats; who: string | null }) {
   const pct = Math.min(100, Math.round((stats.weekDone / stats.weekGoal) * 100));
   return (
-    <Card>
+    <Card variant="side">
       <CardHeader>
         <CardTitle>Last 7 days</CardTitle>
       </CardHeader>

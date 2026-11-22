@@ -31,7 +31,7 @@ export function TaskRow({
     <li
       aria-busy={pending || undefined}
       className={cn(
-        "flex items-start gap-3 border-t px-5 py-4 transition-colors first:border-t-0 hover:bg-secondary",
+        "flex items-start gap-3 border-t px-card py-row transition-colors first:border-t-0 hover:bg-secondary",
         notNow && "opacity-70",
       )}
     >

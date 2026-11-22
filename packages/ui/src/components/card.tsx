@@ -1,12 +1,25 @@
 import * as React from "react"
 import { cn } from "@repo/ui/lib/utils"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+// One main card per screen: the main thing people act on there (tick tasks, compare prices).
+// Everything else is a side card: supporting information, with a lighter fill and a hairline.
+const CARD_VARIANTS = {
+  main: "bg-card",
+  side: "border bg-surface-side",
+} as const
+
+function Card({
+  className,
+  variant = "main",
+  ...props
+}: React.ComponentProps<"div"> & { variant?: keyof typeof CARD_VARIANTS }) {
   return (
     <div
       data-slot="card"
+      data-variant={variant}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground",
+        "flex min-w-0 flex-col gap-stack rounded-lg p-card text-card-foreground",
+        CARD_VARIANTS[variant],
         className
       )}
       {...props}
@@ -31,7 +44,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("type-label text-subtle", className)}
+      className={cn("type-h3", className)}
       {...props}
     />
   )

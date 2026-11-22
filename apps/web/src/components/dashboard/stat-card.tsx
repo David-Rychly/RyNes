@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Card, CardAction, CardHeader, CardTitle } from "@repo/ui/components/card";
@@ -10,17 +10,20 @@ export function StatCard({
   label,
   href,
   linkLabel,
+  variant,
   className,
   children,
 }: {
   label: string;
   href: string;
   linkLabel: string;
+  /** "main" for the dashboard's main card, "side" for the rest. See `Card`. */
+  variant?: ComponentProps<typeof Card>["variant"];
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <Card className={className}>
+    <Card variant={variant} className={className}>
       <CardHeader>
         <CardTitle>{label}</CardTitle>
         <CardAction>

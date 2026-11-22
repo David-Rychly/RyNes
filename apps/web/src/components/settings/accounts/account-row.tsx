@@ -8,7 +8,7 @@ import { roleLabel, type AccountActions } from "./types";
 /** One person: avatar, name and email, role, and the password and remove buttons. */
 export function AccountRow({ user, isYou, actions }: { user: User; isYou: boolean; actions: AccountActions }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t py-3.5 first:border-t-0">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t py-row first:border-t-0">
       <Avatar className="size-9">
         <AvatarFallback className="text-sm">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
       </Avatar>

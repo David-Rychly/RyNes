@@ -8,7 +8,7 @@ import { formatDistance, formatPrice, formatUpdated } from "../../lib";
 export function StationRow({ station: s, old, cheapest }: { station: GasStation; old: boolean; cheapest: boolean }) {
   return (
     <tr className="border-t">
-      <td className="py-3 pr-4">
+      <td className="py-row pr-4">
         <div className="flex items-center gap-2">
           <span className="type-body-strong">{s.name}</span>
           {old ? (
@@ -22,17 +22,17 @@ export function StationRow({ station: s, old, cheapest }: { station: GasStation;
         </div>
         <div className="type-small text-muted-foreground">
           {s.street}, {s.city}
-          {s.distance !== null ? <span className="sm:hidden"> · {formatDistance(s.distance)}</span> : null}
+          {s.distance !== null ? <span className="sm:hidden">, {formatDistance(s.distance)}</span> : null}
         </div>
       </td>
-      <td className="hidden py-3 pr-4 whitespace-nowrap text-muted-foreground type-num sm:table-cell">
+      <td className="hidden py-row pr-4 whitespace-nowrap text-muted-foreground type-num sm:table-cell">
         {formatDistance(s.distance) ?? "—"}
       </td>
-      <td className="hidden py-3 pr-4 whitespace-nowrap text-muted-foreground type-num md:table-cell">
+      <td className="hidden py-row pr-4 whitespace-nowrap text-muted-foreground type-num md:table-cell">
         {formatUpdated(s.updatedAt)}
       </td>
-      <td className="hidden py-3 pr-4 text-muted-foreground type-num lg:table-cell">{s.stationId}</td>
-      <td className={cn("py-3 text-right whitespace-nowrap type-num", old && "text-subtle")}>{formatPrice(s.price)}</td>
+      <td className="hidden py-row pr-4 text-muted-foreground type-num lg:table-cell">{s.stationId}</td>
+      <td className={cn("py-row text-right whitespace-nowrap type-num", old && "text-subtle")}>{formatPrice(s.price)}</td>
     </tr>
   );
 }

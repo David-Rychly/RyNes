@@ -26,9 +26,6 @@ export function ModuleNav() {
               style={{ "--row": index } as CSSProperties}
               className="menu-row group flex items-center gap-4 border-t py-2.5 sm:gap-5 sm:py-3.5"
             >
-              <span className="type-num hidden w-7 shrink-0 text-subtle sm:block">
-                {String(index + 1).padStart(2, "0")}
-              </span>
               <span
                 className={cn(
                   "grid size-11 shrink-0 place-items-center rounded-md bg-surface-1 text-muted-foreground transition-colors group-hover:bg-primary-soft group-hover:text-primary sm:size-13",

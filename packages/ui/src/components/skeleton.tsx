@@ -37,7 +37,7 @@ function SkeletonRows({ rows = 3, className }: { rows?: number; className?: stri
   return (
     <div className={cn("flex flex-col", className)}>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 border-t py-3.5 first:border-t-0">
+        <div key={i} className="flex items-center gap-3 border-t py-row first:border-t-0">
           <Skeleton className="h-4 w-11 shrink-0" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className={cn("h-4", ROW_WIDTHS[i % ROW_WIDTHS.length])} />
@@ -49,11 +49,11 @@ function SkeletonRows({ rows = 3, className }: { rows?: number; className?: stri
   )
 }
 
-/** Card-shaped placeholder: eyebrow, headline figure, then rows. */
+/** Card-shaped placeholder: title, headline figure, then rows. */
 function SkeletonCard({ rows = 3, className }: { rows?: number; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-6", className)}>
-      <Skeleton className="h-3 w-24" />
+    <div className={cn("flex min-w-0 flex-col gap-stack rounded-lg bg-card p-card", className)}>
+      <Skeleton className="h-5 w-32" />
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-16" />
         <Skeleton className="h-3 w-40" />
@@ -63,12 +63,12 @@ function SkeletonCard({ rows = 3, className }: { rows?: number; className?: stri
   )
 }
 
-/** Placeholder for a page title block: eyebrow and heading. */
+/** Placeholder for a page title block: the title and the line under it. */
 function SkeletonHeading({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <Skeleton className="h-3 w-32" />
-      <Skeleton className="h-10 w-72 max-w-full sm:h-14 sm:w-[28rem]" />
+    <div className={cn("flex flex-col gap-2", className)}>
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-4 w-48" />
     </div>
   )
 }

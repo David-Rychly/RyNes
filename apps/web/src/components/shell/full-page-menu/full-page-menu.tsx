@@ -6,7 +6,6 @@ import { Menu, Settings, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Button } from "@repo/ui/components/button";
 import { Logo } from "../logo";
-import { SchemePicker } from "../scheme-picker";
 import { ModuleNav } from "./module-nav";
 
 /** `account`: who is signed in (a server-rendered `SignedInCard`, streamed in behind its own Suspense). */
@@ -41,16 +40,8 @@ export function FullPageMenu({ account }: { account: ReactNode }) {
               <ModuleNav />
 
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-10 sm:pt-2">
-                <section className="flex flex-col gap-4">
-                  <h2 className="type-label text-subtle">Color scheme</h2>
-                  <SchemePicker />
-                  <p className="type-small text-muted-foreground">
-                    Only changes the app for you. Everyone picks their own.
-                  </p>
-                </section>
-
                 <section className="flex flex-col gap-3">
-                  <h2 className="type-label text-subtle">Signed in</h2>
+                  <h2 className="type-label text-muted-foreground">Signed in</h2>
                   {account}
                 </section>
 

@@ -6,7 +6,5 @@
 
 /* In the app these come from next/font in layout.tsx. */
 :root {
-  --font-familjen: "Familjen Grotesk";
-  --font-onest: "Onest";
-  --font-geist-mono: "Geist Mono";
+  --font-schibsted: "Schibsted Grotesk";
 }

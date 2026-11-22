@@ -2,74 +2,150 @@
 
 /* Layer 1: design tokens, one block per color scheme. The scheme is the data-theme attribute on <html>. */
 :root, [data-theme="tide"] {
-  --fa-bg: #0c1012;
-  --fa-surface-1: #141a1d;
-  --fa-surface-2: #1c2428;
-  --fa-surface-3: #263035;
-  --fa-border: #263035;
-  --fa-border-strong: #677880;
-  --fa-text: #ecf1f2;
-  --fa-text-muted: #9eacb2;
-  --fa-text-subtle: #82929a;
-  --fa-accent: #3fd2c0;
-  --fa-accent-strong: #7ae3d6;
-  --fa-accent-soft: #3fd2c01f;
-  --fa-on-accent: #04211d;
+  --fa-bg: #0f1a20;
+  --fa-surface-side: #15222a;
+  --fa-surface-1: #1a2a33;
+  --fa-surface-2: #26363e;
+  --fa-surface-3: #32424a;
+  --fa-border: #2c4451;
+  --fa-border-strong: #778185;
+  --fa-text: #e6eef0;
+  --fa-text-muted: #9fb3ba;
+  --fa-text-subtle: #97a0a3;
+  --fa-accent: #73cfc2;
+  --fa-accent-strong: #a4e0d7;
+  --fa-accent-soft: #73cfc226;
+  --fa-on-accent: #062520;
   --fa-success: #6fd99b;
   --fa-warning: #f2c14e;
   --fa-danger: #ff8a7a;
-  --fa-scrim: #0c1012e6;
+  --fa-scrim: #0f1a20e6;
   color-scheme: dark;
 }
 [data-theme="ember"] {
-  --fa-bg: #110e0c;
-  --fa-surface-1: #1a1613;
-  --fa-surface-2: #241e1a;
-  --fa-surface-3: #302823;
-  --fa-border: #2f2823;
-  --fa-border-strong: #7d6e62;
-  --fa-text: #f3eee8;
-  --fa-text-muted: #b0a59b;
-  --fa-text-subtle: #978a7f;
-  --fa-accent: #f4a45e;
-  --fa-accent-strong: #f8c08e;
-  --fa-accent-soft: #f4a45e1f;
-  --fa-on-accent: #2b1606;
-  --fa-scrim: #110e0ce6;
+  --fa-bg: #1c1511;
+  --fa-surface-side: #241c17;
+  --fa-surface-1: #2c221c;
+  --fa-surface-2: #382e28;
+  --fa-surface-3: #443a34;
+  --fa-border: #4a392e;
+  --fa-border-strong: #807770;
+  --fa-text: #f5ebe1;
+  --fa-text-muted: #c6b19f;
+  --fa-text-subtle: #a19890;
+  --fa-accent: #f0a55f;
+  --fa-accent-strong: #f5c597;
+  --fa-accent-soft: #f0a55f26;
+  --fa-on-accent: #2c1606;
+  --fa-scrim: #1c1511e6;
   color-scheme: dark;
 }
-[data-theme="moss"] {
-  --fa-bg: #0d100c;
-  --fa-surface-1: #151a14;
-  --fa-surface-2: #1d241c;
-  --fa-surface-3: #273026;
-  --fa-border: #273026;
-  --fa-border-strong: #6c7d67;
-  --fa-text: #edf1ea;
-  --fa-text-muted: #a3b09f;
-  --fa-text-subtle: #899784;
-  --fa-accent: #a9cf7c;
-  --fa-accent-strong: #c4dfa2;
-  --fa-accent-soft: #a9cf7c1f;
-  --fa-on-accent: #182408;
-  --fa-scrim: #0d100ce6;
+[data-theme="chalk"] {
+  --fa-bg: #18221e;
+  --fa-surface-side: #1e2a25;
+  --fa-surface-1: #24322c;
+  --fa-surface-2: #303e37;
+  --fa-surface-3: #3c4943;
+  --fa-border: #3a4d44;
+  --fa-border-strong: #808782;
+  --fa-text: #eef2ea;
+  --fa-text-muted: #b0beb3;
+  --fa-text-subtle: #a3a9a3;
+  --fa-accent: #f4d873;
+  --fa-accent-strong: #f8e6a4;
+  --fa-accent-soft: #f4d87326;
+  --fa-on-accent: #2a2306;
+  --fa-scrim: #18221ee6;
   color-scheme: dark;
 }
-[data-theme="berry"] {
-  --fa-bg: #110d10;
-  --fa-surface-1: #1a1418;
-  --fa-surface-2: #241c21;
-  --fa-surface-3: #30262c;
-  --fa-border: #2f262c;
-  --fa-border-strong: #7d6a75;
-  --fa-text: #f3ecf0;
-  --fa-text-muted: #b0a0a9;
-  --fa-text-subtle: #97868f;
-  --fa-accent: #f283a5;
-  --fa-accent-strong: #f6a9c0;
-  --fa-accent-soft: #f283a51f;
-  --fa-on-accent: #2e0816;
-  --fa-scrim: #110d10e6;
+[data-theme="plum"] {
+  --fa-bg: #19141f;
+  --fa-surface-side: #201a28;
+  --fa-surface-1: #271f30;
+  --fa-surface-2: #332b3c;
+  --fa-surface-3: #3f3748;
+  --fa-border: #41354f;
+  --fa-border-strong: #7b7681;
+  --fa-text: #f0eaf6;
+  --fa-text-muted: #b8a9c8;
+  --fa-text-subtle: #99939f;
+  --fa-accent: #c8a6f3;
+  --fa-accent-strong: #dbc5f7;
+  --fa-accent-soft: #c8a6f326;
+  --fa-on-accent: #221035;
+  --fa-scrim: #19141fe6;
+  color-scheme: dark;
+}
+[data-theme="fjord"] {
+  --fa-bg: #111827;
+  --fa-surface-side: #171f30;
+  --fa-surface-1: #1c2538;
+  --fa-surface-2: #283144;
+  --fa-surface-3: #353d4f;
+  --fa-border: #313d57;
+  --fa-border-strong: #747a87;
+  --fa-text: #e9eef8;
+  --fa-text-muted: #a3aec4;
+  --fa-text-subtle: #959ba7;
+  --fa-accent: #93b6ff;
+  --fa-accent-strong: #b9d0ff;
+  --fa-accent-soft: #93b6ff26;
+  --fa-on-accent: #0b1a3d;
+  --fa-scrim: #111827e6;
+  color-scheme: dark;
+}
+[data-theme="graphite"] {
+  --fa-bg: #161719;
+  --fa-surface-side: #1d1e21;
+  --fa-surface-1: #232529;
+  --fa-surface-2: #2f3135;
+  --fa-surface-3: #3b3d40;
+  --fa-border: #393c42;
+  --fa-border-strong: #7e7e7f;
+  --fa-text: #ececec;
+  --fa-text-muted: #a9abb0;
+  --fa-text-subtle: #999a9b;
+  --fa-accent: #ff8f45;
+  --fa-accent-strong: #ffb686;
+  --fa-accent-soft: #ff8f4526;
+  --fa-on-accent: #2e1503;
+  --fa-scrim: #161719e6;
+  color-scheme: dark;
+}
+[data-theme="steel"] {
+  --fa-bg: #13181d;
+  --fa-surface-side: #191f26;
+  --fa-surface-1: #1f262e;
+  --fa-surface-2: #2b323a;
+  --fa-surface-3: #373e46;
+  --fa-border: #343f4a;
+  --fa-border-strong: #7a7f84;
+  --fa-text: #e8edf2;
+  --fa-text-muted: #a4b0bc;
+  --fa-text-subtle: #969ba0;
+  --fa-accent: #b4cbe0;
+  --fa-accent-strong: #ceddeb;
+  --fa-accent-soft: #b4cbe026;
+  --fa-on-accent: #14212e;
+  --fa-scrim: #13181de6;
+  color-scheme: dark;
+}
+[data-theme="olive"] {
+  --fa-bg: #171912;
+  --fa-surface-side: #1e2017;
+  --fa-surface-1: #24271c;
+  --fa-surface-2: #303328;
+  --fa-surface-3: #3c3f34;
+  --fa-border: #3c4130;
+  --fa-border-strong: #7f8178;
+  --fa-text: #eeefe4;
+  --fa-text-muted: #b1b39f;
+  --fa-text-subtle: #9b9c93;
+  --fa-accent: #c9d36f;
+  --fa-accent-strong: #dce2a1;
+  --fa-accent-soft: #c9d36f26;
+  --fa-on-accent: #22260a;
+  --fa-scrim: #171912e6;
   color-scheme: dark;
 }
 
@@ -97,6 +173,25 @@
   --ring: var(--fa-accent);
 }
 
+/* Density: compact on phones, roomy from 768px up. data-density on <html> fixes it either way. */
+:root {
+  --fa-space-card: 16px;
+  --fa-space-row: 8px;
+  --fa-space-stack: 14px;
+}
+@media (min-width: 768px) {
+  :root:not([data-density="compact"]) {
+    --fa-space-card: 24px;
+    --fa-space-row: 12px;
+    --fa-space-stack: 24px;
+  }
+}
+:root[data-density="roomy"] {
+  --fa-space-card: 24px;
+  --fa-space-row: 12px;
+  --fa-space-stack: 24px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -116,6 +211,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-surface-side: var(--fa-surface-side);
   --color-surface-1: var(--fa-surface-1);
   --color-surface-2: var(--fa-surface-2);
   --color-surface-3: var(--fa-surface-3);
@@ -127,24 +223,20 @@
   --color-warning: var(--fa-warning);
   --color-danger: var(--fa-danger);
   --color-scrim: var(--fa-scrim);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --shadow-float: var(--fa-shadow-float);
   /* Font variables come from next/font in apps/web/src/app/layout.tsx */
-  --font-display: var(--font-familjen), "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-sans: var(--font-onest), "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --spacing-card: var(--fa-space-card);
+  --spacing-row: var(--fa-space-row);
+  --spacing-stack: var(--fa-space-stack);
+  /* Font variables come from next/font in apps/web/src/app/layout.tsx */
+  --font-display: var(--font-schibsted), "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-schibsted), "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Type styles from the design system: use as `type-<name>`, e.g. `type-h1`, `type-label`. */
-@utility type-display {
-  font-family: var(--font-display);
-  font-size: 56px;
-  line-height: 56px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
 @utility type-menu-item {
   font-family: var(--font-display);
   font-size: 40px;
@@ -192,22 +284,20 @@
 }
 @utility type-label {
   font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 @utility type-stat {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 32px;
   line-height: 36px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 @utility type-num {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;

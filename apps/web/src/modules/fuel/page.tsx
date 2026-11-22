@@ -37,7 +37,7 @@ export default function FuelPage() {
         <FetchNow action={fetchPricesNow} />
       </div>
 
-      <div className="flex max-w-4xl flex-col gap-6">
+      <div className="flex max-w-4xl flex-col gap-stack">
         <CardBoundary label="Latest prices" title="Couldn't load fuel prices">
           <Suspense fallback={<FuelPricesSkeleton />}>
             <LatestPrices />

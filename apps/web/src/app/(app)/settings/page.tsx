@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { AccountsCard, AccountsCardSkeleton, type AccountActions } from "@/components/settings/accounts";
 import { DeviceIp, IpAddressRow, type IpState } from "@/components/settings/ip-address";
+import { DensityPicker } from "@/components/shell/density-picker";
 import { SchemePicker } from "@/components/shell/scheme-picker";
 import { CardBoundary } from "@/components/states/card-boundary";
 import { getCurrentUser } from "@/core/auth/session";
@@ -46,12 +47,23 @@ export default function SettingsPage() {
       </CardBoundary>
       <Card>
         <CardHeader>
-          <CardTitle>Color scheme</CardTitle>
-          <CardDescription>Only changes the app for you. Everyone picks their own.</CardDescription>
+          <CardTitle>Look</CardTitle>
+          <CardDescription>Only changes the app on this device. Everyone picks their own.</CardDescription>
         </CardHeader>
-        <SchemePicker />
+        <section className="flex flex-col gap-3" aria-labelledby="scheme-label">
+          <h3 id="scheme-label" className="type-label text-muted-foreground">
+            Color scheme
+          </h3>
+          <SchemePicker />
+        </section>
+        <section className="flex flex-col gap-3" aria-labelledby="density-label">
+          <h3 id="density-label" className="type-label text-muted-foreground">
+            Spacing
+          </h3>
+          <DensityPicker />
+        </section>
       </Card>
-      <Card>
+      <Card variant="side">
         <CardHeader>
           <CardTitle>IP addresses</CardTitle>
           <CardDescription>Handy when a service asks which address to allow.</CardDescription>

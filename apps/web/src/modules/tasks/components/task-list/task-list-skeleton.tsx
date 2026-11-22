@@ -12,7 +12,7 @@ export function TaskListSkeleton({ className }: { className?: string }) {
         </div>
         <Skeleton className="h-9 w-72 rounded-md" />
       </div>
-      <div className="rounded-lg border bg-card px-5 py-1">
+      <div className="rounded-lg border bg-card px-card py-1">
         <SkeletonRows rows={5} />
       </div>
     </Loading>

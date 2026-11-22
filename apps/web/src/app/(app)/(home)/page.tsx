@@ -1,8 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { SkeletonCard } from "@repo/ui/components/skeleton";
-import { GreetingBoundary, GreetingHeading, GreetingSkeleton, TodayDate } from "@/components/shell/greeting";
+import { TodayDate } from "@/components/shell/today-date";
 import { CardBoundary } from "@/components/states/card-boundary";
-import { UserGreeting } from "@/core/auth/account";
 import { DASHBOARD_CARDS } from "@/modules/dashboard";
 
 /** Each card loads and fails on its own, so one slow or broken module never blanks the dashboard. */
@@ -17,20 +16,14 @@ function CardSlot({ label, rows, children }: { label: string; rows: number; chil
 export default function Dashboard() {
   return (
     <>
-      <section className="flex flex-col gap-3">
-        <span className="type-label text-subtle">
+      <header className="flex flex-col gap-1">
+        <h1 className="type-h1">Home</h1>
+        <p className="text-muted-foreground">
           <TodayDate />
-        </span>
-        <GreetingBoundary>
-          <Suspense fallback={<GreetingSkeleton />}>
-            <GreetingHeading>
-              <UserGreeting />
-            </GreetingHeading>
-          </Suspense>
-        </GreetingBoundary>
-      </section>
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-stack md:grid-cols-2 xl:grid-cols-3">
         {DASHBOARD_CARDS.map(({ module, Card, skeletonRows }) => (
           <CardSlot key={module.id} label={module.name} rows={skeletonRows}>
             <Card />

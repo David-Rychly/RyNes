@@ -33,7 +33,7 @@ export function TasksCard({ tasks, stats, today }: { tasks: Task[]; stats: Strea
             {stats.streak}
           </span>
         }
-        meta={`${stats.streak === 1 ? "day" : "days"} in a row · ${open.length} open, ${dueThisWeek(tasks, today)} due this week`}
+        meta={`${stats.streak === 1 ? "day" : "days"} in a row, ${open.length} open, ${dueThisWeek(tasks, today)} due this week`}
       />
       {next.length === 0 ? (
         <EmptyState tone="done" title="All done" description="Nothing left to do. Enjoy the evening." />
@@ -42,7 +42,7 @@ export function TasksCard({ tasks, stats, today }: { tasks: Task[]; stats: Strea
           {next.map((t) => {
             const dl = deadlineInfo(t, today);
             return (
-              <li key={t.id} className="type-small flex justify-between gap-3 border-t py-2.5 first:border-t-0">
+              <li key={t.id} className="type-small flex justify-between gap-3 border-t py-row first:border-t-0">
                 <span className="truncate">{t.title}</span>
                 {dl ? (
                   <span

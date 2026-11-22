@@ -54,9 +54,27 @@ for (const [k, v] of Object.entries(shadcn)) out(`  --${k}: var(--fa-${v});`);
 out("}");
 out();
 
+// Spacing: compact by default, roomy from the breakpoint up unless the person fixed it with data-density.
+const density = tokens.density;
+const densityLines = (mode, indent) => density.tokens.map((t) => `${indent}--fa-space-${t.name}: ${t.value[mode]};`);
+out(`/* Density: compact on phones, roomy from ${density.breakpoint} up. data-density on <html> fixes it either way. */`);
+out(":root {");
+densityLines("compact", "  ").forEach((l) => out(l));
+out("}");
+out(`@media (min-width: ${density.breakpoint}) {`);
+out('  :root:not([data-density="compact"]) {');
+densityLines("roomy", "    ").forEach((l) => out(l));
+out("  }");
+out("}");
+out(':root[data-density="roomy"] {');
+densityLines("roomy", "  ").forEach((l) => out(l));
+out("}");
+out();
+
 out("@theme inline {");
 for (const k of Object.keys(shadcn)) out(`  --color-${k}: var(--${k});`);
 const extra = {
+  "surface-side": "surface-side",
   "surface-1": "surface-1",
   "surface-2": "surface-2",
   "surface-3": "surface-3",
@@ -76,9 +94,10 @@ for (const r of tokens.radius.tokens) {
 }
 for (const s of tokens.shadow?.tokens ?? []) out(`  --${s.name.replace(/^shadow-/, "shadow-")}: var(--fa-${s.name});`);
 out("  /* Font variables come from next/font in apps/web/src/app/layout.tsx */");
-out("  --font-display: var(--font-familjen), " + tokens.type.families.display + ";");
-out("  --font-sans: var(--font-onest), " + tokens.type.families.sans + ";");
-out("  --font-mono: var(--font-geist-mono), " + tokens.type.families.mono + ";");
+for (const t of density.tokens) out(`  --spacing-${t.name}: var(--fa-space-${t.name});`);
+out("  /* Font variables come from next/font in apps/web/src/app/layout.tsx */");
+out("  --font-display: var(--font-schibsted), " + tokens.type.families.display + ";");
+out("  --font-sans: var(--font-schibsted), " + tokens.type.families.sans + ";");
 out("}");
 out();
 
@@ -92,14 +111,25 @@ for (const group of tokens.type.groups) {
     out(`  line-height: ${s.lineHeight};`);
     out(`  font-weight: ${s.fontWeight};`);
     if (s.letterSpacing) out(`  letter-spacing: ${s.letterSpacing};`);
-    if (s.name === "label") out("  text-transform: uppercase;");
-    if (family === "mono") out("  font-variant-numeric: tabular-nums;");
+    if (s.fontVariantNumeric) out(`  font-variant-numeric: ${s.fontVariantNumeric};`);
     out("}");
   }
 }
 out();
 
 writeFileSync(new URL("src/styles/theme.css", root), lines.join("\n"));
+
+function headScript() {
+  const schemeIds = JSON.stringify(themes.map((t) => t.id));
+  const fixed = JSON.stringify(density.modes.map((m) => m.id).filter((id) => id !== "auto"));
+  return (
+    "(function(){try{var d=document.documentElement;" +
+    'function c(n){var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m&&decodeURIComponent(m[1])}' +
+    `var v=c("scheme");if(v&&${schemeIds}.indexOf(v)>-1)d.setAttribute("data-theme",v);` +
+    `var s=c("density");if(s&&${fixed}.indexOf(s)>-1)d.setAttribute("data-density",s)` +
+    "}catch(e){}})()"
+  );
+}
 
 const schemes = `// GENERATED from packages/ui/tokens.json by scripts/build-theme.mjs. Do not edit by hand.
 export const SCHEMES = ${JSON.stringify(themes.map((t) => ({ id: t.id, name: t.name })), null, 2)} as const;
@@ -114,8 +144,21 @@ export function isSchemeId(value: unknown): value is SchemeId {
   return SCHEMES.some((s) => s.id === value);
 }
 
-// Runs in <head> before first paint: applies the saved scheme so there is no flash of the default colors.
-export const SCHEME_SCRIPT = \`(function(){try{var m=document.cookie.match(/(?:^|; )\${SCHEME_COOKIE}=([^;]*)/);var v=m&&decodeURIComponent(m[1]);if(v&&${JSON.stringify(themes.map((t) => t.id))}.indexOf(v)>-1)document.documentElement.setAttribute("data-theme",v)}catch(e){}})()\`;
+export const DENSITIES = ${JSON.stringify(density.modes, null, 2)} as const;
+
+export type DensityId = (typeof DENSITIES)[number]["id"];
+
+/** Auto: compact on phones, roomy on bigger screens. It sets no data-density attribute. */
+export const DEFAULT_DENSITY: DensityId = "auto";
+
+export const DENSITY_COOKIE = "density";
+
+export function isDensityId(value: unknown): value is DensityId {
+  return DENSITIES.some((d) => d.id === value);
+}
+
+// Runs in <head> before first paint: applies the saved scheme and spacing so there is no flash of the defaults.
+export const SCHEME_SCRIPT = \`${headScript()}\`;
 `;
 writeFileSync(new URL("src/lib/schemes.ts", root), schemes);
 

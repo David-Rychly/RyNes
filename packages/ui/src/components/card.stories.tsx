@@ -29,3 +29,26 @@ export const Default: Story = {
     </Card>
   ),
 };
+
+/** Supporting information next to the main card: a lighter fill with a hairline. */
+export const Side: Story = {
+  render: () => (
+    <div className="grid max-w-2xl grid-cols-1 items-start gap-stack sm:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Home tasks</CardTitle>
+          <CardDescription>4 open, 2 due this week</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button size="sm">Pick a task for me</Button>
+        </CardFooter>
+      </Card>
+      <Card variant="side">
+        <CardHeader>
+          <CardTitle>Fuel prices</CardTitle>
+          <CardDescription>Cheapest at Shell, 42,90 Kč</CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  ),
+};

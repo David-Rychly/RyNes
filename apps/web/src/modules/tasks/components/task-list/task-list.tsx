@@ -69,7 +69,7 @@ export function TaskList({
       <Card className="gap-0 overflow-hidden p-0">
         {visible.length === 0 ? (
           <EmptyState
-            className="p-6"
+            className="p-card"
             tone={empty.done ? "done" : "start"}
             icon={<ListChecks />}
             title={empty.title}

@@ -4,7 +4,7 @@ import { Loading, Skeleton } from "@repo/ui/components/skeleton";
 export function PriceHistorySkeleton({ rows = 8 }: { rows?: number }) {
   return (
     <Loading label="Loading price history">
-      <div className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+      <div className="flex flex-col gap-stack rounded-lg bg-card p-card">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-40" />

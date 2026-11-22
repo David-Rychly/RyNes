@@ -10,7 +10,7 @@ export type IpState = { status: "loading" } | { status: "ready"; ip: string } | 
 /** One labelled IP address, in each state it can be in. */
 export function IpAddressRow({ label, hint, state }: { label: string; hint: string; state: IpState }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-t py-3.5 first:border-t-0">
+    <div className="flex items-center justify-between gap-4 border-t py-row first:border-t-0">
       <dt className="flex flex-col gap-0.5">
         <span className="type-label">{label}</span>
         <span className="type-small text-muted-foreground">{hint}</span>

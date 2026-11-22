@@ -10,7 +10,7 @@ export default function FuelLoading() {
         <Skeleton className="size-13 rounded-md" />
         <Skeleton className="h-9 w-48" />
       </Loading>
-      <div className="flex max-w-4xl flex-col gap-6">
+      <div className="flex max-w-4xl flex-col gap-stack">
         <FuelPricesSkeleton />
         <PriceHistorySkeleton />
       </div>

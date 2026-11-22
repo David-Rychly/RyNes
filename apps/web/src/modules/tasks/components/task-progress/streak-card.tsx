@@ -14,7 +14,7 @@ function streakMessage({ streak, doneToday }: StreakStats, who: string | null) {
 export function StreakCard({ stats, who }: { stats: StreakStats; who: string | null }) {
   const lastIndex = stats.days.length - 1;
   return (
-    <Card>
+    <Card variant="side">
       <CardHeader>
         <CardTitle>{who ? `${who}'s streak` : "Streak"}</CardTitle>
       </CardHeader>

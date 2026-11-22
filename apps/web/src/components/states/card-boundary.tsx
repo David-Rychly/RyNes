@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { ErrorState } from "@repo/ui/components/error-state";
 
 type Props = {
-  /** Card eyebrow, kept so the failed card is still recognisable. */
+  /** Card title, kept so the failed card is still recognisable. */
   label: string;
   /** What failed, from the user's side: "Couldn't load chores". */
   title: string;

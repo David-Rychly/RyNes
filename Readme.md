@@ -46,7 +46,7 @@ Three layers, see the [Family App Design System](https://claude.ai/artifact/AtwD
 
 Every component has a story next to it (`*.stories.tsx`). Run `pnpm storybook` and open http://localhost:6006; the toolbar switches the color scheme.
 
-The app is dark only. The user picks a color scheme (Tide, Ember, Moss, Berry); it is stored in the `scheme` cookie and applied by an inline script before first paint.
+The app is dark only. Each person picks a color scheme (Tide, Ember, Chalk, Plum, Fjord, Graphite, Steel, Olive) and a spacing (Auto, Roomy, Compact); they are stored in the `scheme` and `density` cookies on that device and applied by an inline script before first paint.
 
 ## Signing in
 

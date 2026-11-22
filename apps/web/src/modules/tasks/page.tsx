@@ -43,7 +43,7 @@ export default function TasksPage() {
       </div>
 
       {/* Streak in the first column, the picker beside it, the list below both. */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-3">
         <CardBoundary label="Streak" title="Couldn't load the streak">
           <Suspense fallback={<TaskProgressSkeleton />}>
             <Progress />

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Familjen_Grotesk, Geist_Mono, Onest } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DEFAULT_SCHEME, SCHEME_SCRIPT } from "@repo/ui/schemes";
@@ -9,19 +9,9 @@ import { ServiceWorker } from "@/components/pwa/service-worker";
 import { UpdateBanner } from "@/components/pwa/update-banner";
 import "./globals.css";
 
-const display = Familjen_Grotesk({
-  variable: "--font-familjen",
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
-});
-
-const sans = Onest({
-  variable: "--font-onest",
-  subsets: ["latin", "latin-ext"],
-});
-
-const mono = Geist_Mono({
-  variable: "--font-geist-mono",
+// One family for headings, text and numbers (with tabular figures for numbers).
+const sans = Schibsted_Grotesk({
+  variable: "--font-schibsted",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -33,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c1012",
+  themeColor: "#0f1a20",
   colorScheme: "dark",
   viewportFit: "cover",
 };
@@ -44,10 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme={DEFAULT_SCHEME}
       suppressHydrationWarning
-      className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}
+      className={`dark ${sans.variable}`}
     >
       <head>
-        {/* Applies the saved color scheme before first paint. */}
+        {/* Applies the saved color scheme and spacing before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: SCHEME_SCRIPT }} />
       </head>
       <body className="min-h-dvh">

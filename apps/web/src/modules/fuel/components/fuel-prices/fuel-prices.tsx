@@ -38,9 +38,9 @@ export function FuelPrices({ stations, now }: { stations: GasStation[]; now: Dat
           <UpdatedNote updatedAt={lastUpdate(stations)} now={now} />
         </CardDescription>
       </CardHeader>
-      <div className="-mx-6 overflow-x-auto px-6">
+      <div className="-mx-card overflow-x-auto px-card">
         <table className="w-full text-left">
-          <thead className="type-label text-subtle">
+          <thead className="type-label text-muted-foreground">
             <tr>
               <th scope="col" className="pb-2 font-medium">
                 Station

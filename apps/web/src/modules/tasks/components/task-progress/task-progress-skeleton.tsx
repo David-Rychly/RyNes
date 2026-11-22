@@ -9,7 +9,7 @@ export function TaskProgressSkeleton() {
         <Skeleton className="h-9 w-20 rounded-md" />
         <Skeleton className="h-9 w-20 rounded-md" />
       </div>
-      <div className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+      <div className="flex flex-col gap-stack rounded-lg bg-card p-card">
         <Skeleton className="h-3 w-16" />
         <Skeleton className="h-9 w-40" />
         <div className="grid grid-cols-7 gap-2">
@@ -19,7 +19,7 @@ export function TaskProgressSkeleton() {
         </div>
         <Skeleton className="h-3 w-52" />
       </div>
-      <div className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+      <div className="flex flex-col gap-stack rounded-lg bg-card p-card">
         <Skeleton className="h-3 w-20" />
         <Skeleton className="h-9 w-36" />
         <Skeleton className="h-1.5 w-full rounded-full" />

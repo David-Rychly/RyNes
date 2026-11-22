@@ -51,9 +51,9 @@ export function TaskPicker({
   }
 
   return (
-    <Card className={cn("gap-5", className)}>
+    <Card variant="side" className={cn("gap-5", className)}>
       <div className="flex flex-col gap-1">
-        <span className="type-label text-subtle">Can&apos;t decide?</span>
+        <span className="type-label text-muted-foreground">Can&apos;t decide?</span>
         <h2 id="picker-heading" className="type-h2">
           Pick a task for me
         </h2>

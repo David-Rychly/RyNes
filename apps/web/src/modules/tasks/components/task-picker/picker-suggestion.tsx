@@ -19,7 +19,7 @@ export function PickerSuggestion({
     <div aria-live="polite" className="flex min-h-40 flex-1 flex-col justify-center gap-3 rounded-md bg-secondary p-5">
       {picked ? (
         <>
-          <span className="type-label text-subtle">Try this one</span>
+          <span className="type-label text-muted-foreground">Try this one</span>
           <h3 className="type-h2">{picked.title}</h3>
           {picked.description ? <p className="text-muted-foreground">{picked.description}</p> : null}
           <ul aria-label="Why this one" className="flex flex-wrap gap-2">

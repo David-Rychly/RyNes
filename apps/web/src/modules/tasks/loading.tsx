@@ -10,7 +10,7 @@ export default function TasksLoading() {
         <Skeleton className="size-13 rounded-md" />
         <Skeleton className="h-9 w-48" />
       </Loading>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-3">
         <TaskProgressSkeleton />
         <TasksBoardSkeleton />
       </div>

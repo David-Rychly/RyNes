@@ -8,13 +8,13 @@ export function DayRow({ day, stations }: { day: Day; stations: Station[] }) {
   const cheapest = Math.min(...Object.values(day.prices));
   return (
     <tr className="border-t">
-      <th scope="row" className="py-2.5 pr-4 text-left font-normal whitespace-nowrap text-muted-foreground">
+      <th scope="row" className="py-row pr-4 text-left font-normal whitespace-nowrap text-muted-foreground">
         {day.label}
       </th>
       {stations.map((s) => {
         const price = day.prices[s.id];
         return (
-          <td key={s.id} className="py-2.5 pl-4 text-right whitespace-nowrap type-num">
+          <td key={s.id} className="py-row pl-4 text-right whitespace-nowrap type-num">
             {price === undefined ? (
               <span className="text-subtle" aria-label="No price">
                 —
