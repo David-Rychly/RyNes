@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "storybook",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "fnm env --shell powershell | Out-String | Invoke-Expression; fnm use 26 | Out-Null; pnpm storybook"
+      ],
+      "port": 6006
+    },
+    {
+      "name": "dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "fnm env --shell powershell | Out-String | Invoke-Expression; fnm use 26 | Out-Null; pnpm dev"
+      ],
+      "port": 3000
+    }
+  ]
+}

@@ -36,3 +36,5 @@ const Toaster = ({ ...props }: ToasterProps) => {
 }
 
 export { Toaster }
+// Re-exported so apps show toasts without depending on sonner themselves.
+export { toast } from "sonner"
