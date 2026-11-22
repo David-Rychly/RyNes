@@ -1,4 +1,6 @@
 {
   "extends": "@repo/config/tsconfig.base.json",
+  // DOM for Web Crypto, TextEncoder and atob (auth-token.ts), which Node and the browser both have.
+  "compilerOptions": { "lib": ["ES2023", "DOM"] },
   "include": ["src"]
 }

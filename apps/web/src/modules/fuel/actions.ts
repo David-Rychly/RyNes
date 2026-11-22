@@ -2,8 +2,8 @@
 
 import { refresh } from "next/cache";
 import { FetchPricesResult } from "@repo/shared/fuel";
-
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+import { getCurrentUser } from "@/core/auth/session";
+import { API_URL } from "@/lib/api";
 
 export type FetchNowState =
   | { status: "idle" }
@@ -15,6 +15,8 @@ export type FetchNowState =
  * set (deployments); locally the API allows the call without it.
  */
 export async function fetchPricesNow(): Promise<FetchNowState> {
+  // Anyone can post to a server action, so it checks for a session itself before using CRON_SECRET.
+  await getCurrentUser();
   const secret = process.env.CRON_SECRET;
   try {
     const res = await fetch(`${API_URL}/api/fuel/jobs/fetch-prices`, {

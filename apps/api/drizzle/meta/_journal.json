@@ -8,6 +8,13 @@
       "when": 1795269040669,
       "tag": "0000_rename_gas_prices_to_fuel_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795302392198,
+      "tag": "0001_add_users",
+      "breakpoints": true
     }
   ]
 }

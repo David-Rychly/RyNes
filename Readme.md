@@ -48,15 +48,32 @@ Every component has a story next to it (`*.stories.tsx`). Run `pnpm storybook` a
 
 The app is dark only. The user picks a color scheme (Tide, Ember, Moss, Berry); it is stored in the `scheme` cookie and applied by an inline script before first paint.
 
-## API (mock data for now)
+## Signing in
 
-- `GET /health`
-- `GET /api/family/members`
-- `POST /api/family/members` with `{ "name": "Ann", "role": "child" }`
+There's no sign-up: an admin adds everyone in Settings and picks their password. To create the first admin
+(set `JWT_SECRET` in `.env` first, see `.env.example`):
+
+```sh
+pnpm --filter api db:migrate
+pnpm --filter api user:create --name David --email you@example.com --role admin   # asks for the password
+```
+
+Deployments need the same `JWT_SECRET` in both Vercel projects (web and api).
+
+## API
+
+Everything under `/api` needs `Authorization: Bearer <token>`, except signing in and the cron job routes
+(those check `CRON_SECRET`).
+
+- `GET /health`, `GET /health/ip`
+- `POST /api/auth/login` with `{ "email", "password" }` → `{ token, user }`
+- `GET /api/users`, `POST /api/users`, `PUT /api/users/:id/password`, `DELETE /api/users/:id` (admins only)
+- `GET /api/family/members`, `POST /api/family/members` (mock data for now)
+- `GET /api/fuel/prices/latest`, `GET /api/fuel/prices`
 
 ## Roadmap
 
-1. Database: Drizzle ORM in `packages/db`, local Postgres (`infra/docker-compose.yml`), then Neon.
-2. Authentication.
+1. ~~Database: Drizzle on Neon.~~
+2. ~~Authentication.~~
 3. Move the API from Express to NestJS.
 4. PWA offline support and push notifications.

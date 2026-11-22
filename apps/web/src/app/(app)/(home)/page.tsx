@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { SkeletonCard } from "@repo/ui/components/skeleton";
 import { Greeting, TodayDate } from "@/components/shell/greeting";
 import { CardBoundary } from "@/components/states/card-boundary";
-import { currentMember } from "@/core/mock-member";
+import { UserGreeting } from "@/core/auth/account";
 import { DASHBOARD_CARDS } from "@/modules/dashboard";
 
 /** Each card loads and fails on its own, so one slow or broken module never blanks the dashboard. */
@@ -22,7 +22,9 @@ export default function Dashboard() {
           <TodayDate />
         </span>
         <h1 className="type-display text-[44px] leading-[44px] tracking-[-0.035em] text-balance sm:text-[72px] sm:leading-[70px]">
-          <Greeting name={currentMember.name} />
+          <Suspense fallback={<Greeting />}>
+            <UserGreeting />
+          </Suspense>
         </h1>
       </section>
 

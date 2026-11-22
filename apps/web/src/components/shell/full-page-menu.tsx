@@ -1,14 +1,12 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Settings, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
 import { Button } from "@repo/ui/components/button";
 import { cn } from "@repo/ui/lib/utils";
-import { currentMember } from "@/core/mock-member";
 import { MENU_ITEMS } from "@/modules/registry";
 import { Logo } from "./logo";
 import { SchemePicker } from "./scheme-picker";
@@ -17,7 +15,8 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function FullPageMenu() {
+/** `account`: who is signed in (a server-rendered `SignedInCard`, streamed in behind its own Suspense). */
+export function FullPageMenu({ account }: { account: ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -100,20 +99,7 @@ export function FullPageMenu() {
 
                 <section className="flex flex-col gap-3">
                   <h2 className="type-label text-subtle">Signed in</h2>
-                  <div className="flex items-center gap-3 rounded-lg border bg-card p-3">
-                    <Avatar className="size-10">
-                      <AvatarFallback className="bg-primary-soft text-sm text-primary-strong">
-                        {currentMember.initial}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-semibold">{currentMember.name}</div>
-                      <div className="type-small text-muted-foreground">{currentMember.role}</div>
-                    </div>
-                    <Button variant="ghost" size="sm" disabled title="Available once sign-in exists">
-                      Switch
-                    </Button>
-                  </div>
+                  {account}
                 </section>
 
                 <DialogPrimitive.Close asChild>

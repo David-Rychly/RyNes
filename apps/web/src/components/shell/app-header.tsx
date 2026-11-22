@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
 import { familyInitials } from "@/core/mock-member";
 import { FullPageMenu } from "./full-page-menu";
 import { Logo } from "./logo";
 
-export function AppHeader() {
+/** `account`: the signed-in card shown in the menu, see `FullPageMenu`. */
+export function AppHeader({ account }: { account: ReactNode }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <Logo />
@@ -15,7 +17,7 @@ export function AppHeader() {
             </Avatar>
           ))}
         </div>
-        <FullPageMenu />
+        <FullPageMenu account={account} />
       </div>
     </header>
   );

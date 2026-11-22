@@ -22,7 +22,8 @@
       "passThroughEnv": [
         "DATABASE_URL",
         "CRON_SECRET",
-        "API_URL"
+        "API_URL",
+        "JWT_SECRET"
       ]
     },
     "dev": {

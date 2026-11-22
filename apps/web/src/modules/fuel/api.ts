@@ -1,11 +1,9 @@
 import "server-only";
 import { GasStationList, type GasStation } from "@repo/shared/fuel";
-
-// Read on the server only, so the browser never talks to the API directly.
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+import { apiFetch } from "@/lib/api";
 
 async function get(path: string): Promise<GasStation[]> {
-  const res = await fetch(`${API_URL}/api/fuel${path}`);
+  const res = await apiFetch(`/api/fuel${path}`);
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return GasStationList.parse(await res.json());
 }

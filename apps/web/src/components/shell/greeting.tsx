@@ -34,10 +34,12 @@ function LiveText({ compute, fallback }: { compute: () => string; fallback: stri
   );
 }
 
-export function Greeting({ name }: { name: string }) {
+/** Without a name ("Good morning") while the signed-in user is still loading. */
+export function Greeting({ name }: { name?: string }) {
   return (
     <>
-      <LiveText compute={greetingNow} fallback="Hello" />, {name}
+      <LiveText compute={greetingNow} fallback="Hello" />
+      {name ? `, ${name}` : null}
     </>
   );
 }

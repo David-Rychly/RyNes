@@ -1,7 +1,10 @@
 import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
+import { authenticate } from "./core/auth/middleware";
+import { authRouter } from "./core/auth/router";
 import { familyRouter } from "./core/family/router";
 import { healthRouter } from "./core/health/router";
+import { usersRouter } from "./core/users/router";
 import { MODULE_ROUTERS } from "./modules/registry";
 
 export function createApp() {
@@ -14,9 +17,16 @@ export function createApp() {
   app.use(cors({ origin: origins }));
   app.use(express.json());
 
-  // Core: what every module builds on.
+  // Public: health checks and signing in.
   app.use("/health", healthRouter);
+  app.use("/api/auth", authRouter);
+
+  // Everything else under /api needs a signed-in user (job routes check CRON_SECRET instead).
+  app.use("/api", authenticate);
+
+  // Core: what every module builds on.
   app.use("/api/family", familyRouter);
+  app.use("/api/users", usersRouter);
 
   // Modules: each owns /api/<id>.
   for (const { id, router } of MODULE_ROUTERS) app.use(`/api/${id}`, router);
