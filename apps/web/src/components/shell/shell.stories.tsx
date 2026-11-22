@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { AppHeader } from "./app-header";
 import { FullPageMenu } from "./full-page-menu";
-import { Greeting, TodayDate } from "./greeting";
+import { Greeting, GreetingHeading, GreetingSkeleton, TodayDate } from "./greeting";
 import { Logo } from "./logo";
 import { SchemePicker } from "./scheme-picker";
 import { SignedInCard, SignedInCardSkeleton } from "./signed-in-card";
@@ -61,9 +61,24 @@ export const Greeting_: Story = {
       <span className="type-label text-subtle">
         <TodayDate />
       </span>
-      <h1 className="type-display">
+      <GreetingHeading>
         <Greeting name="Mom" />
-      </h1>
+      </GreetingHeading>
     </div>
+  ),
+};
+
+export const GreetingLoading: Story = {
+  name: "Greeting · loading",
+  render: () => <GreetingSkeleton />,
+};
+
+/** Shown when the signed-in user couldn't be loaded. */
+export const GreetingWithoutName: Story = {
+  name: "Greeting · no name",
+  render: () => (
+    <GreetingHeading>
+      <Greeting />
+    </GreetingHeading>
   ),
 };
