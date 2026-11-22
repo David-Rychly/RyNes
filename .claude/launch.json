@@ -20,6 +20,16 @@
         "fnm env --shell powershell | Out-String | Invoke-Expression; fnm use 26 | Out-Null; pnpm dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "fnm env --shell powershell | Out-String | Invoke-Expression; fnm use 26 | Out-Null; pnpm --filter web exec next start -p 3001"
+      ],
+      "port": 3001
     }
   ]
 }

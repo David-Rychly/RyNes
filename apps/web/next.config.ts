@@ -13,6 +13,29 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@repo/shared", "@repo/ui"],
+  env: {
+    // Baked into the build; the update banner compares it with what /version returns. Vercel sets
+    // VERCEL_DEPLOYMENT_ID on every build.
+    APP_VERSION: process.env.VERCEL_DEPLOYMENT_ID ?? "local",
+  },
+  experimental: {
+    // Failed navigations and server actions wait for the connection and retry instead of throwing;
+    // `useOffline` (the offline banner) reports the state.
+    useOffline: true,
+  },
+  async headers() {
+    return [
+      {
+        // Phones must always fetch the latest service worker.
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

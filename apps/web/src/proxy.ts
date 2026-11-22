@@ -19,6 +19,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Everything except sign-in, Next.js assets, and what a phone needs to install the app before signing in.
   matcher: [
-    "/((?!login|_next/static|_next/image|manifest\\.webmanifest|favicon\\.ico|robots\\.txt|.*\\.(?:png|svg|ico|webp|jpg)$).*)",
+    "/((?!login|_next/static|_next/image|manifest\\.webmanifest|sw\\.js|offline\\.html|version$|favicon\\.ico|robots\\.txt|.*\\.(?:png|svg|ico|webp|jpg)$).*)",
   ],
 };

@@ -23,7 +23,8 @@
         "DATABASE_URL",
         "CRON_SECRET",
         "API_URL",
-        "JWT_SECRET"
+        "JWT_SECRET",
+        "VERCEL_DEPLOYMENT_ID"
       ]
     },
     "dev": {
