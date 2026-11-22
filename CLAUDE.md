@@ -25,6 +25,29 @@ Rules:
 - Contracts are camelCase; the database is snake_case. Drizzle maps the two (`casing: "snake_case"`). An adapter for an old snake_case API stays inside the module's `api.ts`.
 - Each module owns its tables. A module's tables may reference core tables (`member_id`), never another module's tables.
 
+## Small files
+
+Files should be small enough to review one at a time. About 100 lines is a soft maximum, not a target, and smaller is better. When a file grows, split it instead of letting it get longer. Stories, tests and fixtures don't count.
+
+- A component made of several parts becomes a folder named after it. Each part with its own job (a row, a header, a skeleton) gets its own kebab-case file, and `index.ts` re-exports only what other code imports, so callers keep importing `./task-list`:
+  ```
+  components/task-list/
+    index.ts                 export { TaskList } from "./task-list"; export { TaskListSkeleton } from "./task-list-skeleton";
+    task-list.tsx            TaskList: filters, empty state, the list
+    task-row.tsx             TaskRow, with its small Meta helper
+    task-list-header.tsx
+    task-list-skeleton.tsx
+    task-list.stories.tsx    one story file, for the main component (and its skeleton)
+    constants.ts             filter options
+    empty-copy.ts            what the empty list says
+  ```
+  The same goes for a module's `lib.ts`: when it grows, it becomes `lib/` with one file per topic and an `index.ts` that re-exports them (see `modules/tasks/lib/`).
+- Small helper components (a few lines, used by one component) stay in the file that uses them.
+- Split by what the code does or shows (header, list, row, footer), never at an arbitrary line. Constants and copy tables go to `constants.ts`, pure functions to `lib.ts`, and state or effects that get large go to a `use-*.ts` hook.
+- Only the folder's main component needs a story. Its stories cover the states of its parts (a row that is done, overdue, unassigned), so parts like `TaskRow` don't get their own.
+- The same applies to the API: when a router, service or repository grows past about 100 lines, split it by use case into a folder behind an `index.ts` (`service/create.ts`, `service/stats.ts`).
+- ESLint's `max-lines` (`apps/web/eslint.config.mjs`) fails above 100 lines, not counting blank lines and comments. Split the file rather than raising the limit.
+
 ## Design system
 
 The visual source is the [Family App Design System](https://claude.ai/artifact/AtwDRxCHmA9gqFVSPqZ1Nq) (tokens, guidelines, component previews); screens are on the [Family App Screens](https://claude.ai/artifact/2cD9dKXCMMDcSfBpKwXR31) canvas. Read its README before designing a new screen or component.

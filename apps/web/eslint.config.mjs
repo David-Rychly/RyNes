@@ -9,37 +9,34 @@ const modules = readdirSync(new URL("./src/modules", import.meta.url), { withFil
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-// A module may import its own files, src/modules/types, and anything outside src/modules, never another module.
-// Relative paths are checked up to three folders deep, which covers modules/<id>/components/<x>/file.tsx.
-const moduleBoundaries = modules.map((id) => ({
-  files: [`src/modules/${id}/**/*.{ts,tsx}`],
-  rules: {
-    "no-restricted-imports": [
-      "error",
-      {
-        patterns: [
-          {
-            group: [
-              "@/modules/*",
-              "@/modules/*/**",
-              `!@/modules/${id}`,
-              `!@/modules/${id}/**`,
-              "!@/modules/types",
-              "../*/**",
-              "../../*/**",
-              "../../../*/**",
-              `!../${id}/**`,
-              `!../../${id}/**`,
-              `!../../../${id}/**`,
-            ],
-            message:
-              "Modules never import from each other. Move shared code to src/components or src/lib, or go through the API.",
-          },
-        ],
-      },
-    ],
-  },
-}));
+// A module may import its own files, src/modules/types, and anything outside src/modules (through `@/`), never
+// another module. A relative path leaves the module when it climbs one folder more than the file is deep, so each
+// depth gets its own check: up to four folders deep, which covers modules/<id>/components/<x>/<y>/file.tsx.
+const BOUNDARY_MESSAGE =
+  "Modules never import from each other. Move shared code to src/components or src/lib, or go through the API.";
+const moduleBoundaries = modules.flatMap((id) =>
+  [0, 1, 2, 3, 4].map((depth) => ({
+    files: [`src/modules/${id}/${"*/".repeat(depth)}*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/modules/*", "@/modules/*/**", `!@/modules/${id}`, `!@/modules/${id}/**`, "!@/modules/types"],
+              message: BOUNDARY_MESSAGE,
+            },
+            {
+              // Out of the module's folder to anything but itself or src/modules/types.
+              regex: `^(\\.\\./){${depth + 1}}(?!(${id}|types)(/|$))`,
+              message: BOUNDARY_MESSAGE,
+            },
+          ],
+        },
+      ],
+    },
+  })),
+);
 
 const sharedCodeBoundary = {
   // Shared code may read the registry (src/modules/registry.ts) but not reach into a module.
@@ -67,6 +64,12 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     plugins: { "family-design": familyDesign },
     rules: { "family-design/no-raw-colors": "error" },
+  },
+  {
+    // Small files: ~100 lines is a soft maximum (see CLAUDE.md, "Small files").
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.stories.tsx", "**/*.test.{ts,tsx}", "**/fixtures.ts"],
+    rules: { "max-lines": ["error", { max: 100, skipBlankLines: true, skipComments: true }] },
   },
   ...moduleBoundaries,
   sharedCodeBoundary,
