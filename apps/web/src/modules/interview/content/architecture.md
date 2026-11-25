@@ -22,6 +22,10 @@ That's how this app is built: every module has the same shape, registries list t
 
 Also decide early on: one data-fetching approach (server components or a query library), one state approach, routing with code splitting per route, a typed API contract, and conventions (file size, naming, stories, tests) written down for the team.
 
+### In plain words
+
+Group by feature, not by file type. Each feature folder has its own page, components, API calls and tests, shared things live in a design system and a lib folder, and lint rules stop features importing from each other. Exactly how this app is set up.
+
 ### Go deeper
 
 Optimise for change and onboarding: a new developer should find everything about "tasks" in one folder. Monorepo tooling (Turborepo, Nx) gives cached builds and dependency graphs. Split into micro-frontends only when *teams* need independent deploys, not just because the app is big.
@@ -33,6 +37,10 @@ Optimise for change and onboarding: a new developer should find everything about
 Building UIs **bottom-up from isolated, reusable components**: small base components (button, input, card) compose into app components (a task row), then into screens. Each component is built and tested on its own, in every state, often in **Storybook**, with data passed in as props.
 
 Benefits: consistency (one `Button`, not twenty), parallel work, easy testing of edge states (loading, empty, error) that are hard to reach in the real app, and a living catalogue for designers and developers.
+
+### In plain words
+
+Build small reusable pieces first, compose them into bigger ones, then into screens. Each piece is built and checked on its own in Storybook, with every state: loading, empty, error.
 
 ### Go deeper
 
@@ -57,6 +65,10 @@ new ModuleFederationPlugin({
 const Cart = lazy(() => import("checkout/Cart"));
 ```
 
+### In plain words
+
+Separately deployed apps loading each other's code at runtime, so team A can ship the checkout without redeploying team B's app. Great for big orgs, but it's a lot of moving parts for a small team.
+
 ### Go deeper
 
 Trade-offs: independent deploys and team autonomy, against runtime failures (a remote down or with an incompatible version), duplicate dependencies, inconsistent UX, and harder local development and testing. Use it when organisational scale demands it; a well-structured monorepo is usually simpler.
@@ -78,6 +90,10 @@ The hard part isn't the UI, it's **concurrency**:
 - **Persistence**: append operations to a log and save snapshots periodically; load the snapshot plus newer ops.
 - **Scale**: one "room" per document, routed to the same server (or a pub/sub backplane), with permissions checked per operation.
 
+### In plain words
+
+The tricky part is concurrent edits, not the UI. Send small operations instead of whole documents, apply your own edits instantly, and merge everyone's with a CRDT (like Yjs) so all clients converge. Queue edits while offline and sync them on reconnect.
+
 ### Go deeper
 
 CRDT costs: metadata per character (tombstones for deleted text) grows the document, which needs garbage collection. Intent preservation is still hard (two people formatting the same word). Rich-text editors (ProseMirror, Tiptap, Lexical) have Yjs bindings, so in practice you pick an editor and a CRDT library rather than writing one. Mention undo per user, and presence throttling.
@@ -95,6 +111,10 @@ CRDT costs: metadata per character (tombstones for deleted text) grows the docum
 - **Application**: make servers stateless, then scale **horizontally** behind a load balancer (autoscaling, or serverless functions).
 - **Data**: caching (Redis), indexes and query tuning, read replicas, connection pooling, and sharding as a last resort.
 - **Async work**: move slow jobs (emails, reports, image processing) to queues and workers.
+
+### In plain words
+
+Watch latency, error rates, CPU and database load, and scale when they creep toward the limit. Then scale the bottleneck: CDN and caching first, then more stateless servers behind a load balancer, then database tuning.
 
 ### Go deeper
 
@@ -114,6 +134,10 @@ Cache data that's **read often, changes rarely, and is expensive to produce**, a
 Cache-Control: public, max-age=60, stale-while-revalidate=300   # CDN-friendly listing
 Cache-Control: private, no-store                                # personal account data
 ```
+
+### In plain words
+
+Cache what's read often, changes rarely and is expensive to produce. Short TTL or no cache for things that must be fresh, like balances or permissions.
 
 ### Go deeper
 
@@ -139,6 +163,9 @@ export const CreateTask = z.object({
 });
 ```
 
+### In plain words
+
+Validate everywhere, for different reasons: the frontend for nice UX, the backend because anyone can call your API directly, and the database constraints as the last line. Share one schema between client and server.
 ## How do you choose a database?
 
 > How would you choose a database?
@@ -152,6 +179,10 @@ Start from the data and the access patterns:
 - **Others**: time-series (metrics), graph (relationships like social networks), vector (AI similarity search).
 
 Also weigh the team's experience, hosting and cost, and scaling needs. Many systems use several: Postgres as the source of truth, plus Redis and a search index.
+
+### In plain words
+
+Postgres is the sane default: relations, transactions, and even JSON and full-text search. Reach for others when you have a specific need: Redis for cache and queues, a search engine for search, a document store for very flexible data.
 
 ### Go deeper
 
@@ -170,6 +201,10 @@ Design so **one failure isn't an outage**:
 - **Monitor and alert**, keep runbooks, and roll back deploys quickly.
 - On the frontend, degrade gracefully: cached data, clear error states with retry, offline support.
 
+### In plain words
+
+Plan for it: several instances behind a load balancer with health checks, stateless servers, a replicated database with tested backups, and timeouts and retries between services. On the frontend, show an error with a retry rather than a white screen.
+
 ### Go deeper
 
 Define targets: RTO (how fast you recover) and RPO (how much data you can lose), which drive backup frequency and the failover design. Practise failures (game days, chaos testing), and write blameless postmortems.
@@ -185,6 +220,10 @@ Define targets: RTO (how fast you recover) and RPO (how much data you can lose),
 3. **Build the foundation first**: design tokens and shared components, the API client, auth, and a build pipeline both apps share.
 4. **Migrate by value and risk**: start with a low-risk, high-traffic page to prove the approach, then go feature by feature, shipping continuously behind feature flags.
 5. **Delete the old code** as you go, and measure (performance, error rates, team velocity).
+
+### In plain words
+
+Never a big-bang rewrite. Strangler pattern: route new or rewritten pages to the new app one at a time, behind the same domain, with e2e tests as the safety net, and delete old code as you go.
 
 ### Go deeper
 
@@ -204,6 +243,10 @@ Agree with the business on what's frozen and what keeps shipping during the migr
 - **Wrap** third-party components in your own, so an API change touches one file.
 - Watch peer dependencies and duplicates (`pnpm why`), and use `overrides` for transitive fixes.
 
+### In plain words
+
+Read the changelog, fix or pin back. To avoid surprises: a committed lockfile, exact versions, small frequent updates through Renovate, and tests or visual checks in CI.
+
 ### Go deeper
 
 Semver is a promise, not a guarantee: minor versions break things too. For security updates, run `pnpm audit` or `npm audit` in CI. Keep dependencies few: every one is code you maintain.
@@ -222,6 +265,10 @@ Semver is a promise, not a guarantee: minor versions break things too. For secur
 const bucket = hash(`${experimentId}:${userId}`) % 100;
 const variant = bucket < 10 ? "new-checkout" : "control"; // 10% rollout
 ```
+
+### In plain words
+
+Hash a stable user id into a bucket so each person always sees the same variant, roll it out to a small percentage, decide on the server so nothing flickers, and measure.
 
 ### Go deeper
 

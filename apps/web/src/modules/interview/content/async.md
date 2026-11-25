@@ -27,6 +27,10 @@ console.log("2 sync");
 // 1 sync, 2 sync, 3 microtask, 4 timeout
 ```
 
+### In plain words
+
+JS does one thing at a time. Slow stuff (timers, fetch) is handed to the browser, and its callback gets queued when it's done. After each task, the loop first drains all the microtasks (promises), then lets the browser paint, then takes the next normal task (timers, clicks). That's why a resolved promise always beats `setTimeout(0)`.
+
 ### Go deeper
 
 - The loop isn't part of ECMAScript. The language defines jobs (promise jobs); the HTML spec and Node (libuv) define tasks, rendering and timers. That's why browsers and Node differ.
@@ -47,6 +51,10 @@ readFile("a.txt", (err, data) => {
   console.log(data);
 });
 ```
+
+### In plain words
+
+A function you pass in so someone can call it later: on click, when the timer fires, when data arrives. They work fine until you nest five of them; that's why promises exist.
 
 ### Go deeper
 
@@ -72,6 +80,10 @@ async function loadFills(carId: string) {
 }
 ```
 
+### In plain words
+
+A promise is a value that isn't there yet. `await` pauses just that function until it is, so you write async code top to bottom and catch errors with `try/catch`. Don't forget `fetch` doesn't throw on a 404 by itself.
+
 ### Go deeper
 
 - `fetch` only rejects on network errors, not on 404 or 500; check `res.ok`.
@@ -95,6 +107,10 @@ const [user, tasks] = await Promise.all([getUser(), getTasks()]); // need both
 const results = await Promise.allSettled(widgets.map(load));      // show what loaded
 const fastest = await Promise.any([mirrorA(), mirrorB()]);        // first success wins
 ```
+
+### In plain words
+
+`all` when you need everything (fails fast on the first error), `allSettled` when you want every result, good or bad, `any` for the first success, and `race` for whoever finishes first, success or failure.
 
 ### Go deeper
 
@@ -120,6 +136,9 @@ const data = await fetch("/api").then((r) => r.json()).catch(() => null); // fin
 
 Pick one style per function. `await x.catch(handle)` is fine for "default on failure".
 
+### In plain words
+
+It works, they're the same promises underneath, but it's easy to forget an `await` and then your `try/catch` doesn't catch anything. Pick one style per function.
 ## How do you keep the UI responsive during long work? (event loop starvation)
 
 > Event-loop starvation
@@ -138,6 +157,10 @@ async function processAll(items) {
 const yieldToMain = () =>
   globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
 ```
+
+### In plain words
+
+If you crunch for a second straight, nothing can paint or respond to clicks. Chop the work into chunks and give the browser a breather between them, or move it to a Web Worker.
 
 ### Go deeper
 
@@ -175,6 +198,9 @@ timeout: 2
 
 Synchronous code runs first. Then the microtask queue (the promise) is drained, then the next macrotask (the timeout) runs.
 
+### In plain words
+
+`sync: 0`, `promise: 1`, `timeout: 2`. Sync code first, then the promise (a microtask), then the timeout (a macrotask). Each callback bumps the counter.
 ## What does this print? (await and timers)
 
 > Find the output: `main()` with `test()` returning a Promise around `setTimeout`, logging A, B, C and D
@@ -218,6 +244,9 @@ C 3 3
 3. Timer 1: `count` becomes 2 and resolves `p1` with 2; `main` resumes as a microtask and logs `B 2 2`.
 4. Timer 2: `count` becomes 3, logs `C 3 3`.
 
+### In plain words
+
+`A 0`, `D 1`, `B 2 2`, `C 3 3`. `main` runs until its first `await`, so `D` logs before anything resolves. Then the two timers fire in order, each bumping `count` and letting `main` continue one step.
 ## How would you implement a retry for failed API calls?
 
 > How would you implement a retry mechanism for failed API calls?
@@ -240,6 +269,10 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3, baseMs = 300): P
 const isRetryable = (e: unknown) =>
   e instanceof TypeError /* network */ || (e instanceof HttpError && (e.status === 429 || e.status >= 500));
 ```
+
+### In plain words
+
+Try again, waiting longer each time, and give up after a few attempts. Only retry things that might work next time, like network errors and 5xx, not a 400 or a 403.
 
 ### Go deeper
 
@@ -270,6 +303,10 @@ async function mapLimit(items, limit, fn) {
 }
 ```
 
+### In plain words
+
+If the calls don't depend on each other, fire them together instead of awaiting one by one. Sequential awaits are the classic accidental waterfall.
+
 ### Go deeper
 
 Other options are batching (one request for many ids), deduplicating identical in-flight requests, caching, and `Promise.allSettled` when partial results are fine. On the server, the same ideas stop one slow upstream from blocking a whole response.
@@ -284,6 +321,10 @@ Handle errors close to where you can recover (a `try/catch` around a request, sh
 window.addEventListener("error", (e) => report(e.error));
 window.addEventListener("unhandledrejection", (e) => report(e.reason));
 ```
+
+### In plain words
+
+Catch errors where you can show something useful. For everything else, add global listeners that report to your error tracker, and in React wrap parts of the page in error boundaries so one broken widget doesn't kill the whole page.
 
 ### Go deeper
 

@@ -20,6 +20,10 @@ user = {};          // TypeError: Assignment to constant variable
 
 Default to `const`, use `let` when you reassign, and avoid `var`.
 
+### In plain words
+
+Honestly, just use `const` by default and `let` when you need to reassign. `var` leaks out of blocks, so it bites you in loops and `if`s. And remember `const` only locks the variable, not the object behind it.
+
 ### Go deeper
 
 - The classic loop bug: with `var` every callback shares one `i`; `let` creates a fresh binding per iteration.
@@ -46,6 +50,10 @@ sayBye();           // TypeError: sayBye is not a function
 var sayBye = () => console.log("Bye");
 ```
 
+### In plain words
+
+JS registers all declarations before it runs anything. Function declarations come fully ready, so you can call them "before" they're written. `var` exists early but is `undefined`, and `let`/`const` exist but throw if you touch them too soon.
+
 ### Go deeper
 
 Function expressions and arrow functions follow the rules of the variable they're assigned to. Hoisting is a mental model: really, the engine creates bindings during the *creation phase* of an execution context, before the *execution phase*.
@@ -68,6 +76,9 @@ function sayHello() {
 
 It prints **`Hello from Declaration!`**. Both names are hoisted, and the function declaration wins at creation time (a `var` declaration never overwrites an existing binding with `undefined`). The assignment to the expression happens only when its line runs, *after* the call. Calling `sayHello()` again after the assignment would print the expression's message.
 
+### In plain words
+
+It prints "Hello from Declaration!". Both `sayHello`s get hoisted, but only the function declaration comes with its body. The `var` assignment only happens when its line runs, which is after the call.
 ## What are closures and why do we need them?
 
 > What are closures in JavaScript and how do you use them?
@@ -98,6 +109,10 @@ counter.current(); // 1
 
 Where you use them every day: event handlers, `debounce`/`throttle`, React hooks (every render's handlers close over that render's props and state), memoisation, and module patterns.
 
+### In plain words
+
+A function keeps access to the variables around it from when it was created, even after the outer function has returned. That's how you get private state without classes, and why every callback "remembers" its context.
+
 ### Go deeper
 
 - **References, not copies.** A closure keeps the variable binding (the environment record) alive, so it sees later changes.
@@ -120,6 +135,10 @@ dog.speak(); // "Rex makes a sound": found on the prototype
 class Cat { meow() {} }
 Object.getPrototypeOf(new Cat()) === Cat.prototype; // true
 ```
+
+### In plain words
+
+Objects have a hidden link to another object. If a property isn't on the object, JS walks up that chain to find it. `class` is just nicer syntax on top of this.
 
 ### Go deeper
 
@@ -157,6 +176,10 @@ Function.prototype.myBind = function (ctx, ...bound) {
 };
 ```
 
+### In plain words
+
+`this` is whatever's left of the dot when you call the function, not where you wrote it. Lose the dot and you lose `this`. `call`/`apply` set it for one call, and `bind` gives you a copy with it locked in.
+
 ### Go deeper
 
 A full `bind` polyfill also handles `new boundFn()`, where `this` should be the new instance, not `ctx`: check `this instanceof boundFn` and set the prototype. Using a `Symbol` key avoids clobbering an existing property on `ctx`.
@@ -175,6 +198,10 @@ class Timer {
   }
 }
 ```
+
+### In plain words
+
+Mostly to stop the `const self = this` dance. Arrow functions don't have their own `this`; they use the one from where they're written, which is what you want in callbacks. Plus they're shorter.
 
 ### Go deeper
 
@@ -200,6 +227,10 @@ for (const n of take(ids(), 3)) console.log(n);
 function* take(it, n) { for (const x of it) { if (n-- <= 0) return; yield x; } }
 ```
 
+### In plain words
+
+A function that can pause. Each `yield` hands out a value and waits until you ask for the next one. Handy for lazy or endless sequences.
+
 ### Go deeper
 
 `next(value)` sends a value back in as the result of `yield`, which is how co-routine libraries (and redux-saga) build async flows. `async function*` plus `for await…of` handles async streams such as paginated APIs.
@@ -223,6 +254,10 @@ fills.reduce((sum, f) => sum + f.litres, 0); // 52
 fills.forEach((f) => console.log(f));
 ```
 
+### In plain words
+
+`map` transforms every item, `filter` keeps some, `reduce` squashes everything into one value, and `forEach` just runs side effects and returns nothing. The first three give you a new array or value and don't touch the original.
+
 ### Go deeper
 
 None of them mutate the array (unless your callback does). You can't `break` out of `forEach`; use `for…of`, `some` or `find`. `forEach` doesn't wait for `async` callbacks; use `for…of` with `await`, or `Promise.all(arr.map(...))`.
@@ -242,6 +277,9 @@ sum([1, 2, 3]); // 6
 
 Always pass the initial value `0`, or `reduce` throws on an empty array.
 
+### In plain words
+
+`reduce` with a starting value of 0. Don't skip the 0, or an empty array throws.
 ## What is the difference between a deep copy and a shallow copy?
 
 > Deep Copy vs Shallow Copy → Understand the difference, behavior, and different ways to achieve both.
@@ -261,6 +299,10 @@ deep.address.city = "Ostrava";
 original.address.city;                    // still "Praha"
 ```
 
+### In plain words
+
+Spread only copies the top level; nested objects are still shared, so changing them changes the original. `structuredClone` copies all the way down.
+
 ### Go deeper
 
 `JSON.parse(JSON.stringify(x))` drops functions, `undefined` and symbols, turns `Date` into strings, breaks on `BigInt` and throws on cycles. `structuredClone` handles `Date`, `Map`, `Set`, typed arrays and cycles, but not functions, DOM nodes or class prototypes (instances come back as plain objects).
@@ -276,6 +318,10 @@ const litres = 0;
 litres || 10; // 10, wrong: 0 is a real value
 litres ?? 10; // 0
 ```
+
+### In plain words
+
+`||` falls back on anything falsy, including `0` and `""`. `??` only falls back on `null` or `undefined`. Use `??` when zero is a real value.
 
 ### Go deeper
 
@@ -297,6 +343,10 @@ function track(button) {
 }
 // When the button is removed from the DOM and dropped, its entry goes too.
 ```
+
+### In plain words
+
+Like a Map, but keys must be objects and they don't keep those objects alive. When the object is gone, its entry goes too. Perfect for attaching data to DOM nodes or objects you don't own.
 
 ### Go deeper
 
@@ -321,6 +371,10 @@ const settings = new Proxy({}, {
 });
 ```
 
+### In plain words
+
+A wrapper that intercepts reads and writes on an object. Good for validation, defaults or logging; Vue's reactivity is built on it.
+
 ### Go deeper
 
 Pair traps with `Reflect` (`Reflect.get(target, key, receiver)`) to keep default behaviour correct with getters and inheritance. Proxies add overhead on every access, so avoid them on hot paths.
@@ -339,6 +393,9 @@ console.log(result);        // ["banana", "cherry"]
 
 `splice` *mutates* the array (now `["apple", "kiwi", "mango", "date"]`) and *returns the removed items*. Don't confuse it with `slice`, which returns a copy and doesn't mutate. The non-mutating version is `toSpliced`.
 
+### In plain words
+
+The trap: `splice` changes the array in place and returns the removed items, not the new array. So you get 4 and `["banana", "cherry"]`.
 ## What is currying? Implement an infinite sum.
 
 > Currying – Infinite Sum: sum(10)(20)(30)(); // 60
@@ -358,6 +415,10 @@ sum(10)(20)(30)();             // 60
 sum(10)(20)(30)(40)(50)(60)(); // 210
 ```
 
+### In plain words
+
+Pass arguments one at a time: `f(a)(b)(c)`. For the infinite sum, keep returning the same function with a running total until it's called empty.
+
 ### Go deeper
 
 A generic `curry(fn)` uses `fn.length` to know when it has enough arguments:
@@ -375,6 +436,10 @@ const curry = (fn) => function curried(...args) {
 Engines use *mark-and-sweep*: from the roots (globals, the call stack) they mark everything reachable and free the rest. V8 is *generational*: most objects die young, so a cheap, frequent "scavenge" cleans new objects and a slower mark-compact handles old ones.
 
 Help it by not keeping things reachable you don't need: remove listeners, clear timers, cap caches, avoid globals, and don't hold detached DOM nodes. In hot loops, avoid creating lots of short-lived objects.
+
+### In plain words
+
+The engine frees anything you can't reach from the globals or the call stack anymore. Leaks happen when you accidentally keep things reachable: listeners never removed, timers never cleared, caches that only grow.
 
 ### Go deeper
 
@@ -396,6 +461,10 @@ export const config = await fetch("/config.json").then((r) => r.json());
 // app.js: runs only after config.js has resolved
 import { config } from "./config.js";
 ```
+
+### In plain words
+
+`import`/`export` are static, so the bundler can see what's actually used and drop the rest; that's tree shaking. Top-level await lets a module wait before anyone can import it.
 
 ### Go deeper
 

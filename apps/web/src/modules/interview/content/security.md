@@ -16,6 +16,10 @@ XSS is an attacker getting **their script to run in your page**, usually through
 const safeHref = /^https?:\/\//.test(url) ? url : "#";
 ```
 
+### In plain words
+
+Never let user input become code. React escapes text by default, so you're mostly safe until someone reaches for `dangerouslySetInnerHTML` or puts a user URL in an `href`. If you really need user HTML, sanitise it, and add a CSP as a safety net.
+
 ### Go deeper
 
 The kinds: *stored* (saved in the database), *reflected* (from the URL) and *DOM-based* (client code writes untrusted data into a sink). Trusted Types (`require-trusted-types-for 'script'` in CSP) make the browser reject raw strings in dangerous sinks, which enforces sanitising across the codebase.
@@ -37,6 +41,10 @@ Content-Security-Policy:
 
 Effects on your JavaScript: no inline `<script>` or `onclick="…"` attributes unless they have a nonce or hash, no `eval` or `new Function` (some libraries need `'unsafe-eval'`), and `fetch` only to the allowed `connect-src` origins.
 
+### In plain words
+
+A header telling the browser which scripts, styles and connections are allowed. Injected scripts just don't run. The catch: no inline scripts or `eval` unless you allow them explicitly.
+
 ### Go deeper
 
 Roll it out with `Content-Security-Policy-Report-Only` first and collect violation reports, then enforce. Nonces must be random per response, which makes pages dynamic. `frame-ancestors` replaces `X-Frame-Options` against clickjacking.
@@ -55,6 +63,10 @@ req.user = { id: claims.sub, role: claims.role };
 ```
 
 Where to keep it in the browser: an **`httpOnly`, `Secure`, `SameSite` cookie**, not localStorage, which any XSS can read. That's how this app works: the token is in an `httpOnly` cookie, and the server reads it and calls the API.
+
+### In plain words
+
+After sign-in, the server hands you a signed token containing your id, role and expiry. You send it with every request, and the server just verifies the signature, with no session lookup. Anyone can read the payload, so no secrets in it, and keep it in an `httpOnly` cookie, not localStorage.
 
 ### Go deeper
 
@@ -83,6 +95,9 @@ export async function proxy(request: NextRequest) {
 
 The key point: **the frontend check is for user experience only.** The API must check authentication and permissions on every request, because anyone can call it directly.
 
+### In plain words
+
+Authentication is who you are, authorisation is what you can do. Guard routes before rendering (in middleware or the proxy) so private pages never flash. But the real check is the API on every request; hiding a button isn't security.
 ## How would you implement role-based access control (RBAC)?
 
 > How would you implement role-based access control (RBAC)?
@@ -110,6 +125,10 @@ router.delete("/users/:id", requirePermission("users:manage"), removeUser);
 
 On the frontend, RBAC decides what to **show** (menu items, buttons, routes); on the backend it decides what's **allowed**. This app does both: the Interview prep page is in the menu only for admins, and the proxy turns other roles away from its URL.
 
+### In plain words
+
+Roles map to permissions, and code checks permissions, not role names, so adding a role doesn't mean hunting for every `role === "admin"`. The UI uses it to hide things; the API uses it to actually say no.
+
 ### Go deeper
 
 For per-resource rules ("only the owner can edit this task") you need attribute-based checks (ABAC) or policies (CASL, OPA). Send permissions with the session so the UI doesn't hard-code role logic. Hiding a button isn't security.
@@ -125,6 +144,10 @@ For per-resource rules ("only the owner can edit this task") you need attribute-
 - Prevent XSS (escaping, CSP), since XSS can read anything the page can.
 - Use `autocomplete="off"` or `one-time-code` where appropriate, and `Cache-Control: no-store` for pages with personal data.
 - Validate and authorise on the server; never trust the client.
+
+### In plain words
+
+Don't keep secrets in the frontend at all; API keys belong on the server. Use HTTPS, `httpOnly` cookies for tokens, keep personal data out of URLs and logs, and clear everything on sign-out.
 
 ### Go deeper
 

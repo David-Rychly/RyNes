@@ -16,6 +16,10 @@ git fetch origin && git rebase origin/main
 git push -u origin fix/login-redirect # then open a pull request
 ```
 
+### In plain words
+
+`clone` copies a repo, `fetch` downloads new commits without touching your files, `pull` is fetch plus merge, and `push` uploads yours. `.gitignore` keeps `node_modules` and `.env` out.
+
 ### Go deeper
 
 `.gitignore` doesn't affect files that are already tracked; `git rm --cached <file>` untracks them. A secret that was ever committed must be **rotated**: deleting it later doesn't remove it from history.
@@ -40,6 +44,9 @@ const LIMIT = 50;
 
 Prevent them: small, short-lived branches, frequent rebasing on `main`, and consistent formatting (Prettier), so whitespace doesn't cause conflicts.
 
+### In plain words
+
+Git marks the lines both sides changed. Pick the right result (often a mix), remove the markers, run the tests, then add and continue. Small, short-lived branches mean fewer conflicts.
 ## How do you collaborate with Git in a team?
 
 > How do you handle version control and collaboration using Git?
@@ -50,6 +57,10 @@ Prevent them: small, short-lived branches, frequent rebasing on `main`, and cons
 - Clear commit messages (what and why); squash or rebase for a readable history.
 - **Preview deployments** per PR, so reviewers and designers can try the change.
 - Feature flags for unfinished work, instead of long-lived branches.
+
+### In plain words
+
+Short-lived branches, pull requests with a review, CI that has to pass before merging, and a preview deploy per PR so people can click through the change.
 
 ### Go deeper
 
@@ -67,6 +78,9 @@ All three install packages from the npm registry and run scripts; they differ in
 
 Whichever you pick: commit the lockfile, use one manager per repo (pin it with `packageManager` in `package.json`), and install with the frozen lockfile in CI (`npm ci`, `pnpm install --frozen-lockfile`).
 
+### In plain words
+
+Same registry, different installers. pnpm is the fastest and most disk-friendly, and it's strict: you can't import a package you didn't list. Whatever you pick, commit the lockfile and install with it frozen in CI.
 ## How do you use AI-assisted development tools responsibly?
 
 > AI-assisted development: Cursor, prompt engineering, token efficiency, AI-generated code risks, and using AI within an existing codebase
@@ -81,6 +95,10 @@ How I use them (Cursor, Claude Code, Copilot):
 
 **Risks** of generated code: plausible but wrong logic, invented APIs, outdated patterns, security holes (injection, missing auth checks), licence issues, and leaking secrets or private code in prompts. Mitigate with tests, linting, type checks, code review, and company policy on which tools may see which code.
 
+### In plain words
+
+Treat it like a fast junior: give it context (project rules, the right files), go in small steps, and review every diff like a PR. Tests and lint catch what you miss. Never paste secrets.
+
 ### Go deeper
 
 The skill that matters more now: reading code critically and knowing the fundamentals, so you notice when an answer is subtly wrong (a stale closure, a race condition, an N+1 query). Agentic tools can run tests and fix their own errors, so investing in fast, reliable tests and lint rules pays off twice.
@@ -94,6 +112,10 @@ The skill that matters more now: reading code critically and knowing the fundame
 3. **Map to the design system**: reuse existing components and tokens, and flag differences (a new shade, odd spacing) instead of hard-coding them.
 4. Build components in **Storybook** with all their states, and compare with the design (side by side, or visual tests).
 5. Review the result **with the designer** on a preview deployment, at real screen sizes.
+
+### In plain words
+
+Understand the flow and all the states first, read spacing and colours from Dev Mode as tokens rather than hex values, build from existing components, then review the result with the designer on real devices.
 
 ### Go deeper
 
@@ -121,6 +143,10 @@ export class TaskComponent {
   toggle() { this.done.update((d) => !d); this.tasks.save(this.title(), this.done()); }
 }
 ```
+
+### In plain words
+
+A full framework: components with templates, dependency injection for services, a CLI, and signals for state. Same ideas as React, just more batteries included and more conventions.
 
 ### Go deeper
 

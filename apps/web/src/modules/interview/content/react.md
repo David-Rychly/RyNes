@@ -13,6 +13,10 @@ A component re-renders when:
 
 "Props didn't change" is usually case 2: React doesn't compare props by default. To debug, turn on **"Highlight updates"** and use the **Profiler** in React DevTools, which shows *why* each component rendered ("parent rendered", "hook 2 changed", "context changed"). Then look for new object or function props created on every render, and for context values that are new objects each time.
 
+### In plain words
+
+When its state changes, when its parent re-renders, or when a context it reads changes. The surprise is the parent one: children re-render even if their props didn't change, unless they're wrapped in `memo`. Turn on "Highlight updates" in React DevTools and you'll see it.
+
 ### Go deeper
 
 Rendering isn't the same as updating the DOM: React re-runs the component, diffs the result and touches the DOM only where something changed. Re-renders are a problem only when they're expensive or very frequent. Measure before you optimise.
@@ -45,6 +49,10 @@ function TodoList({ initialTodos }: { initialTodos: Todo[] }) {
 }
 ```
 
+### In plain words
+
+First, keep state as low as possible, so fewer components care when it changes. Then, for expensive children, `memo` plus stable props. Don't sprinkle `useMemo` everywhere "just in case".
+
 ### Go deeper
 
 React Compiler (stable since late 2025, works with React 17+) memoises components and values automatically, which makes most manual `useMemo`/`useCallback` unnecessary. It's worth saying in an interview that you know it, and that it still needs code to follow the Rules of React (pure render, no mutation).
@@ -55,6 +63,10 @@ React Compiler (stable since late 2025, works with React 17+) memoises component
 > Then they asked me about the Event loop and Virtual DOM.
 
 The virtual DOM is the tree of plain objects your components return. On an update, React builds a new tree, compares it with the previous one (*reconciliation*) and applies the smallest set of real DOM changes in one batch. Real DOM operations, and the layout they trigger, are the expensive part, so React does as few as possible, and you write UI declaratively instead of patching the DOM by hand.
+
+### In plain words
+
+React renders your components into plain objects first, diffs them against the previous ones, and only then touches the real DOM where something actually changed. You just describe what the screen should look like, and React works out the minimal update.
 
 ### Go deeper
 
@@ -77,6 +89,9 @@ function Counter({ step }: { step: number }) {   // step: a prop
 }
 ```
 
+### In plain words
+
+Props come in from the parent and are read-only. State is the component's own memory, and changing it re-renders the component.
 ## When do you use useState, and when useReducer?
 
 > How do you manage state in React using useState and useReducer?
@@ -98,6 +113,10 @@ function reducer(state: State, action: Action): State {
 const [state, dispatch] = useReducer(reducer, { status: "idle", data: [] });
 ```
 
+### In plain words
+
+`useState` for simple, independent values. `useReducer` once you have several pieces of state that change together, so all the update logic lives in one place.
+
 ### Go deeper
 
 A rule of thumb: when you call several setters together in one handler, or when one state can't be updated without reading another, switch to a reducer. Modelling a single `status` instead of separate `isLoading`/`isError` booleans makes impossible states (loading *and* error) impossible.
@@ -108,6 +127,10 @@ A rule of thumb: when you call several setters together in one handler, or when 
 > Components (React topics list)
 
 Class components extend `React.Component`, keep state in `this.state` and use lifecycle methods (`componentDidMount`, `componentDidUpdate`, `componentWillUnmount`). Function components are plain functions that use hooks for state and effects. Function components are the standard now: less code, logic reusable through custom hooks, and no `this` binding problems.
+
+### In plain words
+
+Classes are the old style, with `this.state` and lifecycle methods. Functions with hooks do the same with less code and are what everyone writes now. Error boundaries are about the only thing you still need a class for.
 
 ### Go deeper
 
@@ -138,6 +161,10 @@ function useOnline() {
 ```
 
 Rules: call hooks only at the top level (not in conditions or loops) and only from components or other hooks, because React matches them by call order.
+
+### In plain words
+
+Hooks give function components state and effects. A custom hook is just a function starting with `use` that bundles some hooks, so you can reuse the logic.
 
 ### Go deeper
 
@@ -171,6 +198,10 @@ counter.subscribe((v) => (label.textContent = v));
 button.onclick = () => counter.set((c) => c + 1);
 ```
 
+### In plain words
+
+No React, so you build the reactive bit yourself: a value, a setter, and a list of subscribers that get notified on change.
+
 ### Go deeper
 
 React's real hooks are stored in a list on the component's fiber and matched by call order, which is why the "top level only" rule exists. You can mimic that with an array and an index reset before each render.
@@ -194,6 +225,10 @@ setCount((c) => c + 1); // 0 → 3: each updater gets the previous result
 
 Use the updater form whenever the new value depends on the old one.
 
+### In plain words
+
+`setState` doesn't change `count` right away. It schedules a re-render, and all three calls read the same old `count`. Use the updater function when the new value depends on the old one.
+
 ### Go deeper
 
 Internally the update goes into a queue on the component's fiber. React schedules work at a priority (an input event is urgent, a transition is not), re-renders the component, which processes the queued updates in order, reconciles, and commits to the DOM. Since React 18, batching also applies in timeouts, promises and native handlers. If the new state is `Object.is`-equal to the old, React can skip the re-render.
@@ -212,6 +247,10 @@ Internally the update goes into a queue on the component's fiber. React schedule
 
 **Use** `useMemo` for expensive calculations (filtering or sorting thousands of rows), for stable objects passed to memoised children or used as effect dependencies, and for context values. **Avoid** it for cheap calculations: memoisation has its own cost (comparing deps, keeping memory) and adds noise.
 
+### In plain words
+
+`useMemo` caches a value, `useCallback` caches a function, and `memo` skips re-rendering a component when its props are the same. `useCallback` alone does nothing useful unless the child is wrapped in `memo`.
+
 ### Go deeper
 
 Memoisation is a performance hint, not a guarantee: React may throw the cache away. Never rely on it for correctness. With React Compiler, most of this happens automatically.
@@ -228,6 +267,10 @@ Keys tell React which item is which between renders. With the index as the key, 
 ```
 
 The index is fine only for a static list that never reorders and has no item state.
+
+### In plain words
+
+Keys are how React tracks which item is which. With the index, deleting or reordering items shifts everything, and state like a checked box sticks to the wrong row. Use an id.
 
 ### Go deeper
 
@@ -257,6 +300,10 @@ function Tooltip({ anchor }: { anchor: HTMLElement }) {
 
 Use `useEffect` for data fetching, subscriptions and syncing with external systems; use `useLayoutEffect` only for measuring and layout that must happen before paint.
 
+### In plain words
+
+`useEffect` runs after the browser has painted. `useLayoutEffect` runs before the paint, so you can measure the DOM and fix things up without a visible jump. Default to `useEffect`.
+
 ### Go deeper
 
 `useLayoutEffect` blocks painting, so slow work there hurts responsiveness. It doesn't run on the server (React warns about it in SSR). Effects caused by a user interaction may also run before paint; the reliable difference is that layout effects *always* finish before the browser paints.
@@ -273,6 +320,10 @@ useEffect(() => {
   return () => socket.disconnect(); // when roomId changes, and on unmount
 }, [roomId]);
 ```
+
+### In plain words
+
+Not just on unmount: also before the effect runs again because a dependency changed. So switching rooms disconnects from the old one before connecting to the new.
 
 ### Go deeper
 
@@ -298,6 +349,10 @@ function usePrevious<T>(value: T) {
 ```
 
 With `useState` you'd set the previous value in an effect, which triggers **another render** on every change. You *can* do it with state during render (store the previous value, compare it, update it) and React allows that pattern. But a ref is simpler when you only need the value, not a re-render.
+
+### In plain words
+
+Stash it in a ref. Refs survive re-renders but don't cause them, which is exactly what "remember the old value" needs. With state you'd trigger an extra render each time.
 
 ### Go deeper
 
@@ -326,6 +381,10 @@ setInterval(() => send(latest.current), 1000);
 
 Adding `count` to the dependencies also works, but restarts the interval on every change.
 
+### In plain words
+
+An effect with `[]` captures the state from the first render forever, so an interval inside it always sees the initial value. Use the updater form, or keep the latest value in a ref.
+
 ### Go deeper
 
 React 19.2's `useEffectEvent` packages fix 2: a function that always sees the latest props and state, which you can call from an effect without adding it to the dependencies.
@@ -347,6 +406,9 @@ const [name, setName] = useState("");
 
 Controlled gives instant validation and formatting, and lets you react to every keystroke. Uncontrolled is simpler and faster for big forms; React 19 form actions and libraries like React Hook Form build on it.
 
+### In plain words
+
+Controlled: React state holds the input value. Uncontrolled: the DOM holds it and you read it when you need it, like on submit.
 ## How do you handle forms and validation in React?
 
 > How do you handle forms and validation in React?
@@ -366,6 +428,10 @@ function FillForm() {
   );
 }
 ```
+
+### In plain words
+
+Small forms: controlled inputs and a validate function. Bigger ones: React Hook Form plus a zod schema. And always validate again on the server.
 
 ### Go deeper
 
@@ -394,6 +460,10 @@ const router = createBrowserRouter([
 <RouterProvider router={router} />;
 ```
 
+### In plain words
+
+You map URLs to components, nest them under layouts, and navigate with `<Link>`. URL params come from `useParams`.
+
 ### Go deeper
 
 Use `lazy` on routes for per-route code splitting. Loaders fetch data in parallel with the code, avoiding render-then-fetch waterfalls. In Next.js the router is the file system (`app/tasks/[id]/page.tsx`).
@@ -415,6 +485,10 @@ export async function getServerSideProps({ params }) {
 ```
 
 In the **App Router**, components are Server Components by default and fetch directly with `async`/`await`. Caching decides whether a page is static or dynamic (`"use cache"` with Cache Components), and `<Suspense>` streams the slow parts.
+
+### In plain words
+
+The server renders the HTML so the page shows content immediately, then React hydrates it. In the App Router you just make the component `async` and fetch right there; in the old Pages Router it was `getServerSideProps` and `getStaticProps`.
 
 ### Go deeper
 

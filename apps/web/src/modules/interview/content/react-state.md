@@ -15,6 +15,10 @@ Ask what kind of state it is:
 
 "Global update" means one action changes state that many unrelated components read, and they all update. That's what a store is for: one source of truth, changes through actions, and components subscribe to just the slice they need.
 
+### In plain words
+
+Ask who needs the data. One component or a small subtree: `useState`. Server data: React Query or Server Components. Client state lots of distant components read and change, like a cart: a store such as Redux or Zustand.
+
 ### Go deeper
 
 Redux's real value is predictability: every change is an action, state changes only in pure reducers, and DevTools let you time-travel and replay. The cost is ceremony. Redux Toolkit (`createSlice`, RTK Query) removes most of it. In interviews, say "it depends on the type of state", then give the split above.
@@ -50,6 +54,10 @@ const cart = createSlice({
 });
 ```
 
+### In plain words
+
+Cart items go global, because the header badge, cart page and checkout all show them. Stock lives on the server, so removing an item calls the API instead of "adding it back" in Redux. Whether the offer modal is open stays local. Derive discounts from the items rather than storing a separate flag.
+
 ### Go deeper
 
 Derive totals and discounts with selectors (`createSelector`) instead of storing them. Persist the cart (localStorage, or the server for signed-in users) so a reload keeps it. The server is the final authority on price and stock at checkout.
@@ -60,6 +68,10 @@ Derive totals and discounts with selectors (`createSelector`) instead of storing
 > Can we use props in place of Redux?
 
 Props pass data one level down, explicitly. For state used by deeply nested or distant components, you'd have to pass it through every component in between ("prop drilling"). Redux lets any component read the store directly and dispatch changes. So yes, props can replace Redux in small apps, and explicit props are often clearer. Use a store when drilling becomes painful or many places update the same data.
+
+### In plain words
+
+Props pass data one level at a time, which gets painful when it has to go through five components that don't care (prop drilling). Redux lets any component read the store directly. In a small app, props are totally fine and often clearer.
 
 ### Go deeper
 
@@ -91,6 +103,9 @@ function useCart() {
 }
 ```
 
+### In plain words
+
+No, Context only delivers a value down the tree. The state still lives in a component's `useState` or `useReducer`. If children need to change it, you pass the setter through the context too.
 ## Context or Redux? Why can Context be a problem in large apps?
 
 > What would be better? We use it using Redux or a Context API?
@@ -103,6 +118,10 @@ function useCart() {
 When a context's value changes, **every** component that reads it re-renders, even if it only uses one field that didn't change. There are no selectors. A new object as the value on each provider render re-renders all consumers every time.
 
 Redux (via `useSelector`) subscribes each component to the store and re-renders it only when **its selected value** changes (compared with `===`). So for frequently changing, widely shared state, Redux or Zustand scale better. For rarely changing values (theme, user), Context is perfect and needs no library.
+
+### In plain words
+
+When a context value changes, every consumer re-renders, even ones that only use a field that didn't change. Redux's `useSelector` re-renders a component only when its own slice changes. So: Context for rarely changing stuff like theme or user, a store for busy shared state.
 
 ### Go deeper
 
@@ -117,6 +136,10 @@ One **store** holds the state tree. The UI **dispatches actions** (plain objects
 ```text
 UI ─dispatch(action)─▶ middleware ─▶ reducers ─▶ new state ─▶ subscribed UI
 ```
+
+### In plain words
+
+One store. Components dispatch actions describing what happened, pure reducers compute the new state, and subscribed components re-render. Async work goes in thunks or RTK Query.
 
 ### Go deeper
 
@@ -140,6 +163,10 @@ const mutation = useMutation({
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
 });
 ```
+
+### In plain words
+
+Whenever it's server data. React Query gives you caching, deduping, refetching, retries and loading or error states for free, all things you'd hand-roll in Redux. Keep Redux for state that only lives in the browser.
 
 ### Go deeper
 
@@ -166,6 +193,9 @@ const store = createStore({ count: 0 });
 const useCount = () => useSyncExternalStore(store.subscribe, () => store.getState().count);
 ```
 
+### In plain words
+
+`useState`, lifting state up, and Context get you surprisingly far. If you need a tiny global store, `useSyncExternalStore` plus a few lines does it.
 ## How do you prevent a slow, older response from overwriting newer results?
 
 > Two API requests are fired: Request A → slow, Request B → fast, but A returns after B. How would you prevent stale data from overwriting the latest result?
@@ -187,6 +217,10 @@ useEffect(() => {
 
 Without abort support, use a flag: `let ignore = false; … if (!ignore) setResults(data); return () => { ignore = true; }`.
 
+### In plain words
+
+Classic search race: an old slow request lands after the new one and overwrites it. Abort the previous request in the effect cleanup, or ignore responses that aren't for the latest query.
+
 ### Go deeper
 
 React Query avoids this by keying the cache by query (`["search", query]`): an old response lands in the old key and never shows for the new one. Combine it with debouncing so you send fewer requests in the first place.
@@ -205,6 +239,10 @@ Find it: open the Network tab and look at the *Initiator* column to see which co
 4. A parent re-mounting the component (a changing `key`, a conditional that flips).
 
 Fix: stable dependencies (primitives, or `useMemo`), fetch once higher up, and above all a cache that **deduplicates** in-flight requests: React Query, SWR, or Server Components with the request cached.
+
+### In plain words
+
+Check the Network tab's Initiator column to see who's calling. Usual suspects: Strict Mode running effects twice in dev, an object or function in the deps that's new every render, or several components fetching the same thing. Fix with stable deps, or a query library that dedupes.
 
 ### Go deeper
 
@@ -239,6 +277,9 @@ function Search() {
 }
 ```
 
+### In plain words
+
+Debounce the query so you search about 300 ms after they stop typing, skip tiny queries, and cancel stale requests. The input itself stays instant; only the fetch waits.
 ## How do you keep the UI consistent when a user changes a setting quickly?
 
 > Out-of-order mutations: a user rapidly changes a setting. Two API updates are sent, but the older request finishes last. How do you keep the UI and server state consistent?
@@ -260,6 +301,10 @@ async function saveVolume(value: number) {
 }
 ```
 
+### In plain words
+
+Fast toggles fire several requests that can come back out of order. Either send only the last value (debounce), queue them, or tag each with a version and ignore older replies.
+
 ### Go deeper
 
 React Query's `useMutation` with a `scope` id runs mutations in the same scope one after another. Server-side, optimistic concurrency (an `If-Match` ETag or a `version` column) stops older writes from overwriting newer ones.
@@ -280,6 +325,10 @@ useEffect(() => {
   return () => controller.abort();
 }, [id]);
 ```
+
+### In plain words
+
+Abort it in the effect cleanup. The fetch rejects with `AbortError`, which you just ignore.
 
 ### Go deeper
 
@@ -305,6 +354,9 @@ Status codes worth handling:
 
 "No data" is a valid result, not an error: show the empty state (`[]` or `204`), and validate the response shape (zod) so a broken payload fails loudly instead of rendering `undefined`.
 
+### In plain words
+
+One API client that throws on non-2xx, and every view handles three states: loading, empty and error. React differently by status: 401 means sign in, 422 means show field errors, 5xx means offer a retry.
 ## How do you do optimistic UI updates with rollback?
 
 > Optimistic UI updates and rollback mechanisms
@@ -324,6 +376,10 @@ async function complete(id: string) {
 ```
 
 With React Query: `onMutate` saves a snapshot and sets the new data, `onError` restores the snapshot, and `onSettled` refetches.
+
+### In plain words
+
+Update the UI immediately as if the save worked, keep the old value, and put it back if the request fails. React 19's `useOptimistic` or React Query's `onMutate`/`onError` handle the bookkeeping.
 
 ### Go deeper
 
@@ -347,6 +403,10 @@ source.onmessage = (e) => {
   queryClient.setQueryData(["prices"], (old: Price[] = []) => upsert(old, price));
 };
 ```
+
+### In plain words
+
+SSE when only the server talks (notifications, live prices), WebSockets when both sides talk (chat, collaboration), polling if every 30 seconds is fine. Keep one connection for the app and write updates into your cache so only affected components re-render.
 
 ### Go deeper
 

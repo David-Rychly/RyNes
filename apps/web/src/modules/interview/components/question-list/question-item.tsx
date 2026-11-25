@@ -1,13 +1,17 @@
 import { ChevronRight, Layers } from "lucide-react";
 import { Badge } from "@repo/ui/components/badge";
-import type { QuestionView } from "../types";
+import type { AnswerMode, QuestionView } from "../types";
+import { AnswerSwitch } from "./answer-switch";
 import { AskedAs } from "./asked-as";
 
 const CHEVRON = "size-4 shrink-0 text-subtle transition-transform duration-150 motion-reduce:transition-none";
 
-/** One question: the title opens the answer; the original wordings and "Go deeper" open on their own. */
-export function QuestionItem({ question }: { question: QuestionView }) {
-  const { slug, title, asked, answer, deeper } = question;
+/**
+ * One question: the title opens the answer, which switches between technical and plain words on its own;
+ * the original wordings and "Go deeper" open separately. `initialMode` is for stories.
+ */
+export function QuestionItem({ question, initialMode }: { question: QuestionView; initialMode?: AnswerMode }) {
+  const { slug, title, asked, answer, plain, deeper } = question;
 
   return (
     <details id={slug} data-question className="group/question scroll-mt-6 border-t first:border-t-0">
@@ -20,7 +24,7 @@ export function QuestionItem({ question }: { question: QuestionView }) {
       </summary>
 
       <div className="flex min-w-0 flex-col gap-4 pb-5 pl-7">
-        {answer}
+        {plain ? <AnswerSwitch technical={answer} plain={plain} initialMode={initialMode} /> : answer}
         <AskedAs asked={asked} />
         {deeper ? (
           <details className="group/deeper rounded-md border bg-surface-side">

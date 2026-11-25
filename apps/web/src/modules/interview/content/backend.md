@@ -14,6 +14,10 @@
 
 REST is simpler and caches well; GraphQL shines with many clients needing different data (mobile and web) and deeply related data.
 
+### In plain words
+
+REST: one URL per resource, and the server decides the shape. GraphQL: one endpoint, and the client asks for exactly the fields it wants, across relations, in one request. REST is simpler and caches nicely; GraphQL shines when lots of clients need different data.
+
 ### Go deeper
 
 GraphQL risks: the N+1 query problem on the server (solved with DataLoader batching), expensive queries from clients (use depth and complexity limits, persisted queries), and harder rate limiting. Typed REST alternatives: tRPC, or a shared zod contract as in this repo.
@@ -38,6 +42,10 @@ PATCH  /api/tasks/42            200  updated
 DELETE /api/tasks/42            204  no content
 ```
 
+### In plain words
+
+Nouns for resources, HTTP methods for actions, proper status codes, and query params for filtering and paging. GET, PUT and DELETE are safe to retry; POST isn't.
+
 ### Go deeper
 
 Cursor pagination is stable when items are added, unlike `offset`. Use `ETag` with `If-None-Match` for caching, and `If-Match` for optimistic concurrency. Idempotency keys make `POST` safe to retry. Rate-limit with `429` and `Retry-After`.
@@ -53,6 +61,10 @@ Cursor pagination is stable when items are added, unlike `offset`. Use `ETag` wi
 
 Retry `429` and `5xx` (with backoff); don't retry other `4xx`, because they'll fail again.
 
+### In plain words
+
+2xx all good, 3xx go elsewhere, 4xx your fault, 5xx our fault. Worth knowing: 401 means not signed in, 403 means signed in but not allowed, 404 not found, 422 validation failed, 429 slow down. Retry 429 and 5xx, not the other 4xx.
+
 ### Go deeper
 
 `307`/`308` keep the method and body on redirect, while `301`/`302` may turn a `POST` into a `GET`. For a resource the user isn't allowed to know exists, return `404` instead of `403`.
@@ -66,6 +78,10 @@ Retry `429` and `5xx` (with backoff); don't retry other `4xx`, because they'll f
 Your JavaScript runs on **one thread**, but Node itself isn't single-threaded. I/O (network, files, database) is **non-blocking**: Node hands it to the operating system or to libuv's thread pool, and continues with other requests. When the I/O completes, its callback is queued on the **event loop**. So one thread can serve thousands of concurrent connections, because most of the time they're waiting on I/O, not using the CPU.
 
 That makes Node great for I/O-heavy work (APIs, proxies, real-time apps) and poor for **CPU-heavy** work (image processing, big calculations), which blocks the one thread and stalls every request. For that, use worker threads, a separate service, or a job queue.
+
+### In plain words
+
+Your JS runs on one thread, but I/O like database calls, files and network is handed off, so the thread serves other requests while waiting. Great for APIs; bad for CPU-heavy work, which blocks everyone.
 
 ### Go deeper
 
@@ -94,6 +110,9 @@ if (isMainThread) {
 
 Use them for CPU-heavy tasks; for I/O, async code is already enough, and workers would only add overhead. In practice you use a **pool** of workers (Piscina) instead of creating one per task.
 
+### In plain words
+
+Extra threads in the same process, each with its own event loop and memory, talking through messages. Use them for CPU work only; async I/O doesn't need them.
 ## What is Express middleware, and is it sync or async?
 
 > What is middleware and why do we use it?
@@ -120,6 +139,10 @@ app.use("/api", authenticate);
 app.use((err, req, res, next) => res.status(500).json({ error: "Something went wrong" })); // 4 args = error handler
 ```
 
+### In plain words
+
+Functions every request passes through on its way to the route: auth, logging, parsing. Each one either responds or calls `next()`. They can be async; Express 5 catches rejected promises for you.
+
 ### Go deeper
 
 Order matters: middleware runs in the order it's registered, so body parsing goes before validation and auth before protected routes. Forgetting to call `next()` or to respond leaves the request hanging until it times out. This app's API uses exactly this: an `authenticate` middleware guards all of `/api` except sign-in and cron routes.
@@ -138,6 +161,10 @@ export const handlers = [
   http.post("/api/tasks", () => new HttpResponse(null, { status: 500 })), // test the error state
 ];
 ```
+
+### In plain words
+
+Postman for poking at endpoints by hand and saving requests. MSW for faking the API in the browser, tests and Storybook, so the frontend doesn't wait for the backend and you can easily test the error states.
 
 ### Go deeper
 

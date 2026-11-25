@@ -6,8 +6,13 @@ export type QuestionView = {
   title: string;
   asked: string[];
   answer: ReactNode;
+  /** The same answer in plain words, as you'd tell another developer over coffee, with the same code. */
+  plain: ReactNode | null;
   deeper: ReactNode | null;
 };
+
+/** How an answer is told: precise and technical, or casual between developers. */
+export type AnswerMode = "technical" | "plain";
 
 /** A topic in lists and navigation. */
 export type TopicSummary = { id: string; title: string; summary: string; count: number };

@@ -30,6 +30,15 @@ export const questions: QuestionView[] = [
         <Code>{`console.log(a); // undefined\nvar a = 1;\n\nconsole.log(b); // ReferenceError\nlet b = 2;`}</Code>
       </>
     ),
+    plain: (
+      <>
+        <p>
+          Honestly, just use <code>const</code> by default and <code>let</code> when you need to reassign.{" "}
+          <code>var</code> leaks out of blocks, so it bites you in loops and ifs.
+        </p>
+        <Code>{`console.log(a); // undefined\nvar a = 1;\n\nconsole.log(b); // ReferenceError\nlet b = 2;`}</Code>
+      </>
+    ),
     deeper: <p>With var every loop callback shares one i; let creates a fresh binding per iteration.</p>,
   },
   {
@@ -37,6 +46,7 @@ export const questions: QuestionView[] = [
     title: "What does splice() return? (output question)",
     asked: ["169/500) What gets logged to the console when this code executes? `fruits.splice(1, 2, 'kiwi', 'mango')`"],
     answer: <p>It mutates the array and returns the removed items: two items out, two in, so the length stays 4.</p>,
+    plain: null,
     deeper: null,
   },
 ];

@@ -39,6 +39,10 @@ const format = (ms: number) => {
 };
 ```
 
+### In plain words
+
+Don't count ticks, because intervals drift. Store when it started and compute "now minus start" on every frame, plus whatever was saved before the last stop.
+
 ### Go deeper
 
 Points interviewers look for: cleanup on unmount, no drift, tabular numbers so digits don't jump, and buttons that make sense in each state. Extensions: laps (store `elapsed` at each lap), keyboard shortcuts (Space to start or stop), persisting `startedAt` in localStorage so a reload keeps running, and a `role="timer"` live region that isn't announced every 10 ms.
@@ -98,6 +102,10 @@ const TodoItem = memo(function TodoItem({ todo, dispatch }: { todo: Todo; dispat
 
 **Re-render optimisation**: `dispatch` from `useReducer` is stable, and unchanged todos keep the same object identity, so `memo(TodoItem)` re-renders only the item that changed. Stable `key`s (ids, not indexes) keep state with the right item. For thousands of items, virtualise the list.
 
+### In plain words
+
+A reducer for add, toggle and remove, stable ids for keys, and `memo` on the row, so ticking one task only re-renders that row.
+
 ### Go deeper
 
 In vanilla JavaScript, use event delegation on the `<ul>` (one listener for every item) and update only the changed `<li>` instead of re-rendering the whole list with `innerHTML`, which also protects against XSS from task titles. Persist to localStorage, and talk about accessibility: real checkboxes, labels, and an accessible name for the delete button.
@@ -155,6 +163,10 @@ function Autocomplete({ fetchSuggestions }: { fetchSuggestions: (q: string, sign
 }
 ```
 
+### In plain words
+
+Debounce the input, cancel stale requests, cache results per query, support arrow keys and Enter, and use the combobox ARIA roles so screen readers get it.
+
 ### Go deeper
 
 `onMouseDown` with `preventDefault` stops the input from losing focus (and closing the list) before the click registers. Discuss an LRU limit for the cache, highlighting the matched part safely (split strings, no `innerHTML`), announcing the result count in a live region, and server-side concerns: prefix indexes, rate limiting, and returning only the top 10.
@@ -198,6 +210,10 @@ function InfiniteList() {
   );
 }
 ```
+
+### In plain words
+
+Put a sentinel div at the bottom and watch it with an IntersectionObserver; when it shows up, load the next page. Use cursor pagination so you don't get duplicates.
 
 ### Go deeper
 
@@ -261,6 +277,10 @@ function DataTable<T>({ rows, columns, getRowId, empty = "Nothing here yet." }: 
 }
 ```
 
+### In plain words
+
+Make it generic: you pass rows and column definitions, each with a header, how to render the cell, and optionally how to sort. The table handles headings, sorting and the empty state.
+
 ### Go deeper
 
 Next features: pagination or virtualisation for large data, server-side sorting and filtering (the table becomes *controlled*: `sort` and `onSortChange` as props), row selection, sticky headers, column resizing, and responsive layouts (cards on phones). In production, TanStack Table is a *headless* library: it handles the logic and you own the markup and styles.
@@ -304,6 +324,10 @@ if (ok) await deleteTask(id);
 
 The provider keeps a stack of open dialogs (nested ones close top-first) and resolves each promise when its dialog closes.
 
+### In plain words
+
+The native `<dialog>` with `showModal()` gives you focus trapping, Escape and the top layer for free. Add a provider so any code can `await confirm(...)`.
+
 ### Go deeper
 
 A backdrop click on `<dialog>` targets the dialog element itself, hence `e.target === e.currentTarget`. Put padding on an inner wrapper so clicks on the padding don't count as outside. Scroll locking: `body { overflow: hidden }` while open, keeping the scrollbar gutter (`scrollbar-gutter: stable`) to avoid layout shift. Radix and shadcn's `Dialog`, used in this app, handle all of this.
@@ -339,6 +363,10 @@ The UI: drag-and-drop plus a file input, validate type and size **before** uploa
 4. If the connection drops or the tab reloads, ask the server which chunks it already has and send only the missing ones. Keep the session id in IndexedDB, keyed by the file's name, size and `lastModified`.
 5. Finish: the server assembles the chunks and verifies a checksum.
 
+### In plain words
+
+`fetch` can't report upload progress, so use `XMLHttpRequest`. For big files, slice them into chunks, upload chunk by chunk, and after a dropped connection ask the server which chunks it already has.
+
 ### Go deeper
 
 Existing protocols: **tus** (an open resumable-upload protocol), S3 **multipart upload** with pre-signed URLs per part (upload straight to storage, not through your API), and Google's resumable uploads. Hash chunks in a Web Worker so the UI stays smooth on big files.
@@ -355,6 +383,10 @@ Time-box it and show judgement, not every feature:
 4. **Every screen has three states**: loading (skeletons), empty, and error with a retry.
 5. **Responsive**, mobile-first layout with Grid and Flexbox, and **accessible**: semantic HTML, labels, keyboard support, focus states.
 6. **Quality**: a few meaningful tests (an integration test for the main flow), linting, a README covering decisions and what you'd do next.
+
+### In plain words
+
+Show judgement, not feature count: a clean feature-based structure, a typed API layer, loading, empty and error on every screen, responsive and keyboard-friendly, a couple of real tests, and a README with the trade-offs.
 
 ### Go deeper
 

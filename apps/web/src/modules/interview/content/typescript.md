@@ -17,6 +17,10 @@ type WithTimestamps<T> = T & { createdAt: Date };
 
 A common rule: `interface` for object shapes and classes, `type` for everything else. Being consistent matters more than the choice.
 
+### In plain words
+
+For object shapes they're basically interchangeable. `type` can also do unions and fancier stuff, and `interface` can be extended or reopened. Pick one convention for the team and move on.
+
 ### Go deeper
 
 `interface extends` reports conflicting properties as an error, while `&` intersections silently create `never` for conflicting fields. Interfaces are also cached by name in the compiler, which can be faster in very large codebases.
@@ -39,6 +43,10 @@ if (typeof data === "object" && data && "name" in data) {
 }
 const user = UserSchema.parse(data); // or validate with zod
 ```
+
+### In plain words
+
+`any` switches the type checker off. `unknown` means "could be anything, check it first". Use `unknown` for stuff coming from outside.
 
 ### Go deeper
 
@@ -65,6 +73,10 @@ function byId<T extends { id: string }>(items: T[], id: string) {
 type ApiResponse<T> = { data: T; error: null } | { data: null; error: string };
 ```
 
+### In plain words
+
+Type parameters. They let one function work with any type while keeping the types connected: put a `number[]` in, get a `number` out.
+
 ### Go deeper
 
 Don't add a generic that appears only once; `function log<T>(x: T)` is just `(x: unknown)`. Use `const` type parameters (`<const T>`) to infer literal types, and default type arguments (`<T = string>`) for convenience.
@@ -83,6 +95,10 @@ type Role2 = "admin" | "member";                    // type only, zero runtime
 const ROLES = { Admin: "admin", Member: "member" } as const;
 type Role3 = (typeof ROLES)[keyof typeof ROLES];    // "admin" | "member"
 ```
+
+### In plain words
+
+Enums are one of the few TS features that generate real JS, which is why a lot of teams skip them now. A union of strings does the same job with zero runtime.
 
 ### Go deeper
 
@@ -109,6 +125,10 @@ type ByStatus = Record<"todo" | "done", Task[]>;
 type Loaded = Awaited<ReturnType<typeof fetchTasks>>;
 ```
 
+### In plain words
+
+Shortcuts for deriving types from types you already have, so they stay in sync. `Partial`, `Pick`, `Omit` and `Record` cover most days.
+
 ### Go deeper
 
 They're built on mapped and conditional types, so you can write your own:
@@ -131,6 +151,10 @@ function describe(fill: Fill) {
   return fill.note?.trim() ?? "No note";
 }
 ```
+
+### In plain words
+
+`?` means the field might be missing, so its type becomes `T | undefined` and TS makes you handle that case.
 
 ### Go deeper
 

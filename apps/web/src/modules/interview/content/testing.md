@@ -8,6 +8,10 @@
 
 A healthy mix is the "testing trophy": static checks (TypeScript, ESLint) at the base, many integration tests, unit tests for tricky logic, and a few e2e tests for critical journeys (sign-in, checkout).
 
+### In plain words
+
+Unit tests are fast and precise but can't see how things fit together. Integration tests check a few pieces working together and give the best value. E2E tests drive the real app in a browser: the most confidence, but slow and flaky. Write lots of integration tests and a handful of e2e ones for critical flows.
+
 ### Go deeper
 
 Test behaviour, not implementation: what the user sees and does, not internal state or which hooks were called. Tests that break on every refactor cost more than they save. Visual regression tests (Chromatic, Playwright screenshots) and accessibility checks (axe) catch whole classes of bugs that assertions miss.
@@ -39,6 +43,10 @@ test("shows an error when saving fails", async () => {
 });
 ```
 
+### In plain words
+
+Render the component, find things the way a user would (by role and label), click, and assert on what's visible. Don't test internal state.
+
 ### Go deeper
 
 Query priority: `getByRole` > `getByLabelText` > `getByText` > `getByTestId`. `findBy*` waits for async UI; `queryBy*` returns `null` to assert something is absent. Many projects use **Vitest** instead of Jest now: the same API, faster, and native ESM and TypeScript.
@@ -58,6 +66,10 @@ test("adds a task", async ({ page }) => {
   await expect(page.getByRole("listitem").filter({ hasText: "Clean the gutters" })).toBeVisible();
 });
 ```
+
+### In plain words
+
+A real browser clicking through real flows. Selenium is the old, verbose one; Cypress and Playwright auto-wait and are much nicer. Keep e2e tests to the journeys that must never break.
 
 ### Go deeper
 
@@ -93,6 +105,10 @@ for (const { name, fn } of tests) {
 }
 ```
 
+### In plain words
+
+`node:assert` and a loop over async test functions. And always `await`, or the test finishes before the assertion runs.
+
 ### Go deeper
 
 To test timers without waiting, inject the clock or delay function (pass `sleep` as a parameter), or use fake timers (`node:test` has `mock.timers`). Always `await` or return the promise; otherwise the test "passes" before the assertion runs.
@@ -107,6 +123,10 @@ To test timers without waiting, inject the clock or delay function (pass `sleep`
 4. **Network panel** for request and response problems, and **Application** for storage and service workers.
 5. Bisect: `git bisect` to find the commit that broke it, or comment out halves of the code.
 6. Write a failing test that reproduces the bug, then fix it, so it stays fixed.
+
+### In plain words
+
+Reproduce it reliably first. Then use breakpoints instead of guessing with `console.log`, React DevTools to see props, state and why something rendered, and `git bisect` if it used to work.
 
 ### Go deeper
 
@@ -131,6 +151,10 @@ window.addEventListener("unhandledrejection", (e) => report({ message: String(e.
 onINP((metric) => navigator.sendBeacon("/rum", JSON.stringify(metric)));
 ```
 
+### In plain words
+
+You can't see users' consoles, so errors have to come to you: an error tracker like Sentry with source maps, release tags and breadcrumbs, plus alerts when the error rate jumps after a deploy.
+
 ### Go deeper
 
 Group errors by fingerprint and fix by impact (users affected), not count. Filter out noise from browser extensions and bots. Use `sendBeacon` or `fetch` with `keepalive` so reports survive the page closing. Scrub personal data before sending (GDPR).
@@ -145,6 +169,9 @@ Group errors by fingerprint and fix by impact (users affected), not count. Filte
 4. Check **compatibility**: features not supported there (caniuse, Baseline), CSS differences (flex `gap` in old Safari, `100vh` on mobile), and polyfills missing from your browserslist.
 5. Fix, add a regression test in that browser, and monitor.
 
+### In plain words
+
+Get the exact browser, device and steps, reproduce it on that browser (BrowserStack, or Playwright with WebKit), and suspect timing: slow networks, race conditions, a stale cached bundle. Check caniuse for unsupported features.
 ## A critical feature fails during peak traffic. How do you mitigate it?
 
 > A critical UI feature is failing during peak traffic—how do you mitigate the issue?
@@ -155,6 +182,10 @@ Group errors by fingerprint and fix by impact (users affected), not count. Filte
 2. **Look**: error tracking and dashboards. Is it the frontend (a JS error, too many requests) or the backend (timeouts, 429s, 5xx)? Since it's at peak, suspect load: rate limits, an overloaded API, exhausted database connections, the CDN not caching.
 3. **Reduce load from the frontend**: cache responses, deduplicate and debounce requests, retry with backoff and jitter (no retry storms), stop polling in background tabs.
 4. **Fix and prevent**: load testing before big events, autoscaling, circuit breakers, and graceful-degradation states designed in advance. Write a blameless postmortem.
+
+### In plain words
+
+Stop the bleeding first: flip the feature flag off or roll back. Then dig into the dashboards. Make sure the frontend isn't making it worse by retrying in a tight loop.
 
 ### Go deeper
 

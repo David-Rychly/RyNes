@@ -1,20 +1,28 @@
+import { withAnswerCode } from "./code-blocks";
+
 /** One answered question, as written in a topic's Markdown file. */
 export type Question = {
   slug: string;
   title: string;
   /** The original wordings from the scraped interviews that this answer covers. */
   asked: string[];
-  /** Markdown. */
+  /** Markdown: the technical answer. */
   answer: string;
+  /**
+   * Markdown, from `### In plain words`: the same answer told casually, developer to developer, followed by
+   * the technical answer's code blocks (the section itself holds only prose).
+   */
+  plain: string | null;
   /** Markdown, from the `### Go deeper` section, if there is one. */
   deeper: string | null;
 };
 
-const DEEPER_HEADING = /^### Go deeper[ \t]*$/m;
+// The optional sections after the answer, in any order. The capture group keeps their names in the split.
+const SECTION_HEADING = /^### (In plain words|Go deeper)[ \t]*$/m;
 
 /**
  * Reads a topic file. Each question is a `## ` heading, then `> ` lines with the original wordings,
- * then the answer, then optionally `### Go deeper` and more detail.
+ * then the answer, then optionally `### In plain words` and `### Go deeper`.
  */
 export function parseQuestions(markdown: string): Question[] {
   const used = new Set<string>();
@@ -38,9 +46,21 @@ function parseQuestion(block: string): Question {
     asked.push(lines[i].replace(/^>\s?/, "").trim());
     i++;
   }
-  const [answer = "", deeper] = lines.slice(i).join("\n").split(DEEPER_HEADING);
+  const [answer = "", ...sections] = lines.slice(i).join("\n").split(SECTION_HEADING);
+  const section = (name: string) => {
+    const at = sections.indexOf(name);
+    return at >= 0 ? sections[at + 1]?.trim() || null : null;
+  };
   const title = titleLine.trim();
-  return { slug: slugify(title), title, asked, answer: answer.trim(), deeper: deeper?.trim() || null };
+  const plain = section("In plain words");
+  return {
+    slug: slugify(title),
+    title,
+    asked,
+    answer: answer.trim(),
+    plain: plain ? withAnswerCode(plain, answer) : null,
+    deeper: section("Go deeper"),
+  };
 }
 
 export function slugify(text: string): string {

@@ -11,6 +11,10 @@
 
 In React, a single root listener receives the native event, and React dispatches it to your component's `onClick` (event delegation), then batches your state updates into one render.
 
+### In plain words
+
+The browser finds the element under the pointer and fires pointer and mouse events, then `click`. The event travels down the DOM (capture) and back up (bubble), your handlers run, and then the default action happens (submit, follow a link) unless you prevented it. Finally the browser re-renders. A slow handler means a laggy click.
+
 ### Go deeper
 
 If the handler runs long, the next paint waits; that delay is what **INP** (Interaction to Next Paint) measures. Keep handlers short, yield with `scheduler.yield()`, or move heavy work into a transition or a worker.
@@ -27,6 +31,10 @@ button.addEventListener("click", () => console.log("button"));
 document.body.addEventListener("click", () => console.log("body, bubble"));
 // body, capture → button → body, bubble
 ```
+
+### In plain words
+
+Events go down from `window` to the target, then bubble back up. Listeners fire on the way up by default; pass `{ capture: true }` to catch them on the way down.
 
 ### Go deeper
 
@@ -45,6 +53,10 @@ list.addEventListener("click", (e) => {
   toggleTask(item.dataset.id);
 });
 ```
+
+### In plain words
+
+One listener on the parent instead of one per child. Thanks to bubbling, it catches clicks on every child, including ones added later.
 
 ### Go deeper
 
@@ -72,6 +84,10 @@ function useClickOutside(ref: RefObject<HTMLElement | null>, onOutside: () => vo
 
 For a modal with a backdrop, it's simpler: close on a click on the backdrop itself (`e.target === e.currentTarget`). Also close on Esc, trap focus, and return focus to the button that opened it.
 
+### In plain words
+
+Listen on the document while the modal is open and check whether the click target is inside the modal with `contains()`. Use `pointerdown`, and clean the listener up when it closes.
+
 ### Go deeper
 
 Use `pointerdown` rather than `click`, so dragging a text selection from inside to outside doesn't close the modal. With portals, the DOM tree differs from the React tree, so check the DOM node (`contains`) and not the React hierarchy. A native `<dialog>` with `showModal()` gives you the top layer, focus trapping, Esc and `::backdrop` for free.
@@ -86,6 +102,10 @@ Use `pointerdown` rather than `click`, so dragging a text selection from inside 
 - **IndexedDB**: an **asynchronous** database for large, structured data: objects, `Blob`s and `File`s without converting to base64, indexes and transactions. Its quota is a share of the disk (often gigabytes), and it works in workers.
 
 So for files, use IndexedDB (or the Origin Private File System). localStorage would need base64 strings (+33% size), hits the 5 MB limit fast, and blocks the UI while reading.
+
+### In plain words
+
+localStorage: small, strings only, sync, and kept until cleared. sessionStorage: the same, but per tab. IndexedDB: async and big, and it stores objects and files. None of them are for tokens, because any script on the page can read them.
 
 ### Go deeper
 
@@ -110,6 +130,10 @@ self.onmessage = (e) => self.postMessage(e.data.reduce((a, b) => a + b, 0));
 
 A **dedicated** worker belongs to one page. A **SharedWorker** is one instance shared by all tabs of the same origin, connected through `port`s, so it can share one WebSocket connection, one cache or one state across tabs.
 
+### In plain words
+
+A background thread for heavy work, so the UI doesn't freeze. No DOM access; you talk to it with `postMessage`.
+
 ### Go deeper
 
 Messages are copied with structured clone. For large binary data, *transfer* it (`postMessage(buf, [buf])`) to move it without copying. `SharedArrayBuffer` gives real shared memory but needs cross-origin isolation headers. Libraries like Comlink make workers feel like async function calls. Service workers are different: they sit between the page and the network (offline, caching, push).
@@ -131,6 +155,10 @@ channel.onmessage = (e) => {
 
 It only sends messages; it doesn't store anything. A tab opened later gets nothing, so keep the real state in storage or on the server.
 
+### In plain words
+
+`BroadcastChannel`: every tab of the same origin on the same channel gets the message. It's a message bus, not storage.
+
 ### Go deeper
 
 Alternatives: the `storage` event (fires in other tabs on a localStorage change), a SharedWorker (shared state plus logic), and the Web Locks API (`navigator.locks`) to elect one "leader" tab that holds a single WebSocket connection for all of them.
@@ -151,6 +179,10 @@ A PWA is a website that can be **installed** and behaves like an app: a **web ap
 ```
 
 This app is a PWA: it has a manifest, a service worker with an offline page, and an update banner.
+
+### In plain words
+
+A website plus a manifest and a service worker, so it can be installed, open full-screen, work offline and send push notifications. One codebase, no app store, instant updates. This app is one.
 
 ### Go deeper
 

@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const toView = (question: Question): QuestionView => ({
   ...question,
   answer: <Markdown>{question.answer}</Markdown>,
+  plain: question.plain ? <Markdown>{question.plain}</Markdown> : null,
   deeper: question.deeper ? <Markdown>{question.deeper}</Markdown> : null,
 });
 

@@ -1,15 +1,18 @@
 import { MessageCircleQuestion } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
-import type { QuestionView } from "../types";
+import type { AnswerMode, QuestionView } from "../types";
 import { ExpandAll } from "./expand-all";
 import { OpenFromHash } from "./open-from-hash";
 import { QuestionItem } from "./question-item";
 
 const LIST_ID = "questions";
 
-/** The topic's questions, each folded to its title. The main card of a topic page. */
-export function QuestionList({ questions }: { questions: QuestionView[] }) {
+/**
+ * The topic's questions, each folded to its title. The main card of a topic page.
+ * `initialMode` sets how every answer starts (stories); otherwise each starts technical.
+ */
+export function QuestionList({ questions, initialMode }: { questions: QuestionView[]; initialMode?: AnswerMode }) {
   const count = questions.length;
 
   return (
@@ -30,7 +33,7 @@ export function QuestionList({ questions }: { questions: QuestionView[] }) {
       ) : (
         <div id={LIST_ID} className="flex flex-col">
           {questions.map((question) => (
-            <QuestionItem key={question.slug} question={question} />
+            <QuestionItem key={question.slug} question={question} initialMode={initialMode} />
           ))}
         </div>
       )}

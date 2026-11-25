@@ -22,6 +22,10 @@ Slow to use (INP, jank):
 
 Then guard it: performance budgets in CI (Lighthouse CI, bundle size limits) and real-user monitoring of Core Web Vitals.
 
+### In plain words
+
+Measure first. Then figure out whether it's slow to load (too much JS, big images, waterfalls) or slow to use (expensive renders, long tasks). Fix the biggest thing, measure again, and add a budget so it doesn't come back.
+
 ### Go deeper
 
 Core Web Vitals targets at the 75th percentile: **LCP** under 2.5 s, **INP** under 200 ms, **CLS** under 0.1. Lab tools (Lighthouse) are for debugging; field data (CrUX, RUM) is what users actually feel. Name concrete wins from your own projects, with numbers.
@@ -45,6 +49,10 @@ Typical fixes, by what you find:
 - Large LCP image: compress it, size it correctly, `fetchpriority="high"`, preload.
 - A blank client-rendered page: SSR or SSG, so HTML shows before JavaScript runs.
 
+### In plain words
+
+Throttle to a mid-range phone, open the Network panel and Lighthouse, and see where the time goes: slow server response, a huge bundle, or a fetch waterfall (HTML → JS → API → data). Each one has a different fix.
+
 ### Go deeper
 
 Separate *first visit* from *repeat visit*: caching headers and a service worker can make repeat loads near-instant. Report the improvement in user-centric metrics (LCP, time to interactive) at p75 from real users, not just one Lighthouse run.
@@ -60,6 +68,10 @@ Physics is the problem: every round trip from Prague to Sydney costs ~300 ms. So
 - **Cut round trips**: HTTP/3, TLS 1.3, `preconnect` to critical origins, inline critical CSS, avoid request chains.
 - Make the payload small: compression, modern image formats, less JavaScript.
 - Design for slow networks too: test with throttling, and use a service worker for repeat visits.
+
+### In plain words
+
+Latency is the killer: every round trip to the other side of the world is about 300 ms. Put static assets and cacheable pages on a CDN, render at the edge where you can, and cut round trips with preconnect, HTTP/3 and fewer chained requests.
 
 ### Go deeper
 
@@ -84,6 +96,10 @@ function Report() {
 ```
 
 For images and iframes use `loading="lazy"`; for content below the fold, `IntersectionObserver`.
+
+### In plain words
+
+`lazy` plus `Suspense` splits a component into its own chunk that loads only when it's rendered. Split by route first, then by heavy widgets.
 
 ### Go deeper
 
@@ -117,6 +133,10 @@ const rowVirtualizer = useVirtualizer({
 </div>
 ```
 
+### In plain words
+
+Virtualise: only render the 30 or so rows that are visible and swap them as you scroll. Better still, paginate and filter on the server so the client never holds 100k rows.
+
 ### Go deeper
 
 Virtualisation trade-offs: the browser's find-in-page and screen readers only see rendered rows (use `aria-rowcount`/`aria-rowindex`), and variable row heights need measuring. CSS `content-visibility: auto` is a cheap middle ground for long documents.
@@ -149,6 +169,10 @@ useEffect(() => {
 }, []);
 ```
 
+### In plain words
+
+Take a heap snapshot, repeat the action a few times, take another, and compare what grew. It's almost always something not cleaned up: listeners, intervals, subscriptions, or caches that only grow.
+
 ### Go deeper
 
 `AbortController` can remove many listeners at once: `addEventListener("x", fn, { signal })`, then one `controller.abort()`. Use the "Allocation instrumentation on timeline" profile to see which code allocates the objects that survive.
@@ -161,6 +185,10 @@ useEffect(() => {
 2. **React DevTools Profiler**: record the slow interaction and read the flame chart. Which components rendered, how long each took, and why ("Why did this render?" setting). Look for big subtrees re-rendering for a small change.
 3. **Chrome Performance panel**: find long tasks (red corners) and drill into the call tree: your code, React's work, or *Recalculate style* / *Layout* (layout thrashing).
 4. Fix the top item, measure again, and repeat.
+
+### In plain words
+
+Use a production build with CPU throttling. Record the slow interaction in the React Profiler to see which components rendered and why, then in the Performance panel to find long tasks. Fix the worst one, record again.
 
 ### Go deeper
 
@@ -180,6 +208,10 @@ Store them in object storage (S3, R2), not on the app server, and serve them thr
   width="800" height="600" loading="lazy" decoding="async" alt="The garden in June"
 />
 ```
+
+### In plain words
+
+Store them in object storage behind a CDN, generate sizes and modern formats, let the browser pick with `srcset`, lazy-load anything below the fold, and set width and height so nothing jumps.
 
 ### Go deeper
 

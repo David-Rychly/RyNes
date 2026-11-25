@@ -20,6 +20,8 @@ function getHighlighter() {
       import("shiki/langs/json.mjs"),
       import("shiki/langs/bash.mjs"),
       import("shiki/langs/http.mjs"),
+      import("shiki/langs/sql.mjs"),
+      import("shiki/langs/markdown.mjs"),
     ],
     engine: createJavaScriptRegexEngine(),
   });

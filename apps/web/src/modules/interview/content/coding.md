@@ -38,6 +38,10 @@ flatten([1, 2, 3, [4, 5, 6, [7, 8, [10, 11]]], 9]); // [1, 2, 3, 4, 5, 6, 7, 8, 
 
 **Complexity**: time **O(n)**, where *n* is the total number of elements across all levels (each is visited once); space **O(n)** for the result, plus **O(d)** call stack for recursion depth *d*.
 
+### In plain words
+
+Walk the array: push plain values, and when you hit an array, recurse into it. O(n) time, since every element is touched once.
+
 ### Go deeper
 
 Optimisations to discuss: `result.push(...flatten(item))` creates temporary arrays and can hit the argument-count limit on huge arrays, so pass the accumulator down instead (`helper(item, result)`). The stack version avoids stack overflow on very deep nesting. `reduce` with `concat` is elegant but copies on every step (O(n²) in the worst case). A generator (`function* flat(arr) { for (const x of arr) Array.isArray(x) ? yield* flat(x) : yield x; }`) flattens lazily.
@@ -64,6 +68,10 @@ firstRepeating("abc");     // null
 ```
 
 Time **O(n)**, space **O(k)**, where *k* is the number of distinct characters (bounded by the alphabet).
+
+### In plain words
+
+Keep a Set of what you've seen; the first character already in it is the answer. O(n).
 
 ### Go deeper
 
@@ -115,6 +123,10 @@ input.addEventListener("input", debounce((e) => search(e.target.value), 300));
 window.addEventListener("scroll", throttle(updateProgressBar, 100));
 ```
 
+### In plain words
+
+Debounce waits until the calls stop, which is good for search inputs. Throttle lets one through every N ms, which is good for scroll handlers.
+
 ### Go deeper
 
 Options worth mentioning: `leading` (fire on the first call) and `trailing` (fire after the last), `maxWait` for debounce (lodash's throttle is a debounce with `maxWait`), and `cancel`/`flush`. In React, create the debounced function once (`useMemo` or `useRef`) and cancel it on unmount; otherwise every render creates a new timer. For visual updates, `requestAnimationFrame` is a natural throttle.
@@ -162,6 +174,10 @@ function getByClassNameWalker(root, className) {
   return result;
 }
 ```
+
+### In plain words
+
+Depth-first walk: check the node, then recurse into its children, collecting matches.
 
 ### Go deeper
 

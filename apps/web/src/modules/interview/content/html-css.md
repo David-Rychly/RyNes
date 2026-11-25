@@ -15,6 +15,10 @@
 .list-header { position: sticky; top: 0; }
 ```
 
+### In plain words
+
+`relative` stays in the flow and becomes the anchor for absolute children. `absolute` is placed against that anchor. `fixed` is placed against the viewport. `sticky` scrolls normally until it hits its offset, then sticks.
+
 ### Go deeper
 
 - `sticky` silently does nothing when an ancestor has `overflow: hidden/auto`, or when the parent is no taller than the element.
@@ -35,6 +39,10 @@ Semantic elements say what content **is**: `header`, `nav`, `main`, `article`, `
   </section>
 </main>
 ```
+
+### In plain words
+
+Use elements for what they are, not just divs. Screen readers navigate by landmarks and headings, and real buttons get keyboard support for free.
 
 ### Go deeper
 
@@ -58,6 +66,10 @@ The first rule of ARIA: don't use ARIA if a native element does the job. A `<div
 }
 ```
 
+### In plain words
+
+Flexbox for one direction (a toolbar, a row of buttons), Grid for two (page layouts, card galleries). The `auto-fill` + `minmax` trick gives you a responsive grid without media queries.
+
 ### Go deeper
 
 `subgrid` lets nested elements align to the parent grid's tracks (card titles and footers lining up across cards). Both support `gap`, so you rarely need margins between items.
@@ -80,6 +92,9 @@ Start mobile-first: design for the narrow screen, then add `min-width` media que
 
 Don't forget the `<meta name="viewport" content="width=device-width, initial-scale=1">` tag, touch targets of at least 44 px, and media features like `prefers-reduced-motion`.
 
+### In plain words
+
+Mobile-first: write the phone layout by default, then add `min-width` media queries as space grows. Use fluid units, `clamp()` for type, and container queries when a component should react to its own width.
 ## What are CSS variables (custom properties)?
 
 > CSS Variables (CSS & Tailwind topics list)
@@ -95,6 +110,10 @@ Custom properties (`--name: value`) are variables that **cascade and inherit** l
 ```
 
 This app does exactly that: each color scheme is a `data-theme` on `<html>` that redefines the token variables.
+
+### In plain words
+
+Variables that cascade and can change at runtime, unlike Sass ones. Override them on a parent and everything inside updates; that's how theming works, including this app's color schemes.
 
 ### Go deeper
 
@@ -124,6 +143,10 @@ This app does exactly that: each color scheme is a `data-theme` on `<html>` that
 }
 ```
 
+### In plain words
+
+`@apply` pulls utilities into your own class, `@layer` controls which styles win, dark mode is a variant you can point at a class or attribute, and in v4 you add breakpoints as theme variables.
+
 ### Go deeper
 
 In v4, `@utility` defines your own utilities that work with variants (`hover:`, `md:`), as this app's `p-card` and `type-*` utilities do. Also mention design tokens: Tailwind is most maintainable when the theme maps to the design system rather than arbitrary values like `p-[13px]`.
@@ -140,6 +163,9 @@ Watch for the gap: whitespace between inline-block elements in the HTML renders 
 
 Other answers: `display: grid; grid-template-columns: repeat(5, 1fr)` on the parent, `display: table-cell` on the children, or `float: left` (the old way).
 
+### In plain words
+
+`inline-block` with 20% width. The gotcha is the whitespace between the tags in your HTML: it renders as a gap and pushes the fifth one down, so zero out the parent's font size.
 ## How do you make a website accessible (WCAG)?
 
 > What are web accessibility standards (WCAG) and how do you implement them?
@@ -153,6 +179,10 @@ WCAG are the W3C guidelines, organised as **POUR**: perceivable, operable, under
 - Respect `prefers-reduced-motion` and zoom to 200%.
 
 Test with axe or Lighthouse (automated checks catch maybe 30–40%), then manually with the keyboard and a screen reader (VoiceOver, NVDA).
+
+### In plain words
+
+Semantic HTML, labels on inputs, alt text, enough contrast, everything works with a keyboard and a visible focus ring, and never colour alone to show meaning. Run axe or Lighthouse, then actually try it with a keyboard and a screen reader.
 
 ### Go deeper
 
@@ -173,6 +203,10 @@ The European Accessibility Act has applied since June 2025, so accessibility is 
 ```
 
 Also: avoid layout thrashing in JavaScript (reading `offsetHeight` after writing styles in a loop), use `requestAnimationFrame` instead of `setInterval`, reduce what's animated at once, and respect `prefers-reduced-motion`.
+
+### In plain words
+
+Record it in the Performance panel with CPU throttling and look for layout and paint work on every frame. Usually the fix is to animate `transform` and `opacity` instead of `left`, `width` or `top`, because those can run on the GPU.
 
 ### Go deeper
 

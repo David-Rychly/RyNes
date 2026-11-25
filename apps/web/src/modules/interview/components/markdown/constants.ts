@@ -13,5 +13,8 @@ export const LANGUAGE_LABEL: Record<string, string> = {
   json: "JSON",
   bash: "Shell",
   http: "HTTP",
-  text: "Output",
+  sql: "SQL",
+  md: "Markdown",
+  markdown: "Markdown",
+  text: "Text",
 };
