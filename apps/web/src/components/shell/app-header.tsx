@@ -4,8 +4,8 @@ import { familyInitials } from "@/core/mock-member";
 import { FullPageMenu } from "./full-page-menu";
 import { Logo } from "./logo";
 
-/** `account`: the signed-in card shown in the menu, see `FullPageMenu`. */
-export function AppHeader({ account }: { account: ReactNode }) {
+/** `account` and `nav`: the signed-in card and the module list shown in the menu, see `FullPageMenu`. */
+export function AppHeader({ account, nav }: { account: ReactNode; nav?: ReactNode }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <Logo />
@@ -17,7 +17,7 @@ export function AppHeader({ account }: { account: ReactNode }) {
             </Avatar>
           ))}
         </div>
-        <FullPageMenu account={account} />
+        <FullPageMenu account={account} nav={nav} />
       </div>
     </header>
   );

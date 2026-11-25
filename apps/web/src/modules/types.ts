@@ -10,6 +10,8 @@ export type ModuleDefinition = {
   icon: LucideIcon;
   /** One line under the name in the full-page menu. */
   summary: string;
+  /** Only admins see it in the menu, and src/proxy.ts turns everyone else away from its pages. */
+  adminOnly?: boolean;
 };
 
 /** A module's card on the dashboard. Lives in modules/<id>/dashboard-card.tsx; server only. */

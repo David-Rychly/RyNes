@@ -8,8 +8,11 @@ import { Button } from "@repo/ui/components/button";
 import { Logo } from "../logo";
 import { ModuleNav } from "./module-nav";
 
-/** `account`: who is signed in (a server-rendered `SignedInCard`, streamed in behind its own Suspense). */
-export function FullPageMenu({ account }: { account: ReactNode }) {
+/**
+ * `account`: who is signed in (a server-rendered `SignedInCard`, streamed in behind its own Suspense).
+ * `nav`: the module list; by default everyone's, without admin-only modules.
+ */
+export function FullPageMenu({ account, nav = <ModuleNav /> }: { account: ReactNode; nav?: ReactNode }) {
   return (
     <DialogPrimitive.Root>
       <DialogPrimitive.Trigger asChild>
@@ -37,7 +40,7 @@ export function FullPageMenu({ account }: { account: ReactNode }) {
             </header>
 
             <div className="flex flex-wrap items-start gap-12 lg:gap-16">
-              <ModuleNav />
+              {nav}
 
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-10 sm:pt-2">
                 <section className="flex flex-col gap-3">

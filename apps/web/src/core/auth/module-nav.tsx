@@ -1,0 +1,8 @@
+import { ModuleNav } from "@/components/shell/full-page-menu";
+import { getCurrentUser } from "./session";
+
+/** The menu's module list for whoever is signed in. Reads the session, so render it inside <Suspense>. */
+export async function MemberModuleNav() {
+  const user = await getCurrentUser();
+  return <ModuleNav isAdmin={user.role === "admin"} />;
+}

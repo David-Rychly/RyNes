@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // Content files (interview answers) are bundled as strings, so nothing reads the disk at runtime.
+      "*.md": {
+        type: "raw",
+      },
     },
   },
 };
