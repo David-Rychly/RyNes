@@ -1,21 +1,26 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "@repo/ui/lib/utils";
-import { MENU_ITEMS } from "@/modules/registry";
+import { menuItemsFor } from "@/modules/registry";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** One large row per module, numbered, with the current one highlighted. Choosing one closes the menu. */
-export function ModuleNav() {
+/**
+ * One large row per module, numbered, with the current one highlighted. Choosing one closes the menu.
+ * `isAdmin` adds admin-only modules; the server passes it once the session is read (see `core/auth/module-nav`).
+ */
+export function ModuleNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
 
   return (
     <nav aria-label="Modules" className="flex min-w-0 flex-[999_1_560px] flex-col border-b">
-      {MENU_ITEMS.map((module, index) => {
+      {menuItemsFor(isAdmin).map((module, index) => {
         const active = isActive(pathname, module.href);
         const Icon = module.icon;
         return (

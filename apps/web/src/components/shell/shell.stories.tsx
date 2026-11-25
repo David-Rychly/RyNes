@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { AppHeader } from "./app-header";
 import { DensityPicker } from "./density-picker";
-import { FullPageMenu } from "./full-page-menu";
+import { FullPageMenu, ModuleNav } from "./full-page-menu";
 import { Logo } from "./logo";
 import { SchemePicker } from "./scheme-picker";
 import { SignedInCard, SignedInCardSkeleton } from "./signed-in-card";
@@ -22,6 +22,12 @@ export const Header: Story = { render: () => <AppHeader account={account} /> };
 
 /** Open it with the Menu button. */
 export const Menu: Story = { render: () => <FullPageMenu account={account} /> };
+
+/** Open it with the Menu button: an admin also sees admin-only modules (Interview prep). */
+export const MenuAdmin: Story = {
+  name: "Menu · admin",
+  render: () => <FullPageMenu account={account} nav={<ModuleNav isAdmin />} />,
+};
 
 /** Open it with the Menu button: the account is still loading. */
 export const MenuLoadingAccount: Story = {

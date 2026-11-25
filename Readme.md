@@ -25,7 +25,7 @@ Rules:
 
 ## Getting started
 
-Requires Node 22+ and pnpm 10 (`npm i -g pnpm`).
+Requires Node 26+ and pnpm 10 (`npm i -g pnpm`).
 
 ```sh
 pnpm install
