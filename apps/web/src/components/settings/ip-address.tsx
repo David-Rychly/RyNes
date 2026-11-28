@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { CircleX } from "lucide-react";
-import { IpResponse } from "@repo/shared/health";
+import { z } from "zod";
 import { Skeleton } from "@repo/ui/components/skeleton";
+
+/** A public IP address, as api.ipify.org reports it. */
+const IpResponse = z.object({ ip: z.string() });
 
 export type IpState = { status: "loading" } | { status: "ready"; ip: string } | { status: "failed" };
 

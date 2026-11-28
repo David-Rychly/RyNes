@@ -20,7 +20,7 @@ infra/        local infrastructure (docker-compose Postgres), deploy configs
 Rules:
 - Infrastructure lives in `infra/`, `packages/config` and `.github/`. Features live in `apps/*` and `packages/shared`.
 - Apps depend on packages, never the other way round.
-- Features are modules: one folder per module in `apps/web/src/modules`, `apps/api/src/modules` and `packages/shared/src`, with the same id everywhere. Shared foundations (home, family, health) live in `core/`. Module rules are in `CLAUDE.md`.
+- Features are modules: one folder per module in `apps/web/src/modules`, `apps/api/src/modules` and `packages/shared/src`, with the same id everywhere. Shared foundations (home, family, auth) live in `core/`. Module rules are in `CLAUDE.md`.
 - API routers stay thin. Logic lives in each module's service and data access in its repository, so the API can move to NestJS later and the mock data can be swapped for Drizzle.
 
 ## Getting started
@@ -30,7 +30,7 @@ Requires Node 26+ and pnpm 10 (`npm i -g pnpm`).
 ```sh
 pnpm install
 cp .env.example .env
-pnpm dev          # web on http://localhost:3000, api on http://localhost:4000
+pnpm dev          # web on http://localhost:3000, api on http://localhost:3001
 ```
 
 Other commands: `pnpm storybook`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format`.
@@ -65,11 +65,15 @@ Deployments need the same `JWT_SECRET` in both Vercel projects (web and api).
 Everything under `/api` needs `Authorization: Bearer <token>`, except signing in and the cron job routes
 (those check `CRON_SECRET`).
 
-- `GET /health`, `GET /health/ip`
 - `POST /api/auth/login` with `{ "email", "password" }` → `{ token, user }`
 - `GET /api/users`, `POST /api/users`, `PUT /api/users/:id/password`, `DELETE /api/users/:id` (admins only)
 - `GET /api/family/members`, `POST /api/family/members` (mock data for now)
 - `GET /api/fuel/prices/latest`, `GET /api/fuel/prices`
+- `GET /api/health/dishes`, `POST /api/health/dishes`, `PUT /api/health/dishes/:id`, `DELETE /api/health/dishes/:id`
+- `GET /api/health/meals?from=YYYY-MM-DD&days=7`, `PUT /api/health/meals/:day/:slot` with `{ "dishId" }`
+  (`null` clears it), `POST /api/health/meals/fill` with `{ "from", "days" }`
+- `GET /api/health/me`, `PUT /api/health/me/profile`, `PUT` and `DELETE /api/health/me/weights/:day` (only ever the
+  signed-in person's own numbers)
 
 ## Roadmap
 

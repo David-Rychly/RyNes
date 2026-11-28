@@ -4,9 +4,9 @@ import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 import { Switch } from "@repo/ui/components/switch";
 import { Textarea } from "@repo/ui/components/textarea";
+import { ErrorLine, Field } from "@/components/form/field";
 import { DetailsFields } from "./details-fields";
 import type { DraftFieldsProps } from "./draft";
-import { ErrorLine, Field } from "./field";
 import { PlanningFields } from "./planning-fields";
 import { TaskFormFooter } from "./task-form-footer";
 

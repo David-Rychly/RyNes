@@ -1,6 +1,6 @@
 import { cn } from "@repo/ui/lib/utils";
 
-/** Three choices side by side, like Low / Medium / High. */
+/** A few choices side by side, like Low / Medium / High. */
 export function Segmented<K extends string>({
   id,
   label,
@@ -19,7 +19,7 @@ export function Segmented<K extends string>({
       <span id={id} className="text-sm leading-none font-medium">
         {label}
       </span>
-      <div className="grid grid-cols-3 gap-1 rounded-md border border-input bg-secondary p-1">
+      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-md border border-input bg-secondary p-1">
         {(Object.keys(options) as K[]).map((k) => (
           <button
             key={k}
@@ -28,7 +28,9 @@ export function Segmented<K extends string>({
             onClick={() => onChange(k)}
             className={cn(
               "h-9 cursor-pointer rounded-sm font-semibold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              value === k ? "bg-surface-3 text-foreground" : "text-muted-foreground hover:text-foreground",
+              value === k
+                ? "bg-surface-3 text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {options[k].label}

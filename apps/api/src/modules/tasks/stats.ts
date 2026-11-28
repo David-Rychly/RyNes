@@ -1,19 +1,11 @@
 import type { StreakStats } from "@repo/shared/tasks";
+import { addDays, todayKey } from "../../core/days";
 import type { DailyCompletions } from "./repository";
+
+export { addDays, todayKey };
 
 /** One task a day. */
 export const WEEK_GOAL = 7;
-
-// en-CA formats as YYYY-MM-DD. Days are Prague days, whatever time zone the server runs in.
-const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague" });
-
-export const todayKey = (now: Date) => dayKeyFormat.format(now);
-
-/** The day `n` days after `key` (negative goes back). */
-export function addDays(key: string, n: number): string {
-  const [y, m, d] = key.split("-").map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d! + n)).toISOString().slice(0, 10);
-}
 
 /**
  * Streak and last-7-days numbers from completions grouped by day. With `personId`, only that person's

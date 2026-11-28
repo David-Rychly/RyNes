@@ -1,5 +1,5 @@
+import { PageHeader } from "@/components/page-header";
 import { getTopics } from "./api";
-import { PageHeader } from "./components/page-header";
 import { MostAsked, TopicIndex } from "./components/topic-index";
 import { TOPIC_GROUPS } from "./content/topics";
 import { countQuestions, countWordings, mostAsked, toSummaryGroups } from "./lib";
@@ -16,6 +16,7 @@ export default function InterviewPage() {
   return (
     <section className="flex flex-col gap-8">
       <PageHeader
+        module={interviewModule}
         title={interviewModule.name}
         description={
           <>

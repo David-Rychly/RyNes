@@ -1,9 +1,9 @@
 import type { TaskPerson, TaskType } from "@repo/shared/tasks";
 import { Input } from "@repo/ui/components/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@repo/ui/components/select";
+import { Field } from "@/components/form/field";
 import { TASK_TYPES, TYPE_LABEL } from "../../lib";
 import type { DraftFieldsProps } from "./draft";
-import { Field } from "./field";
 
 /** Type, who can do it, and the time estimate, side by side. */
 export function DetailsFields({ draft, onChange, people }: DraftFieldsProps & { people: TaskPerson[] }) {

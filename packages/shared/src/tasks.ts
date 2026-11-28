@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DayKey } from "./days";
 
 // Home tasks: chores and jobs around the house, who can do them, and the streak of days with something finished.
 
@@ -13,9 +14,6 @@ export type TaskDifficulty = z.infer<typeof TaskDifficulty>;
 
 export const TaskStatus = z.enum(["todo", "doing", "done"]);
 export type TaskStatus = z.infer<typeof TaskStatus>;
-
-/** A calendar day in Prague, `YYYY-MM-DD`. */
-export const DayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.");
 
 export const Task = z.object({
   id: z.string(),

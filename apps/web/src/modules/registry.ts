@@ -1,11 +1,17 @@
 import { House } from "lucide-react";
 import { fuelModule } from "./fuel/module";
+import { healthModule } from "./health/module";
 import { interviewModule } from "./interview/module";
 import { tasksModule } from "./tasks/module";
 import type { ModuleDefinition } from "./types";
 
 // Every module, in menu order. Adding a module: one import and one entry here.
-export const MODULES = [tasksModule, fuelModule, interviewModule] as const satisfies readonly ModuleDefinition[];
+export const MODULES = [
+  tasksModule,
+  healthModule,
+  fuelModule,
+  interviewModule,
+] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleId = (typeof MODULES)[number]["id"];
 

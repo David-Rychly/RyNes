@@ -1,31 +1,7 @@
 import type { Task } from "@repo/shared/tasks";
+import { daysUntil, formatDay } from "@/lib/days";
 
-// Deadlines and streak days are Prague days, whatever time zone the server or browser runs in.
-const TIME_ZONE = "Europe/Prague";
-
-// en-CA formats as YYYY-MM-DD.
-const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
-/** Today in Prague, `YYYY-MM-DD`. */
-export const todayKey = (now: Date) => dayKeyFormat.format(now);
-
-// Day keys are read as UTC midnight, so the formats below use UTC to show the same day back.
-const keyToDate = (key: string) => new Date(`${key}T00:00:00Z`);
-const longDayFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
-const weekdayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short" });
-
-/** "Mon 24 Nov". */
-export const formatDay = (key: string) => longDayFormat.format(keyToDate(key));
-/** "Mon". */
-export const formatWeekday = (key: string) => weekdayFormat.format(keyToDate(key));
-
-/** Whole days from `today` to `key`; negative when it's past. */
-export const daysUntil = (key: string, today: string) =>
-  Math.round((keyToDate(key).getTime() - keyToDate(today).getTime()) / 86_400_000);
+export { daysUntil, formatDay, formatWeekday, todayKey } from "@/lib/days";
 
 /** "45 min", "1 h 30 min". */
 export function formatMinutes(minutes: number) {

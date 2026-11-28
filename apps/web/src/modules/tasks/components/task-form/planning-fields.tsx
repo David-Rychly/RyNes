@@ -1,10 +1,10 @@
 import type { TaskStatus } from "@repo/shared/tasks";
 import { Input } from "@repo/ui/components/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@repo/ui/components/select";
+import { Field } from "@/components/form/field";
+import { Segmented } from "@/components/form/segmented";
 import { DIFFICULTY, IMPORTANCE, STATUS_LABEL } from "../../lib";
 import type { DraftFieldsProps } from "./draft";
-import { Field } from "./field";
-import { Segmented } from "./segmented";
 
 /** Importance and difficulty, then deadline and status. */
 export function PlanningFields({ draft, onChange }: DraftFieldsProps) {

@@ -11,7 +11,7 @@ This is Next.js 16 with Cache Components, and its APIs differ from older version
 
 ## Modules
 
-The app is a set of feature **modules** (`fuel`, …) built on a **core** (home, family and members, auth, health). Everything one module needs lives in that module's folder, in each app:
+The app is a set of feature **modules** (`fuel`, …) built on a **core** (home, family and members, auth). Everything one module needs lives in that module's folder, in each app:
 
 - `apps/web/src/modules/<id>/`: `module.ts` (name, href, icon, menu summary; browser-safe), `page.tsx` + `loading.tsx`, `dashboard-card.tsx` (async server component that fetches its own data), `api.ts` (server-only reads), `actions.ts` (server actions for writes), `lib.ts`, `components/` with their stories, fixtures and tests.
 - `apps/api/src/modules/<id>/`: `router.ts` (mounted at `/api/<id>`), `service.ts`, `repository.ts` + its implementations, `jobs.ts` (scheduled work as GET routes for Vercel Cron, guarded by `CRON_SECRET`, scheduled in `apps/api/vercel.json`).
@@ -83,7 +83,7 @@ Storybook (`apps/storybook`, `pnpm storybook` → http://localhost:6006) is the 
 - Auth: accounts are the core `users` table (roles `admin`, `member`, `guest`); admins add people and set their passwords in Settings, and there's no sign-up. Signing in returns an HS256 JWT (`@repo/shared/auth-token`, Web Crypto, no library), signed with `JWT_SECRET`, which both apps share. The web keeps it in the `httpOnly` `session` cookie, `src/proxy.ts` sends anyone without a valid one to `/login`, and server code calls the API through `apiFetch` (`src/lib/api.ts`), which sends the token. The API's `authenticate` guards all of `/api` except `/api/auth` and job routes, and looks the user up on every request, so a removed account is locked out at once. Read the user with `getCurrentUser()` (`core/auth/session.ts`) inside a `<Suspense>` boundary, never at the top of a layout. Every server action checks the session itself (`getCurrentUser` / `requireAdmin`), and an admin-only API route uses `requireRole("admin")`. The first admin comes from `pnpm --filter api user:create --name … --email … --role admin`.
 - The API's database is Postgres on Neon through Drizzle and `postgres` (`apps/api/src/core/db.ts`, `DATABASE_URL` in the root `.env`).
 - Schema changes go through migrations: edit a `schema.ts`, run `pnpm --filter api db:generate`, review the SQL in `apps/api/drizzle/`, then `pnpm --filter api db:migrate`.
-- The web reads the API on the server only (`API_URL`, default `http://localhost:4000`); `pnpm dev` starts both.
+- The web reads the API on the server only (`API_URL`, default `http://localhost:3001`); `pnpm dev` starts both.
 - Deploys: one Vercel project per app (Root Directory `apps/web` / `apps/api`). The API runs as one Vercel Function, `apps/api/api/index.js`, which re-exports the tsup bundle `dist/vercel.js` (workspace packages are TypeScript source, so they must be bundled); `apps/api/vercel.json` routes every path to it, pins the region to `fra1` next to Neon, and holds the crons. The project's preset is `Other`, which needs a static output folder, so `apps/api/public/` holds a `robots.txt`. Environment variables read only at runtime go in `passThroughEnv` in `turbo.json`.
 - API: routers stay thin; logic goes in the service, data access in repositories (Drizzle for fuel, mock for core family until it gets tables).
 - Copy is English; money and dates use Czech formats (CZK, Europe/Prague).

@@ -1,30 +1,15 @@
 import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { AccountsCard, AccountsCardSkeleton, type AccountActions } from "@/components/settings/accounts";
-import { DeviceIp, IpAddressRow, type IpState } from "@/components/settings/ip-address";
+import { DeviceIp } from "@/components/settings/ip-address";
 import { DensityPicker } from "@/components/shell/density-picker";
 import { SchemePicker } from "@/components/shell/scheme-picker";
 import { CardBoundary } from "@/components/states/card-boundary";
 import { getCurrentUser } from "@/core/auth/session";
-import { fetchServerIp } from "@/core/health/api";
 import { addAccount, removeAccount, setAccountPassword } from "@/core/users/actions";
 import { fetchUsers } from "@/core/users/api";
 
 export const metadata = { title: "Settings · Family App" };
-
-const SERVER_LABEL = "Family API server";
-const SERVER_HINT = "Where the app fetches fuel prices from.";
-
-// Not cached: asked on every request, since the server's address can change between deploys.
-async function ServerIp() {
-  let state: IpState;
-  try {
-    state = { status: "ready", ip: await fetchServerIp() };
-  } catch {
-    state = { status: "failed" };
-  }
-  return <IpAddressRow label={SERVER_LABEL} hint={SERVER_HINT} state={state} />;
-}
 
 const ACCOUNT_ACTIONS: AccountActions = { add: addAccount, setPassword: setAccountPassword, remove: removeAccount };
 
@@ -65,17 +50,12 @@ export default function SettingsPage() {
       </Card>
       <Card variant="side">
         <CardHeader>
-          <CardTitle>IP addresses</CardTitle>
+          <CardTitle>IP address</CardTitle>
           <CardDescription>Handy when a service asks which address to allow.</CardDescription>
         </CardHeader>
         <CardContent>
           <dl>
             <DeviceIp />
-            <Suspense
-              fallback={<IpAddressRow label={SERVER_LABEL} hint={SERVER_HINT} state={{ status: "loading" }} />}
-            >
-              <ServerIp />
-            </Suspense>
           </dl>
         </CardContent>
       </Card>

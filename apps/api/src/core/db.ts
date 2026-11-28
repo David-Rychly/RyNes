@@ -1,8 +1,8 @@
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-// One database connection for the whole API, created on first use so the API (and /health) still starts
-// without DATABASE_URL. Neon connection strings work as they are (they carry sslmode=require).
+// One database connection for the whole API, created on first use so the API still starts without
+// DATABASE_URL. Neon connection strings work as they are (they carry sslmode=require).
 
 let db: PostgresJsDatabase | undefined;
 
