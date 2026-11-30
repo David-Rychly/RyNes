@@ -50,6 +50,13 @@
       "when": 1796039739535,
       "tag": "0006_seed_fitness_exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796055083498,
+      "tag": "0007_add_fitness_templates",
+      "breakpoints": true
     }
   ]
 }

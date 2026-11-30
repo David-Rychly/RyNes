@@ -3,6 +3,7 @@ import type { Exercise } from "@repo/shared/fitness";
 import { getDb } from "../../../core/db";
 import type { ExerciseRepository } from "../repository";
 import { fitnessExercises } from "../schema";
+import { isUuid } from "./uuid";
 
 export function toExercise(row: typeof fitnessExercises.$inferSelect): Exercise {
   const {
@@ -31,8 +32,6 @@ export function toExercise(row: typeof fitnessExercises.$inferSelect): Exercise 
   };
 }
 
-// Ids come from the URL or the browser; a malformed one would make Postgres throw instead of finding nothing.
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const present = (id: string) =>
   and(eq(fitnessExercises.id, id), isNull(fitnessExercises.removedAt));
 
@@ -47,7 +46,7 @@ export const drizzleExerciseRepository: ExerciseRepository = {
   },
 
   async find(id) {
-    if (!UUID.test(id)) return undefined;
+    if (!isUuid(id)) return undefined;
     const [row] = await getDb().select().from(fitnessExercises).where(present(id));
     return row && toExercise(row);
   },
@@ -61,7 +60,7 @@ export const drizzleExerciseRepository: ExerciseRepository = {
   },
 
   async update(id, input) {
-    if (!UUID.test(id)) return undefined;
+    if (!isUuid(id)) return undefined;
     const [row] = await getDb()
       .update(fitnessExercises)
       .set({ ...input, updatedAt: new Date() })
@@ -71,7 +70,7 @@ export const drizzleExerciseRepository: ExerciseRepository = {
   },
 
   async remove(id) {
-    if (!UUID.test(id)) return false;
+    if (!isUuid(id)) return false;
     const removed = await getDb()
       .update(fitnessExercises)
       .set({ removedAt: new Date() })

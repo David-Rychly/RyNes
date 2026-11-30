@@ -66,3 +66,6 @@ export const SUBPAGES: Subpage[] = [
     icon: BookOpen,
   },
 ];
+
+/** Rest between sets the template editor offers, in seconds; 0 is no timer. */
+export const REST_OPTIONS = [0, 30, 45, 60, 90, 120, 150, 180, 240, 300];
