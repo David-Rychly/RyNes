@@ -1,4 +1,5 @@
 import { House } from "lucide-react";
+import { fitnessModule } from "./fitness/module";
 import { fuelModule } from "./fuel/module";
 import { healthModule } from "./health/module";
 import { interviewModule } from "./interview/module";
@@ -9,6 +10,7 @@ import type { ModuleDefinition } from "./types";
 export const MODULES = [
   tasksModule,
   healthModule,
+  fitnessModule,
   fuelModule,
   interviewModule,
 ] as const satisfies readonly ModuleDefinition[];
@@ -31,4 +33,6 @@ export const menuItemsFor = (isAdmin: boolean): readonly ModuleDefinition[] =>
   MENU_ITEMS.filter((item) => isAdmin || !item.adminOnly);
 
 /** Where admin-only modules live, for the proxy's role check. */
-export const ADMIN_ONLY_HREFS: readonly string[] = MENU_ITEMS.filter((item) => item.adminOnly).map((item) => item.href);
+export const ADMIN_ONLY_HREFS: readonly string[] = MENU_ITEMS.filter((item) => item.adminOnly).map(
+  (item) => item.href,
+);

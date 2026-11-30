@@ -1,4 +1,5 @@
 import { CalendarDays, Utensils } from "lucide-react";
+import type { Subpage } from "@/components/subpage-links";
 import type { Activity, MealSlot, Prep, Sex } from "@repo/shared/health";
 
 export const SLOTS: MealSlot[] = ["breakfast", "lunch", "dinner"];
@@ -36,7 +37,7 @@ export const WEEKDAYS = [
 ];
 
 /** The module's subpages, as the Health page links to them. */
-export const SUBPAGES = [
+export const SUBPAGES: Subpage[] = [
   {
     href: "/health/planner",
     name: "Meal planner",

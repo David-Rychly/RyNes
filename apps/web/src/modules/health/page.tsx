@@ -7,8 +7,9 @@ import { todayKey } from "@/lib/days";
 import { removeWeight, saveProfile, saveWeight } from "./actions/me";
 import { fetchMeals, fetchMyHealth } from "./api";
 import { MyHealth, MyHealthSkeleton } from "./components/my-health";
-import { SubpageLinks } from "./components/subpage-links";
+import { SubpageLinks } from "@/components/subpage-links";
 import { TodayMealsCard } from "./components/today-meals-card";
+import { SUBPAGES } from "./constants";
 import { isFastDay } from "./lib";
 import { healthModule } from "./module";
 
@@ -51,7 +52,7 @@ export default function HealthPage() {
     <section className="flex flex-col gap-8">
       <PageHeader module={healthModule} title={healthModule.name} />
       <div className="flex flex-col gap-stack">
-        <SubpageLinks />
+        <SubpageLinks label="Health pages" links={SUBPAGES} />
         <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-stack">
             <CardBoundary label="Weight" title="Couldn't load your numbers">

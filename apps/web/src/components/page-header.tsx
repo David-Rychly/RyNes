@@ -3,7 +3,10 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ModuleDefinition } from "@/modules/types";
 
-/** The module's icon, the page title and one line under it. Subpages get a link back to the module's first page. */
+/**
+ * The module's icon, the page title and one line under it. Subpages get a link back: `true` to the module's first
+ * page, or a page of their own.
+ */
 export function PageHeader({
   module,
   title,
@@ -13,19 +16,20 @@ export function PageHeader({
   module: ModuleDefinition;
   title: string;
   description?: ReactNode;
-  back?: boolean;
+  back?: boolean | { href: string; label: string };
 }) {
   const Icon = module.icon;
+  const backTo = back === true ? { href: module.href, label: module.name } : back || null;
 
   return (
     <header className="flex max-w-4xl flex-col gap-4">
-      {back ? (
+      {backTo ? (
         <Link
-          href={module.href}
+          href={backTo.href}
           className="inline-flex w-fit items-center gap-1.5 type-small text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden />
-          {module.name}
+          {backTo.label}
         </Link>
       ) : null}
       <div className="flex items-center gap-4">

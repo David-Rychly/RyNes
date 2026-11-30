@@ -3,7 +3,7 @@ import { Segmented } from "@/components/form/segmented";
 import { ACTIVITY_LABEL, SEX_OPTIONS } from "../../constants";
 import type { ProfileDraft } from "../../lib";
 import { NumberField } from "./number-field";
-import { SelectField } from "./select-field";
+import { SelectField } from "@/components/form/select-field";
 
 export type DraftProps = { draft: ProfileDraft; onChange: (patch: Partial<ProfileDraft>) => void };
 
