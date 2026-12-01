@@ -67,12 +67,28 @@ export const workoutDetail: WorkoutDetail = {
   exercises: [
     {
       exercise: byId("chest-press"),
+      supersetWithPrevious: false,
       sets: [warmup(20, 12), set(47.5, 8), set(47.5, 8), set(47.5, 7)],
       records: ["estMax", "topKg"],
     },
-    { exercise: byId("seated-row"), sets: [set(50, 10), set(50, 10), set(50, 9)], records: [] },
-    { exercise: byId("db-press"), sets: [set(14, 10), set(14, 9), set(14, 8)], records: [] },
-    { exercise: byId("plank"), sets: [set(null, null, 50), set(null, null, 45)], records: [] },
+    {
+      exercise: byId("seated-row"),
+      supersetWithPrevious: false,
+      sets: [set(50, 10), set(50, 10), set(50, 9)],
+      records: [],
+    },
+    {
+      exercise: byId("db-press"),
+      supersetWithPrevious: true,
+      sets: [set(14, 10), set(14, 9), set(14, 8)],
+      records: [],
+    },
+    {
+      exercise: byId("plank"),
+      supersetWithPrevious: false,
+      sets: [set(null, null, 50), set(null, null, 45)],
+      records: [],
+    },
   ],
 };
 

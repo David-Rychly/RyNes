@@ -89,14 +89,15 @@ const sets = (
   reps: number | null,
   seconds: number | null = null,
 ) => Array.from({ length: count }, (): SetTarget => ({ warmup: false, kg, reps, seconds }));
-const plan = (id: string, restSeconds: number, planned: SetTarget[]) => ({
+const plan = (id: string, restSeconds: number, planned: SetTarget[], superset = false) => ({
   exerciseId: id,
   exercise: byId(id),
   restSeconds,
+  supersetWithPrevious: superset,
   sets: planned,
 });
 
-/** A full-body day: chest, back, shoulders and a plank, one with a warm-up. */
+/** A full-body day: chest, then back and shoulders as a superset, and a plank; one with a warm-up. */
 export const fullBody: Template = {
   id: "full-a",
   name: "Full body A",
@@ -109,10 +110,12 @@ export const fullBody: Template = {
       ...sets(3, 45, 8),
     ]),
     plan("seated-row", 90, sets(3, 50, 10)),
-    plan("machine-press", 90, [
-      ...sets(2, 30, 10),
-      { warmup: false, kg: 30, reps: 8, seconds: null },
-    ]),
+    plan(
+      "machine-press",
+      90,
+      [...sets(2, 30, 10), { warmup: false, kg: 30, reps: 8, seconds: null }],
+      true,
+    ),
     plan("plank", 60, sets(3, null, null, 45)),
   ],
 };

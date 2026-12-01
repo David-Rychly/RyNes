@@ -6,9 +6,11 @@ import type { Exercise } from "@repo/shared/fitness";
 import { Button } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/sonner";
 import * as edit from "../../lib/workout-edit";
-import type { LastByExercise, WorkoutDraft } from "../../lib";
+import { addRest, skipRest, type LastByExercise, type WorkoutDraft } from "../../lib";
 import { ExercisePicker } from "../exercise-picker";
+import { SupersetList } from "../superset-list";
 import { CancelWorkout } from "./cancel-workout";
+import { exerciseHandlers } from "./exercise-handlers";
 import { LiveExercise } from "./live-exercise";
 import { RestBanner } from "./rest-banner";
 import { SwapSheet } from "./swap-sheet";
@@ -54,22 +56,25 @@ export function LiveView({
       />
       <RestBanner
         restUntil={draft.restUntil}
+        restLength={draft.restLength ?? null}
         now={now}
-        onAdd={() => change((d) => edit.addRest(d, 30, Date.now()))}
-        onSkip={() => change(edit.skipRest)}
+        onAdd={(seconds) => change((d) => addRest(d, seconds, Date.now()))}
+        onSkip={() => change(skipRest)}
       />
-      {draft.exercises.map((live) => (
-        <LiveExercise
-          key={live.key}
-          live={live}
-          onSet={(i, patch) => change((d) => edit.editLiveSet(d, live.key, i, patch))}
-          onToggle={(i) => change((d) => edit.toggleDone(d, live.key, i, Date.now()))}
-          onRemoveSet={(i) => change((d) => edit.removeLiveSet(d, live.key, i))}
-          onAddSet={() => change((d) => edit.addLiveSet(d, live.key))}
-          onSwap={() => setSwapping(live.key)}
-          onRemove={() => remove(live.key, live.exercise.name)}
-        />
-      ))}
+      <SupersetList
+        items={draft.exercises.map((e) => ({ ...e, name: e.exercise.name }))}
+        onLink={(i, linked) => change((d) => edit.linkLiveExercise(d, i, linked))}
+        render={(live) => (
+          <LiveExercise
+            key={live.key}
+            live={live}
+            {...exerciseHandlers(live.key, change, {
+              onSwap: () => setSwapping(live.key),
+              onRemove: () => remove(live.key, live.exercise.name),
+            })}
+          />
+        )}
+      />
       <Button type="button" variant="outline" onClick={() => setPicking(true)}>
         <Plus strokeWidth={1.75} />
         Add exercises

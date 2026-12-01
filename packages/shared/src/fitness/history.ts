@@ -39,6 +39,8 @@ export type WorkoutOverview = z.infer<typeof WorkoutOverview>;
 /** One exercise of a finished workout, with the bests it beat. */
 export const DoneExercise = z.object({
   exercise: Exercise,
+  /** Done back to back with the exercise above (a superset). */
+  supersetWithPrevious: z.boolean(),
   sets: z.array(DoneSet),
   records: z.array(Measure),
 });

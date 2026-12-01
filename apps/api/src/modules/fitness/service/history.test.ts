@@ -43,6 +43,7 @@ const done: DoneRow[] = [
   workoutName: "Push",
   finishedAt: rows.find((r) => r.id === workoutId)!.finishedAt,
   exerciseId: exerciseId as string,
+  supersetWithPrevious: false,
   sets: sets as DoneSet[],
 }));
 

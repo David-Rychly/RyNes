@@ -1,9 +1,11 @@
 export * from "./exercise-draft";
 export * from "./filter";
+export * from "./plates";
 export * from "./history";
 export * from "./progress";
 export * from "./result";
 export * from "./set-format";
+export * from "./supersets";
 export * from "./template-draft";
 export * from "./template-summary";
 export * from "./video";
@@ -11,4 +13,5 @@ export * from "./wheel";
 export * from "./workout-draft";
 export * from "./workout-edit";
 export * from "./workout-finish";
+export * from "./workout-rest";
 export * from "./workout-storage";

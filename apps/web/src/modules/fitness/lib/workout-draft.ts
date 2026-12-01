@@ -8,6 +8,8 @@ export type LiveExercise = {
   key: string;
   exercise: Exercise;
   restSeconds: number;
+  /** Done back to back with the exercise above (a superset). */
+  supersetWithPrevious: boolean;
   sets: LiveSet[];
   /** Last time's sets, shown beside each row as the numbers to beat. */
   last: SetTarget[];
@@ -33,6 +35,8 @@ export type WorkoutDraft = {
   exercises: LiveExercise[];
   /** When the rest timer runs out, in ms since 1970; null when not resting. */
   restUntil: number | null;
+  /** How long the current rest is in all, in ms, for its progress bar. Missing in drafts from before. */
+  restLength?: number | null;
   note: string;
 };
 
@@ -60,7 +64,7 @@ const DEFAULT_SET = (timed: boolean): SetTarget => ({
 export function liveExercise(
   exercise: Exercise,
   last: LastByExercise,
-  planned?: { restSeconds: number; sets: SetTarget[] },
+  planned?: { restSeconds: number; supersetWithPrevious: boolean; sets: SetTarget[] },
 ): LiveExercise {
   const before = last[exercise.id] ?? [];
   const timed = exercise.tracking === "time";
@@ -69,6 +73,7 @@ export function liveExercise(
     key: newKey(),
     exercise,
     restSeconds: planned?.restSeconds ?? 0,
+    supersetWithPrevious: planned?.supersetWithPrevious ?? false,
     sets: sets.map(toLive),
     last: before,
     swappedFrom: null,
@@ -89,10 +94,8 @@ export function startWorkout(
       id: template.id,
       name: template.name,
       note: template.note,
-      exercises: template.exercises.map(({ exerciseId, restSeconds, sets, exercise }) => ({
-        exerciseId,
-        restSeconds,
-        sets,
+      exercises: template.exercises.map(({ exercise, ...planned }) => ({
+        ...planned,
         name: exercise.name,
       })),
     },

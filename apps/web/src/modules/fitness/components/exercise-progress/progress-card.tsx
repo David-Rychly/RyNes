@@ -14,7 +14,7 @@ import {
   type Range,
 } from "../../lib";
 import { ProgressChart } from "./progress-chart";
-import { Toggle } from "./toggle";
+import { Toggle } from "../toggle";
 
 /** The chart, with what it measures and how far back it looks, headed by the best in that time. */
 export function ProgressCard({

@@ -24,7 +24,14 @@ export const drizzleWorkoutRepository: WorkoutRepository = {
       const workoutId = workout!.id;
       const rows = await tx
         .insert(done)
-        .values(exercises.map((e, position) => ({ workoutId, exerciseId: e.exerciseId, position })))
+        .values(
+          exercises.map(({ exerciseId, supersetWithPrevious }, position) => ({
+            workoutId,
+            exerciseId,
+            supersetWithPrevious,
+            position,
+          })),
+        )
         .returning({ id: done.id, position: done.position });
       await tx.insert(fitnessWorkoutSets).values(
         rows.flatMap((row) =>

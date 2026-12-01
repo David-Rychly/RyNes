@@ -51,6 +51,7 @@ export const workoutReads: Pick<WorkoutRepository, "list" | "find" | "done" | "r
         workoutName: workouts.name,
         finishedAt: workouts.finishedAt,
         exerciseId: done.exerciseId,
+        supersetWithPrevious: done.supersetWithPrevious,
         warmup: sets.warmup,
         kg: sets.kg,
         reps: sets.reps,

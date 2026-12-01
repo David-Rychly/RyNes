@@ -14,6 +14,8 @@ export type DraftExercise = {
   key: string;
   exercise: Exercise;
   restSeconds: number;
+  /** Done back to back with the exercise above (a superset). */
+  supersetWithPrevious: boolean;
   sets: DraftSet[];
 };
 
@@ -43,6 +45,7 @@ const toDraftExercise = (e: TemplateExercise): DraftExercise => ({
   key: key(),
   exercise: e.exercise,
   restSeconds: e.restSeconds,
+  supersetWithPrevious: e.supersetWithPrevious,
   sets: e.sets.map(toDraftSet),
 });
 
@@ -54,6 +57,7 @@ export const planExercise = (exercise: Exercise): DraftExercise => {
     key: key(),
     exercise,
     restSeconds: 0,
+    supersetWithPrevious: false,
     sets: [set, { ...set }, { ...set }],
   };
 };
@@ -75,6 +79,7 @@ export const parseTemplate = (draft: TemplateDraft) =>
     exercises: draft.exercises.map((e) => ({
       exerciseId: e.exercise.id,
       restSeconds: e.restSeconds,
+      supersetWithPrevious: e.supersetWithPrevious,
       sets: e.sets.map((s) => ({
         warmup: s.warmup,
         kg: readNumber(s.kg),

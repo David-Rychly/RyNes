@@ -36,7 +36,13 @@ const input = (extra: Partial<WorkoutInput> = {}): WorkoutInput => ({
   note: "",
   startedAt: "2026-11-30T17:00:00+01:00",
   finishedAt: "2026-11-30T18:00:00+01:00",
-  exercises: [{ exerciseId: "e1", sets: [{ warmup: false, kg: 30, reps: 10, seconds: 40 }] }],
+  exercises: [
+    {
+      exerciseId: "e1",
+      supersetWithPrevious: false,
+      sets: [{ warmup: false, kg: 30, reps: 10, seconds: 40 }],
+    },
+  ],
   ...extra,
 });
 
@@ -61,7 +67,9 @@ describe("workouts service", () => {
   it("refuses an exercise that doesn't exist and a finish before the start", async () => {
     const { service } = setup();
     const unknown = input({
-      exercises: [{ exerciseId: "nope", sets: input().exercises[0]!.sets }],
+      exercises: [
+        { exerciseId: "nope", supersetWithPrevious: false, sets: input().exercises[0]!.sets },
+      ],
     });
     await assert.rejects(service.create(unknown, "david"), FitnessError);
     await assert.rejects(

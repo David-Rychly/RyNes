@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import type { Exercise, Template } from "@repo/shared/fitness";
-import { planExercise, toTemplateDraft, type DraftExercise, type TemplateDraft } from "../../lib";
+import {
+  keepLinked,
+  linkAt,
+  planExercise,
+  toTemplateDraft,
+  type DraftExercise,
+  type TemplateDraft,
+} from "../../lib";
 
 /** The editor's draft and the changes it allows. `open` is the exercise whose sets are shown. */
 export function useTemplateDraft(template: Template | null) {
@@ -33,8 +40,10 @@ export function useTemplateDraft(template: Template | null) {
     },
     update: (key: string, patch: Partial<DraftExercise>) =>
       changeExercises((list) => list.map((e) => (e.key === key ? { ...e, ...patch } : e))),
-    remove: (key: string) => changeExercises((list) => list.filter((e) => e.key !== key)),
-    /** Moves an exercise one place up (-1) or down (1). */
+    remove: (key: string) => changeExercises((list) => keepLinked(list, (e) => e.key !== key)),
+    /** Joins the exercise at `i` to the one above into a superset, or splits them. */
+    link: (i: number, linked: boolean) => changeExercises((list) => linkAt(list, i, linked)),
+    /** Moves an exercise one place up (-1) or down (1). Supersets keep their places; it moves in or out of them. */
     move: (key: string, by: -1 | 1) =>
       changeExercises((list) => {
         const from = list.findIndex((e) => e.key === key);
@@ -42,7 +51,7 @@ export function useTemplateDraft(template: Template | null) {
         if (from < 0 || to < 0 || to >= list.length) return list;
         const next = [...list];
         [next[from], next[to]] = [next[to]!, next[from]!];
-        return next;
+        return next.map((e, i) => ({ ...e, supersetWithPrevious: list[i]!.supersetWithPrevious }));
       }),
     saved: () => setDirty(false),
   };

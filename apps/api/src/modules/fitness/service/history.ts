@@ -78,7 +78,14 @@ export function createHistoryService(workouts: WorkoutRepository, exercises: Exe
       const exercisesDone = done.flatMap((d, i) => {
         const exercise = known.get(d.exerciseId);
         return d.workoutId === id && exercise
-          ? [{ exercise, sets: d.sets, records: records[i]! }]
+          ? [
+              {
+                exercise,
+                supersetWithPrevious: d.supersetWithPrevious,
+                sets: d.sets,
+                records: records[i]!,
+              },
+            ]
           : [];
       });
       return { id, name, note, startedAt, finishedAt, exercises: exercisesDone };
