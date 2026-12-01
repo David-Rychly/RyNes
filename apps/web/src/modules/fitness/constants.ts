@@ -69,3 +69,25 @@ export const SUBPAGES: Subpage[] = [
 
 /** Rest between sets the template editor offers, in seconds; 0 is no timer. */
 export const REST_OPTIONS = [0, 30, 45, 60, 90, 120, 150, 180, 240, 300];
+
+/** The two numbers a set shows, by what the exercise tracks: field and heading for each. */
+export const SET_FIELDS: Record<
+  Tracking,
+  [
+    { field: "kg" | "reps" | "seconds"; label: string },
+    { field: "kg" | "reps" | "seconds"; label: string },
+  ]
+> = {
+  weight: [
+    { field: "kg", label: "kg" },
+    { field: "reps", label: "Reps" },
+  ],
+  bodyweight: [
+    { field: "reps", label: "Reps" },
+    { field: "kg", label: "+kg" },
+  ],
+  time: [
+    { field: "seconds", label: "Seconds" },
+    { field: "kg", label: "+kg" },
+  ],
+};

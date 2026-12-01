@@ -1,0 +1,99 @@
+import type { Exercise } from "@repo/shared/fitness";
+import { showNumber } from "./template-draft";
+import {
+  liveExercise,
+  type LastByExercise,
+  type LiveExercise,
+  type LiveSet,
+  type WorkoutDraft,
+} from "./workout-draft";
+
+// Changes to a running workout. Each takes the draft and gives back a new one.
+
+const mapExercise = (d: WorkoutDraft, key: string, fn: (e: LiveExercise) => LiveExercise) => ({
+  ...d,
+  exercises: d.exercises.map((e) => (e.key === key ? fn(e) : e)),
+});
+
+const mapSet = (d: WorkoutDraft, key: string, i: number, fn: (s: LiveSet) => LiveSet) =>
+  mapExercise(d, key, (e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? fn(s) : s)) }));
+
+export const editLiveSet = (d: WorkoutDraft, key: string, i: number, patch: Partial<LiveSet>) =>
+  mapSet(d, key, i, (s) => ({ ...s, ...patch }));
+
+/**
+ * Ticks a set done (or not). Empty numbers take last time's for that row, and ticking a set starts the rest
+ * timer.
+ */
+export function toggleDone(d: WorkoutDraft, key: string, i: number, now: number): WorkoutDraft {
+  const exercise = d.exercises.find((e) => e.key === key);
+  const set = exercise?.sets[i];
+  if (!exercise || !set) return d;
+  if (set.done) return mapSet(d, key, i, (s) => ({ ...s, done: false }));
+  const last = exercise.last[i];
+  const fill = (text: string, value: number | null | undefined) =>
+    text.trim() === "" ? showNumber(value ?? null) : text;
+  const next = mapSet(d, key, i, (s) => ({
+    ...s,
+    kg: fill(s.kg, last?.kg),
+    reps: fill(s.reps, last?.reps),
+    seconds: fill(s.seconds, last?.seconds),
+    done: true,
+  }));
+  return { ...next, restUntil: exercise.restSeconds ? now + exercise.restSeconds * 1000 : null };
+}
+
+/** Another set like the last one, not done yet. */
+export const addLiveSet = (d: WorkoutDraft, key: string) =>
+  mapExercise(d, key, (e) => {
+    const like = e.sets.at(-1) ?? { warmup: false, kg: "", reps: "", seconds: "", done: false };
+    return { ...e, sets: [...e.sets, { ...like, warmup: false, done: false }] };
+  });
+
+export const removeLiveSet = (d: WorkoutDraft, key: string, i: number) =>
+  mapExercise(d, key, (e) => ({ ...e, sets: e.sets.filter((_, j) => j !== i) }));
+
+export const removeLiveExercise = (d: WorkoutDraft, key: string) => ({
+  ...d,
+  exercises: d.exercises.filter((e) => e.key !== key),
+});
+
+export const addLiveExercises = (d: WorkoutDraft, picked: Exercise[], last: LastByExercise) => ({
+  ...d,
+  exercises: [...d.exercises, ...picked.map((e) => liveExercise(e, last))],
+});
+
+/**
+ * Puts another exercise in this one's place with the new one's own last sets. Sets already done stay with the
+ * old exercise, so a swap happens before starting it; when some are done, the new one goes in right after.
+ */
+export function swapLiveExercise(
+  d: WorkoutDraft,
+  key: string,
+  to: Exercise,
+  last: LastByExercise,
+): WorkoutDraft {
+  const i = d.exercises.findIndex((e) => e.key === key);
+  const from = d.exercises[i];
+  if (!from) return d;
+  // Without a last time, it keeps this exercise's sets and reps, with the weight left to fill in.
+  const base = liveExercise(to, last);
+  const keepShape = !last[to.id] && from.exercise.tracking === to.tracking;
+  const swapped: LiveExercise = {
+    ...base,
+    restSeconds: from.restSeconds,
+    sets: keepShape ? from.sets.map((s) => ({ ...s, kg: "", done: false })) : base.sets,
+    swappedFrom: from.swappedFrom ?? from.exercise,
+  };
+  const keep = from.sets.some((s) => s.done) ? [from] : [];
+  const exercises = [...d.exercises];
+  exercises.splice(i, 1, ...keep, swapped);
+  return { ...d, exercises };
+}
+
+export const addRest = (d: WorkoutDraft, seconds: number, now: number) => ({
+  ...d,
+  restUntil: Math.max(d.restUntil ?? now, now) + seconds * 1000,
+});
+
+export const skipRest = (d: WorkoutDraft) => ({ ...d, restUntil: null });

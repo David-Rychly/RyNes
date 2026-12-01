@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/core/auth/session";
 import { copyTemplate } from "./actions/templates";
 import { fetchTemplates } from "./api";
 import { TemplatesCard, TemplatesCardSkeleton } from "./components/templates-card";
+import { ResumeWorkout } from "./components/workout";
 import { SUBPAGES } from "./constants";
 import { fitnessModule } from "./module";
 
@@ -15,15 +16,18 @@ export const metadata = { title: `${fitnessModule.name} · Family App` };
 async function Templates() {
   const [user, templates] = await Promise.all([getCurrentUser(), fetchTemplates()]);
   return (
-    <TemplatesCard
-      templates={templates}
-      userId={user.id}
-      copy={user.role === "guest" ? undefined : copyTemplate}
-    />
+    <div className="flex flex-col gap-stack">
+      <ResumeWorkout userId={user.id} />
+      <TemplatesCard
+        templates={templates}
+        userId={user.id}
+        copy={user.role === "guest" ? undefined : copyTemplate}
+      />
+    </div>
   );
 }
 
-// Workouts join the templates here once they're built.
+// The running workout (kept on the phone) and the templates to start one from. History comes next.
 export default function FitnessPage() {
   return (
     <section className="flex flex-col gap-8">

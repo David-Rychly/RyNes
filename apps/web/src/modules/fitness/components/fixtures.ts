@@ -143,3 +143,27 @@ export const templates: TemplateSummary[] = [
     setCount: 9,
   },
 ];
+
+const done = (
+  kg: number | null,
+  reps: number | null,
+  seconds: number | null = null,
+): SetTarget => ({
+  warmup: false,
+  kg,
+  reps,
+  seconds,
+});
+
+/** Last time's sets: the chest press went up to 47,5 kg, the dumbbell press was done before, the row wasn't. */
+export const lastSets: Record<string, SetTarget[]> = {
+  "chest-press": [
+    { warmup: true, kg: 20, reps: 12, seconds: null },
+    done(45, 8),
+    done(47.5, 8),
+    done(47.5, 7),
+  ],
+  "machine-press": [done(32.5, 10), done(32.5, 9), done(32.5, 8)],
+  "db-press": [done(14, 10), done(14, 9), done(12, 10)],
+  plank: [done(null, null, 50), done(null, null, 45)],
+};

@@ -41,7 +41,22 @@ export function TemplatesCard({
         {mine.length ? (
           <ul>
             {mine.map((t) => (
-              <TemplateRow key={t.id} template={t} />
+              <TemplateRow
+                key={t.id}
+                template={t}
+                action={
+                  copy ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link
+                        href={`/fitness/workout?template=${t.id}`}
+                        aria-label={`Start ${t.name}`}
+                      >
+                        Start
+                      </Link>
+                    </Button>
+                  ) : undefined
+                }
+              />
             ))}
           </ul>
         ) : (
@@ -58,6 +73,11 @@ export function TemplatesCard({
             }
           />
         )}
+        {copy ? (
+          <Button asChild variant="ghost" className="border border-dashed">
+            <Link href="/fitness/workout">Empty workout</Link>
+          </Button>
+        ) : null}
       </Card>
       {family.length ? (
         <Card variant="side" className="gap-2 p-card">

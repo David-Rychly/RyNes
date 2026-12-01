@@ -2,17 +2,8 @@ import { X } from "lucide-react";
 import type { Tracking } from "@repo/shared/fitness";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+import { SET_FIELDS } from "../../constants";
 import type { DraftSet } from "../../lib";
-
-/** The two numbers a set shows, by what the exercise tracks. */
-const COLUMNS: Record<
-  Tracking,
-  [keyof DraftSet & string, string, keyof DraftSet & string, string]
-> = {
-  weight: ["kg", "kg", "reps", "Reps"],
-  bodyweight: ["reps", "Reps", "kg", "+kg"],
-  time: ["seconds", "Seconds", "kg", "+kg"],
-};
 
 /** The planned sets as a small table of fields, warm-ups marked W. */
 export function SetRows({
@@ -27,7 +18,8 @@ export function SetRows({
   sets: DraftSet[];
   onChange: (sets: DraftSet[]) => void;
 }) {
-  const [first, firstLabel, second, secondLabel] = COLUMNS[tracking];
+  const [{ field: first, label: firstLabel }, { field: second, label: secondLabel }] =
+    SET_FIELDS[tracking];
   const set = (i: number, patch: Partial<DraftSet>) =>
     onChange(sets.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   let working = 0;

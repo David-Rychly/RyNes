@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Exercise } from "@repo/shared/fitness";
 import { getDb } from "../../../core/db";
 import type { ExerciseRepository } from "../repository";
@@ -49,6 +49,16 @@ export const drizzleExerciseRepository: ExerciseRepository = {
     if (!isUuid(id)) return undefined;
     const [row] = await getDb().select().from(fitnessExercises).where(present(id));
     return row && toExercise(row);
+  },
+
+  async findMany(ids) {
+    const valid = ids.filter(isUuid);
+    if (valid.length === 0) return [];
+    const rows = await getDb()
+      .select()
+      .from(fitnessExercises)
+      .where(inArray(fitnessExercises.id, valid));
+    return rows.map(toExercise);
   },
 
   async create(input, userId) {

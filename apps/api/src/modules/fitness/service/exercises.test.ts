@@ -28,6 +28,7 @@ function memoryRepo(start: Exercise[]): ExerciseRepository {
   return {
     list: async () => rows,
     find: async (id) => rows.find((e) => e.id === id),
+    findMany: async (ids) => rows.filter((e) => ids.includes(e.id)),
     create: async (data) => {
       const row = { ...data, id: `new${rows.length}` };
       rows.push(row);
