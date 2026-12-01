@@ -1,10 +1,10 @@
 import { Check, X } from "lucide-react";
-import type { SetTarget, Tracking } from "@repo/shared/fitness";
+import type { Equipment, SetTarget, Tracking } from "@repo/shared/fitness";
 import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
 import { cn } from "@repo/ui/lib/utils";
 import { SET_FIELDS } from "../../constants";
-import { formatSet, showNumber, type LiveSet } from "../../lib";
+import { formatSet, showNumber, wheelStart, wheelStep, type LiveSet } from "../../lib";
+import { WheelInput } from "./wheel-input";
 
 /** One set: its number, last time's, the two numbers to fill in, done, and remove. */
 export function LiveSetRow({
@@ -13,6 +13,7 @@ export function LiveSetRow({
   set,
   last,
   tracking,
+  equipment,
   onChange,
   onToggle,
   onRemove,
@@ -24,6 +25,7 @@ export function LiveSetRow({
   set: LiveSet;
   last: SetTarget | undefined;
   tracking: Tracking;
+  equipment: Equipment;
   onChange: (patch: Partial<LiveSet>) => void;
   onToggle: () => void;
   onRemove: () => void;
@@ -34,8 +36,11 @@ export function LiveSetRow({
       <span className="type-num text-center text-muted-foreground">{label}</span>
       <span className="truncate type-small type-num text-subtle">{formatSet(last, tracking)}</span>
       {SET_FIELDS[tracking].map(({ field, label: heading }) => (
-        <Input
+        <WheelInput
           key={field}
+          start={() => wheelStart(set[field], last?.[field] ?? null, field)}
+          step={wheelStep(field, equipment)}
+          onPick={(value) => onChange({ [field]: value })}
           inputMode={field === "kg" ? "decimal" : "numeric"}
           aria-label={`${heading}, ${which} of ${name}`}
           value={set[field]}

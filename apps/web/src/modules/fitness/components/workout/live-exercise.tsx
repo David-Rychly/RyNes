@@ -68,6 +68,7 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
             set={set}
             last={last[i]}
             tracking={exercise.tracking}
+            equipment={exercise.equipment}
             onChange={(patch) => on.onSet(i, patch)}
             onToggle={() => on.onToggle(i)}
             onRemove={() => on.onRemoveSet(i)}

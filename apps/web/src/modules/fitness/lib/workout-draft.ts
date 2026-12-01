@@ -68,7 +68,7 @@ export function liveExercise(
   return {
     key: newKey(),
     exercise,
-    restSeconds: planned?.restSeconds ?? (timed ? 60 : 90),
+    restSeconds: planned?.restSeconds ?? 0,
     sets: sets.map(toLive),
     last: before,
     swappedFrom: null,

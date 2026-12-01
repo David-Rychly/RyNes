@@ -7,6 +7,7 @@ export * from "./set-format";
 export * from "./template-draft";
 export * from "./template-summary";
 export * from "./video";
+export * from "./wheel";
 export * from "./workout-draft";
 export * from "./workout-edit";
 export * from "./workout-finish";

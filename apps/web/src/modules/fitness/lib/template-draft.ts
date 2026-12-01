@@ -53,7 +53,7 @@ export const planExercise = (exercise: Exercise): DraftExercise => {
   return {
     key: key(),
     exercise,
-    restSeconds: timed ? 60 : 90,
+    restSeconds: 0,
     sets: [set, { ...set }, { ...set }],
   };
 };

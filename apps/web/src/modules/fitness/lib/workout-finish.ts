@@ -18,11 +18,16 @@ const toSet = (s: LiveSet, e: LiveExercise): SetTarget => {
   };
 };
 
-/** The exercises with at least one set done, each with only its done sets. */
+const filled = (s: LiveSet) => [s.kg, s.reps, s.seconds].some((v) => v.trim() !== "");
+
+/**
+ * The exercises with at least one working set done, each with its done sets. Warm-ups count when filled in, ticked
+ * or not, since few people tick them.
+ */
 export const doneExercises = (d: WorkoutDraft) =>
   d.exercises
-    .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
-    .filter((e) => e.sets.length > 0);
+    .filter((e) => e.sets.some((s) => s.done && !s.warmup))
+    .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done || (s.warmup && filled(s))) }));
 
 /** What to send when the workout is finished. */
 export const toWorkoutInput = (d: WorkoutDraft, finishedAt: Date): WorkoutInput => ({
