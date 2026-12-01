@@ -44,10 +44,13 @@ function hmacKey(secret: string): Promise<CryptoKey> {
   if (secret.length < 32) throw new Error("JWT_SECRET must be at least 32 characters.");
   let key = keys.get(secret);
   if (!key) {
-    key = crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
-      "sign",
-      "verify",
-    ]);
+    key = crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign", "verify"],
+    );
     keys.set(secret, key);
   }
   return key;
@@ -60,12 +63,20 @@ export async function signToken(
 ): Promise<string> {
   const exp = Math.floor(now / 1000) + TOKEN_TTL_SECONDS;
   const payload = toBase64Url(encoder.encode(JSON.stringify({ ...claims, exp })));
-  const signature = await crypto.subtle.sign("HMAC", await hmacKey(secret), encoder.encode(`${HEADER}.${payload}`));
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await hmacKey(secret),
+    encoder.encode(`${HEADER}.${payload}`),
+  );
   return `${HEADER}.${payload}.${toBase64Url(new Uint8Array(signature))}`;
 }
 
 /** The token's claims, or null when it's malformed, forged or expired. Never throws for a bad token. */
-export async function verifyToken(token: string, secret: string, now = Date.now()): Promise<TokenClaims | null> {
+export async function verifyToken(
+  token: string,
+  secret: string,
+  now = Date.now(),
+): Promise<TokenClaims | null> {
   const parts = token.split(".");
   if (parts.length !== 3) return null;
   const [header, payload, signature] = parts as [string, string, string];
@@ -79,7 +90,9 @@ export async function verifyToken(token: string, secret: string, now = Date.now(
       encoder.encode(`${header}.${payload}`),
     );
     if (!valid) return null;
-    const claims = TokenClaims.safeParse(JSON.parse(new TextDecoder().decode(fromBase64Url(payload))));
+    const claims = TokenClaims.safeParse(
+      JSON.parse(new TextDecoder().decode(fromBase64Url(payload))),
+    );
     if (!claims.success || claims.data.exp * 1000 <= now) return null;
     return claims.data;
   } catch {

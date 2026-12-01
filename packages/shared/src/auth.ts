@@ -18,7 +18,11 @@ export type User = z.infer<typeof User>;
 
 export const UserList = z.array(User);
 
-const email = z.string().trim().toLowerCase().pipe(z.email("That doesn't look like an email address."));
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("That doesn't look like an email address."));
 const password = z.string().min(8, "Use at least 8 characters for the password.").max(200);
 
 export const LoginRequest = z.object({ email, password: z.string().min(1).max(200) });

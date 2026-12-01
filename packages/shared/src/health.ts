@@ -15,7 +15,11 @@ export const DishInput = z.object({
   /** The meals this dish can be planned for. */
   slots: z.array(MealSlot).min(1, "Pick at least one meal."),
   /** Per portion. */
-  kcal: z.number().int().min(50, "Calories are between 50 and 2000.").max(2000, "Calories are between 50 and 2000."),
+  kcal: z
+    .number()
+    .int()
+    .min(50, "Calories are between 50 and 2000.")
+    .max(2000, "Calories are between 50 and 2000."),
   proteinG: z.number().int().min(0).max(200, "Protein is at most 200 g."),
   prep: Prep,
   /** Days one cooking covers; 1 for quick dishes. */
@@ -55,16 +59,27 @@ export const Weekday = z.number().int().min(0).max(6);
 /** The weekday of a day key, 0 for Monday. */
 export const weekdayIndex = (day: string) => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 
-const Kg = z.number().min(30, "Weight is between 30 and 300 kg.").max(300, "Weight is between 30 and 300 kg.");
+const Kg = z
+  .number()
+  .min(30, "Weight is between 30 and 300 kg.")
+  .max(300, "Weight is between 30 and 300 kg.");
 
 export const Profile = z.object({
   sex: Sex,
   birthYear: z.number().int().min(1920, "Check the birth year.").max(2020, "Check the birth year."),
-  heightCm: z.number().int().min(120, "Height is between 120 and 230 cm.").max(230, "Height is between 120 and 230 cm."),
+  heightCm: z
+    .number()
+    .int()
+    .min(120, "Height is between 120 and 230 cm.")
+    .max(230, "Height is between 120 and 230 cm."),
   activity: Activity,
   targetKg: Kg,
   /** What to eat on a normal day. It stays as set until changed. */
-  dailyKcal: z.number().int().min(1200, "Eat at least 1200 kcal a day.").max(5000, "That's over 5000 kcal."),
+  dailyKcal: z
+    .number()
+    .int()
+    .min(1200, "Eat at least 1200 kcal a day.")
+    .max(5000, "That's over 5000 kcal."),
   /** One day a week without food, or null. */
   fastDay: Weekday.nullable(),
 });

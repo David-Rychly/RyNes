@@ -3,7 +3,17 @@ import { DayKey } from "./days";
 
 // Home tasks: chores and jobs around the house, who can do them, and the streak of days with something finished.
 
-export const TaskType = z.enum(["clean", "fix", "kitchen", "car", "baby", "garden", "shopping", "paperwork", "other"]);
+export const TaskType = z.enum([
+  "clean",
+  "fix",
+  "kitchen",
+  "car",
+  "baby",
+  "garden",
+  "shopping",
+  "paperwork",
+  "other",
+]);
 export type TaskType = z.infer<typeof TaskType>;
 
 export const TaskImportance = z.enum(["low", "medium", "high"]);
@@ -44,7 +54,11 @@ export const TaskInput = z.object({
   description: z.string().trim().max(1000),
   type: TaskType,
   assigneeId: z.string().nullable(),
-  minutes: z.number().int().min(5, "Allow at least 5 minutes.").max(24 * 60),
+  minutes: z
+    .number()
+    .int()
+    .min(5, "Allow at least 5 minutes.")
+    .max(24 * 60),
   importance: TaskImportance,
   difficulty: TaskDifficulty,
   deadline: DayKey.nullable(),
