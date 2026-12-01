@@ -1,7 +1,7 @@
 import { DOCTOR_NOTE, WEEKDAYS } from "../../constants";
 import type { DraftProps } from "./body-fields";
 import { NumberField } from "./number-field";
-import { SelectField } from "./select-field";
+import { SelectField } from "@/components/form/select-field";
 
 const FAST_OPTIONS = [
   { value: "none", label: "No fast day" },

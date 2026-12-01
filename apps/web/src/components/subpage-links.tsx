@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { SUBPAGES } from "../constants";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 
-/** The way into each of the module's subpages. */
-export function SubpageLinks() {
+export type Subpage = { href: string; name: string; summary: string; icon: LucideIcon };
+
+/** The way into each of a module's subpages, as tiles under its page header. */
+export function SubpageLinks({ label, links }: { label: string; links: readonly Subpage[] }) {
   return (
-    <nav aria-label="Health pages">
+    <nav aria-label={label}>
       <ul className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-3">
-        {SUBPAGES.map(({ href, name, summary, icon: Icon }) => (
+        {links.map(({ href, name, summary, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
