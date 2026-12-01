@@ -1,6 +1,7 @@
 import { Dumbbell } from "lucide-react";
 import { Card } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
+import { SupersetList } from "../superset-list";
 import { PlannedExercise } from "./planned-exercise";
 import type { TemplateDraftState } from "./use-template-draft";
 
@@ -31,19 +32,23 @@ export function PlannedList({ state }: { state: TemplateDraftState }) {
           />
         </Card>
       ) : (
-        list.map((planned, i) => (
-          <PlannedExercise
-            key={planned.key}
-            planned={planned}
-            open={state.open === planned.key}
-            isFirst={i === 0}
-            isLast={i === list.length - 1}
-            onToggle={() => state.toggle(planned.key)}
-            onChange={(patch) => state.update(planned.key, patch)}
-            onMove={(by) => state.move(planned.key, by)}
-            onRemove={() => state.remove(planned.key)}
-          />
-        ))
+        <SupersetList
+          items={list.map((e) => ({ ...e, name: e.exercise.name }))}
+          onLink={state.link}
+          render={(planned, i) => (
+            <PlannedExercise
+              key={planned.key}
+              planned={planned}
+              open={state.open === planned.key}
+              isFirst={i === 0}
+              isLast={i === list.length - 1}
+              onToggle={() => state.toggle(planned.key)}
+              onChange={(patch) => state.update(planned.key, patch)}
+              onMove={(by) => state.move(planned.key, by)}
+              onRemove={() => state.remove(planned.key)}
+            />
+          )}
+        />
       )}
     </section>
   );

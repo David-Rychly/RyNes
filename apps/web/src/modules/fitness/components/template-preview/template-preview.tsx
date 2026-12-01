@@ -24,6 +24,11 @@ export function TemplatePreview({
         {template.exercises.map((e, i) => (
           <li key={i} className="flex flex-col border-t py-row first:border-t-0">
             <span className="font-semibold">{e.exercise.name}</span>
+            {e.supersetWithPrevious ? (
+              <span className="type-small font-semibold text-primary-strong">
+                Superset with {template.exercises[i - 1]?.exercise.name.toLowerCase()}
+              </span>
+            ) : null}
             <span className="type-small text-muted-foreground">
               {summarizeSets(e.sets, e.exercise.tracking)},{" "}
               {EQUIPMENT_LABEL[e.exercise.equipment].toLowerCase()}

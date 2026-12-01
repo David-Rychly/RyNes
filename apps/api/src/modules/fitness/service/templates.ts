@@ -72,9 +72,10 @@ export function createTemplatesService(
         {
           name: copyName(name, mine),
           note,
-          exercises: planned.map(({ exerciseId, restSeconds, sets }) => ({
+          exercises: planned.map(({ exerciseId, restSeconds, supersetWithPrevious, sets }) => ({
             exerciseId,
             restSeconds,
+            supersetWithPrevious,
             sets,
           })),
         },

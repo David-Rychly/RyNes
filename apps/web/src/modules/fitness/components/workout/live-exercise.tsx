@@ -2,7 +2,8 @@ import { ArrowLeftRight, Plus, Trash2 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Card } from "@repo/ui/components/card";
 import { EQUIPMENT_LABEL, SET_FIELDS } from "../../constants";
-import { formatSeconds, type LiveExercise as Live, type LiveSet } from "../../lib";
+import type { LiveExercise as Live, LiveSet } from "../../lib";
+import { ExerciseTools } from "./exercise-tools";
 import { LiveSetRow } from "./live-set-row";
 
 export type LiveExerciseHandlers = {
@@ -12,13 +13,13 @@ export type LiveExerciseHandlers = {
   onAddSet: () => void;
   onSwap: () => void;
   onRemove: () => void;
+  onRest: (seconds: number) => void;
 };
 
 /** One exercise of the workout: swap and remove, its sets beside last time's, and a button for one more. */
 export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandlers) {
-  const { exercise, sets, last, restSeconds } = live;
-  const rest = restSeconds ? `rest ${formatSeconds(restSeconds)}` : "no rest timer";
-  const meta = [EQUIPMENT_LABEL[exercise.equipment], rest];
+  const { exercise, sets, last } = live;
+  const meta = [EQUIPMENT_LABEL[exercise.equipment]];
   if (live.swappedFrom) meta.push(`instead of ${live.swappedFrom.name.toLowerCase()}`);
   let n = 0;
 
@@ -28,6 +29,9 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
         <div className="min-w-0 flex-1">
           <h2 className="type-h3">{exercise.name}</h2>
           <p className="type-small text-muted-foreground">{meta.join(", ")}</p>
+          <div className="mt-2">
+            <ExerciseTools live={live} onRest={on.onRest} />
+          </div>
         </div>
         <Button
           variant="ghost"
@@ -68,6 +72,7 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
             set={set}
             last={last[i]}
             tracking={exercise.tracking}
+            equipment={exercise.equipment}
             onChange={(patch) => on.onSet(i, patch)}
             onToggle={() => on.onToggle(i)}
             onRemove={() => on.onRemoveSet(i)}

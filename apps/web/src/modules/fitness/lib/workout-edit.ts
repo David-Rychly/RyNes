@@ -1,5 +1,7 @@
 import type { Exercise } from "@repo/shared/fitness";
 import { showNumber } from "./template-draft";
+import { keepLinked, linkAt, restsAfter } from "./supersets";
+import { startRest } from "./workout-rest";
 import {
   liveExercise,
   type LastByExercise,
@@ -40,7 +42,9 @@ export function toggleDone(d: WorkoutDraft, key: string, i: number, now: number)
     seconds: fill(s.seconds, last?.seconds),
     done: true,
   }));
-  return { ...next, restUntil: exercise.restSeconds ? now + exercise.restSeconds * 1000 : null };
+  // In a superset the rest comes after the last of its exercises.
+  const at = d.exercises.indexOf(exercise);
+  return restsAfter(d.exercises, at) ? startRest(next, exercise.restSeconds, now) : next;
 }
 
 /** Another set like the last one, not done yet. */
@@ -55,7 +59,13 @@ export const removeLiveSet = (d: WorkoutDraft, key: string, i: number) =>
 
 export const removeLiveExercise = (d: WorkoutDraft, key: string) => ({
   ...d,
-  exercises: d.exercises.filter((e) => e.key !== key),
+  exercises: keepLinked(d.exercises, (e) => e.key !== key),
+});
+
+/** Joins the exercise at `i` to the one above into a superset, or splits them. */
+export const linkLiveExercise = (d: WorkoutDraft, i: number, linked: boolean) => ({
+  ...d,
+  exercises: linkAt(d.exercises, i, linked),
 });
 
 export const addLiveExercises = (d: WorkoutDraft, picked: Exercise[], last: LastByExercise) => ({
@@ -82,6 +92,7 @@ export function swapLiveExercise(
   const swapped: LiveExercise = {
     ...base,
     restSeconds: from.restSeconds,
+    supersetWithPrevious: from.supersetWithPrevious,
     sets: keepShape ? from.sets.map((s) => ({ ...s, kg: "", done: false })) : base.sets,
     swappedFrom: from.swappedFrom ?? from.exercise,
   };
@@ -90,10 +101,3 @@ export function swapLiveExercise(
   exercises.splice(i, 1, ...keep, swapped);
   return { ...d, exercises };
 }
-
-export const addRest = (d: WorkoutDraft, seconds: number, now: number) => ({
-  ...d,
-  restUntil: Math.max(d.restUntil ?? now, now) + seconds * 1000,
-});
-
-export const skipRest = (d: WorkoutDraft) => ({ ...d, restUntil: null });

@@ -5,6 +5,7 @@ import {
   type TemplateInput,
   type WorkoutInput,
 } from "@repo/shared/fitness";
+import { keepLinked } from "./supersets";
 import { readNumber } from "./template-draft";
 import type { LiveExercise, LiveSet, WorkoutDraft } from "./workout-draft";
 
@@ -18,11 +19,17 @@ const toSet = (s: LiveSet, e: LiveExercise): SetTarget => {
   };
 };
 
-/** The exercises with at least one set done, each with only its done sets. */
+const filled = (s: LiveSet) => [s.kg, s.reps, s.seconds].some((v) => v.trim() !== "");
+
+/**
+ * The exercises with at least one working set done, each with its done sets. Warm-ups count when filled in, ticked
+ * or not, since few people tick them.
+ */
 export const doneExercises = (d: WorkoutDraft) =>
-  d.exercises
-    .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
-    .filter((e) => e.sets.length > 0);
+  keepLinked(d.exercises, (e) => e.sets.some((s) => s.done && !s.warmup)).map((e) => ({
+    ...e,
+    sets: e.sets.filter((s) => s.done || (s.warmup && filled(s))),
+  }));
 
 /** What to send when the workout is finished. */
 export const toWorkoutInput = (d: WorkoutDraft, finishedAt: Date): WorkoutInput => ({
@@ -33,6 +40,7 @@ export const toWorkoutInput = (d: WorkoutDraft, finishedAt: Date): WorkoutInput 
   finishedAt: finishedAt.toISOString(),
   exercises: doneExercises(d).map((e) => ({
     exerciseId: e.exercise.id,
+    supersetWithPrevious: e.supersetWithPrevious,
     sets: e.sets.map((s) => toSet(s, e)),
   })),
 });
@@ -82,6 +90,7 @@ export const templateUpdate = (d: WorkoutDraft): TemplateInput => ({
   exercises: doneExercises(d).map((e) => ({
     exerciseId: e.exercise.id,
     restSeconds: e.restSeconds,
+    supersetWithPrevious: e.supersetWithPrevious,
     sets: e.sets.map((s) => toSet(s, e)),
   })),
 });

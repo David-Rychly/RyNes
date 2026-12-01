@@ -67,6 +67,7 @@ export async function findTemplate(id: string, db: Db = getDb()): Promise<Templa
     exercises: rows.map(({ fitness_template_exercises: te, fitness_exercises: e }) => ({
       exerciseId: te.exerciseId,
       restSeconds: te.restSeconds,
+      supersetWithPrevious: te.supersetWithPrevious,
       sets: te.sets,
       exercise: toExercise(e),
     })),

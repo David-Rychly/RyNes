@@ -9,6 +9,8 @@ export type DoneSet = SetTarget;
 
 export const WorkoutExerciseInput = z.object({
   exerciseId: z.string().min(1),
+  /** Done back to back with the exercise above (a superset). */
+  supersetWithPrevious: z.boolean().default(false),
   sets: z.array(DoneSet).min(1).max(50),
 });
 export type WorkoutExerciseInput = z.infer<typeof WorkoutExerciseInput>;

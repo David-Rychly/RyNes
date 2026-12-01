@@ -29,7 +29,7 @@ const set = (extra: Partial<SetTarget> = {}): SetTarget => ({
 const input = (exerciseId = "e1"): TemplateInput => ({
   name: "Full body",
   note: "",
-  exercises: [{ exerciseId, restSeconds: 90, sets: [set()] }],
+  exercises: [{ exerciseId, restSeconds: 90, supersetWithPrevious: false, sets: [set()] }],
 });
 
 const exerciseRepo = (list: Exercise[]) => ({ list: async () => list }) as ExerciseRepository;

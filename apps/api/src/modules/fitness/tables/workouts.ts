@@ -42,6 +42,8 @@ export const fitnessWorkoutExercises = pgTable(
       .notNull()
       .references(() => fitnessExercises.id),
     position: integer().notNull(),
+    /** Done back to back with the exercise above (a superset). */
+    supersetWithPrevious: boolean().notNull().default(false),
   },
   (t) => [index().on(t.workoutId, t.position), index().on(t.exerciseId)],
 );

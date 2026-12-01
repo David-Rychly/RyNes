@@ -1,4 +1,13 @@
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import type { SetTarget } from "@repo/shared/fitness";
 import { users } from "../../../core/users/schema";
 import { fitnessExercises } from "./exercises";
@@ -36,6 +45,8 @@ export const fitnessTemplateExercises = pgTable(
       .references(() => fitnessExercises.id),
     position: integer().notNull(),
     restSeconds: integer().notNull().default(90),
+    /** Done back to back with the exercise above (a superset). */
+    supersetWithPrevious: boolean().notNull().default(false),
     sets: jsonb().$type<SetTarget[]>().notNull(),
   },
   (t) => [index().on(t.templateId, t.position)],

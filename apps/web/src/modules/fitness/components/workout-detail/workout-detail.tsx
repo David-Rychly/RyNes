@@ -3,6 +3,7 @@ import { volumeKg, workingSets } from "@repo/shared/fitness";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { Toaster } from "@repo/ui/components/sonner";
 import { formatDuration, formatVolume, minutesBetween, type ActionResult } from "../../lib";
+import { SupersetList } from "../superset-list";
 import { DeleteWorkout } from "./delete-workout";
 import { DoneExerciseCard } from "./done-exercise-card";
 
@@ -42,9 +43,10 @@ export function WorkoutDetail({
           </div>
         ) : null}
       </Card>
-      {workout.exercises.map((done, i) => (
-        <DoneExerciseCard key={`${done.exercise.id}-${i}`} done={done} />
-      ))}
+      <SupersetList
+        items={workout.exercises.map((e, i) => ({ ...e, key: String(i), name: e.exercise.name }))}
+        render={(done) => <DoneExerciseCard key={done.key} done={done} />}
+      />
       {remove ? <DeleteWorkout id={workout.id} name={workout.name} remove={remove} /> : null}
       <Toaster />
     </div>

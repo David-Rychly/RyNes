@@ -19,6 +19,8 @@ export const TemplateExerciseInput = z.object({
   exerciseId: z.string().min(1),
   /** Rest after each set; 0 means no timer. */
   restSeconds: z.int().min(0).max(900),
+  /** Done back to back with the exercise above, resting only after the last of them (a superset). */
+  supersetWithPrevious: z.boolean().default(false),
   sets: z.array(SetTarget).min(1, "Give every exercise at least one set.").max(20),
 });
 export type TemplateExerciseInput = z.infer<typeof TemplateExerciseInput>;

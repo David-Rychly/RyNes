@@ -64,6 +64,13 @@
       "when": 1796063237588,
       "tag": "0008_add_fitness_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796159697667,
+      "tag": "0009_add_fitness_supersets",
+      "breakpoints": true
     }
   ]
 }

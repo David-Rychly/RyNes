@@ -1,0 +1,2 @@
+ALTER TABLE "fitness_template_exercises" ADD COLUMN "superset_with_previous" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "fitness_workout_exercises" ADD COLUMN "superset_with_previous" boolean DEFAULT false NOT NULL;

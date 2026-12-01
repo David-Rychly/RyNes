@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import { startWorkout, swapLiveExercise, toggleDone, type WorkoutDraft } from "../../lib";
 import { created, exercises, fail, fullBody, lastSets } from "../fixtures";
+import { PlatesSheet } from "./plates-sheet";
+import { RestSheet } from "./rest-sheet";
 import { SwapSheet } from "./swap-sheet";
 import { WorkoutScreen } from "./workout-screen";
 import { WorkoutSkeleton } from "./workout-skeleton";
@@ -21,7 +23,7 @@ const halfway: WorkoutDraft = (() => {
     exercises.find((e) => e.id === "db-press")!,
     lastSets,
   );
-  return { ...d, restUntil: Date.now() + 75 * 1000 };
+  return { ...d, restUntil: Date.now() + 75 * 1000, restLength: 120 * 1000 };
 })();
 
 const meta = {
@@ -45,7 +47,7 @@ type Story = StoryObj<typeof meta>;
 /** Just started from a template: every set filled in with last time's numbers, shown beside them. */
 export const Started: Story = {};
 
-/** Halfway, resting after a set, with one exercise swapped. Swapping opens the sheet below. */
+/** Halfway, resting after a set, with one exercise swapped. The row and the press are a superset. */
 export const Resting: Story = { args: { initial: halfway } };
 
 /** An empty workout, before any exercise is added. */
@@ -73,6 +75,18 @@ export const Swap: Story = {
       onClose={fn()}
     />
   ),
+};
+
+/** Plates for a barbell press: a warm-up on the bare bar, one weight the plates can't make exactly. */
+export const Plates: Story = {
+  render: () => (
+    <PlatesSheet name="Overhead press" weights={[20, 40, 50, 50, 51]} open onOpenChange={fn()} />
+  ),
+};
+
+/** Changing how long to rest after each set of one exercise, mid-workout. */
+export const RestTime: Story = {
+  render: () => <RestSheet name="Chest press" value={90} open onOpenChange={fn()} onPick={fn()} />,
 };
 
 export const Loading: Story = { render: () => <WorkoutSkeleton /> };

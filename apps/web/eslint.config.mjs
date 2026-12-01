@@ -68,7 +68,7 @@ const eslintConfig = defineConfig([
   {
     // Small files: ~100 lines is a soft maximum (see CLAUDE.md, "Small files").
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["**/*.stories.tsx", "**/*.test.{ts,tsx}", "**/fixtures.ts"],
+    ignores: ["**/*.stories.tsx", "**/*.test.{ts,tsx}", "**/fixtures.ts", "**/*-fixtures.ts"],
     rules: { "max-lines": ["error", { max: 100, skipBlankLines: true, skipComments: true }] },
   },
   ...moduleBoundaries,

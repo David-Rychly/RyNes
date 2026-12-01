@@ -51,6 +51,7 @@ export type DoneRow = {
   workoutName: string;
   finishedAt: string;
   exerciseId: string;
+  supersetWithPrevious: boolean;
   sets: DoneSet[];
 };
 
