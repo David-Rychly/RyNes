@@ -5,7 +5,7 @@ import { Button } from "@repo/ui/components/button";
 import { Card } from "@repo/ui/components/card";
 import { Textarea } from "@repo/ui/components/textarea";
 import { ErrorLine, Field } from "@/components/form/field";
-import { templateChanges, workoutTotals, type WorkoutDraft } from "../../lib";
+import { doneExercises, templateChanges, workoutTotals, type WorkoutDraft } from "../../lib";
 import { TemplateChoice } from "./template-choice";
 
 /** After Finish: what was done, whether to update the template, a note, then save. */
@@ -25,6 +25,7 @@ export function FinishView({
 }) {
   const totals = workoutTotals(draft, new Date(now));
   const changes = templateChanges(draft);
+  const nothingDone = doneExercises(draft).length === 0;
   const [update, setUpdate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -65,7 +66,7 @@ export function FinishView({
           />
         </Field>
       </Card>
-      {totals.sets === 0 ? <ErrorLine>Tick at least one set done before saving.</ErrorLine> : null}
+      {nothingDone ? <ErrorLine>Tick at least one set done before saving.</ErrorLine> : null}
       {error ? <ErrorLine>{error}</ErrorLine> : null}
       <div className="flex flex-wrap justify-end gap-3">
         <Button
@@ -79,7 +80,7 @@ export function FinishView({
         </Button>
         <Button
           type="button"
-          disabled={pending || totals.sets === 0}
+          disabled={pending || nothingDone}
           onClick={() => startTransition(async () => setError(await onSave(update)))}
         >
           {pending ? "Saving…" : "Save workout"}

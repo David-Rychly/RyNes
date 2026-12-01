@@ -20,13 +20,13 @@ const templates = {
 
 function setup() {
   const saved: WorkoutInput[] = [];
-  const workouts: WorkoutRepository = {
+  const workouts = {
     create: async (input) => {
       saved.push(input);
       return "w1";
     },
     lastSets: async () => [],
-  };
+  } as Partial<WorkoutRepository> as WorkoutRepository;
   return { saved, service: createWorkoutsService(workouts, exercises, templates) };
 }
 

@@ -1,22 +1,24 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight, TrendingUp } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { Exercise } from "@repo/shared/fitness";
 import { Badge } from "@repo/ui/components/badge";
 import { Card, CardTitle } from "@repo/ui/components/card";
-import { EmptyState } from "@repo/ui/components/empty-state";
 import { BODY_PART_LABEL, EQUIPMENT_LABEL, TRACKING_HINT } from "../../constants";
 import { ExerciseMedia } from "./exercise-media";
 
-/** One exercise: what it works, how to do it, and the same move with other equipment. */
+/** One exercise: what it works, how to do it, the person's progress, and the same move with other equipment. */
 export function ExerciseDetail({
   exercise,
   variants,
+  progress,
   actions,
 }: {
   exercise: Exercise;
   /** Other exercises with the same movement. */
   variants: Exercise[];
+  /** The person's own progress on it (see ExerciseProgress). */
+  progress: ReactNode;
   /** The edit button, when the person may change it. */
   actions?: ReactNode;
 }) {
@@ -41,14 +43,7 @@ export function ExerciseDetail({
         </div>
       </Card>
       <div className="flex min-w-0 flex-col gap-stack">
-        <Card variant="side" className="gap-2 p-card">
-          <CardTitle>Your progress</CardTitle>
-          <EmptyState
-            icon={<TrendingUp />}
-            title="Nothing logged yet"
-            description="Your best sets and a chart show up here after your first workout with it."
-          />
-        </Card>
+        {progress}
         {variants.length > 0 ? (
           <Card variant="side" className="gap-2 p-card">
             <CardTitle>{exercise.movement} with other equipment</CardTitle>

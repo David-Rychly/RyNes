@@ -1,5 +1,7 @@
 export * from "./exercise-draft";
 export * from "./filter";
+export * from "./history";
+export * from "./progress";
 export * from "./result";
 export * from "./set-format";
 export * from "./template-draft";

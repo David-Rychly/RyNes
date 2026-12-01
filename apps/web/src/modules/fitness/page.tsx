@@ -4,7 +4,8 @@ import { CardBoundary } from "@/components/states/card-boundary";
 import { SubpageLinks } from "@/components/subpage-links";
 import { getCurrentUser } from "@/core/auth/session";
 import { copyTemplate } from "./actions/templates";
-import { fetchTemplates } from "./api";
+import { fetchOverview, fetchTemplates } from "./api";
+import { Overview, OverviewSkeleton } from "./components/overview";
 import { TemplatesCard, TemplatesCardSkeleton } from "./components/templates-card";
 import { ResumeWorkout } from "./components/workout";
 import { SUBPAGES } from "./constants";
@@ -27,7 +28,11 @@ async function Templates() {
   );
 }
 
-// The running workout (kept on the phone) and the templates to start one from. History comes next.
+async function Progress() {
+  return <Overview overview={await fetchOverview()} />;
+}
+
+// The running workout (kept on the phone), the templates to start one from, then this week and the last workouts.
 export default function FitnessPage() {
   return (
     <section className="flex flex-col gap-8">
@@ -39,6 +44,11 @@ export default function FitnessPage() {
       <CardBoundary label="Templates" title="Couldn't load the templates">
         <Suspense fallback={<TemplatesCardSkeleton />}>
           <Templates />
+        </Suspense>
+      </CardBoundary>
+      <CardBoundary label="Your workouts" title="Couldn't load your workouts">
+        <Suspense fallback={<OverviewSkeleton />}>
+          <Progress />
         </Suspense>
       </CardBoundary>
       <SubpageLinks label="Fitness pages" links={SUBPAGES} />

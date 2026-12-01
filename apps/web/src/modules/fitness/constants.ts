@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, History } from "lucide-react";
 import type { BodyPart, Equipment, Tracking } from "@repo/shared/fitness";
 import type { Subpage } from "@/components/subpage-links";
 
@@ -64,6 +64,12 @@ export const SUBPAGES: Subpage[] = [
     name: "Exercises",
     summary: "How to do them, by body part",
     icon: BookOpen,
+  },
+  {
+    href: "/fitness/workouts",
+    name: "Workouts",
+    summary: "Everything you've trained, with records",
+    icon: History,
   },
 ];
 

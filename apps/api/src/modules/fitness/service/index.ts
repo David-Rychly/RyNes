@@ -4,6 +4,7 @@ import {
   drizzleWorkoutRepository,
 } from "../drizzle-repository";
 import { createExercisesService } from "./exercises";
+import { createHistoryService } from "./history";
 import { createTemplatesService } from "./templates";
 import { createWorkoutsService } from "./workouts";
 
@@ -18,4 +19,8 @@ export const workoutsService = createWorkoutsService(
   drizzleWorkoutRepository,
   drizzleExerciseRepository,
   drizzleTemplateRepository,
+);
+export const historyService = createHistoryService(
+  drizzleWorkoutRepository,
+  drizzleExerciseRepository,
 );

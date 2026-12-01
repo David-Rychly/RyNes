@@ -2,10 +2,13 @@ import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../core/db";
 import type { WorkoutRepository } from "../repository";
 import { fitnessWorkoutExercises, fitnessWorkoutSets, fitnessWorkouts } from "../schema";
+import { workoutReads } from "./workout-reads";
 
 const done = fitnessWorkoutExercises;
 
 export const drizzleWorkoutRepository: WorkoutRepository = {
+  ...workoutReads,
+
   create: (input, userId) =>
     getDb().transaction(async (tx) => {
       const { exercises, startedAt, finishedAt, ...rest } = input;

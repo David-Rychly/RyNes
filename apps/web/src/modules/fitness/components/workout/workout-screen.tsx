@@ -63,7 +63,8 @@ export function WorkoutScreen({
       }
     }
     toast.success(`${draft.name} saved`);
-    leave();
+    discard();
+    router.push(`/fitness/workouts/${saved.id}`);
     return null;
   };
 

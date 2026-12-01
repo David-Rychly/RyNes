@@ -1,4 +1,5 @@
 import type {
+  DoneSet,
   Exercise,
   ExerciseInput,
   LastSets,
@@ -34,9 +35,39 @@ export interface TemplateRepository {
   remove(id: string): Promise<boolean>;
 }
 
+/** A finished workout without its sets. Times are ISO strings. */
+export type WorkoutRow = {
+  id: string;
+  userId: string;
+  name: string;
+  note: string;
+  startedAt: string;
+  finishedAt: string;
+};
+
+/** One exercise done in one workout, with its sets in order. */
+export type DoneRow = {
+  workoutId: string;
+  workoutName: string;
+  finishedAt: string;
+  exerciseId: string;
+  sets: DoneSet[];
+};
+
 export interface WorkoutRepository {
   /** Saves a finished workout with its sets. Returns its id. */
   create(input: WorkoutInput, userId: string): Promise<string>;
   /** For every exercise the person has done, the sets of the last workout that had it. */
   lastSets(userId: string): Promise<LastSets[]>;
+  /** The person's workouts, newest first, finished before `before` and at or after `after` when given. */
+  list(
+    userId: string,
+    page: { before?: string; after?: string; limit: number },
+  ): Promise<WorkoutRow[]>;
+  /** Undefined when there's no such workout. */
+  find(id: string): Promise<WorkoutRow | undefined>;
+  /** Everything the person has done, or only one exercise, oldest workout first. */
+  done(userId: string, exerciseId?: string): Promise<DoneRow[]>;
+  /** False when there's no such workout. */
+  remove(id: string): Promise<boolean>;
 }

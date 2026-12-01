@@ -1,4 +1,10 @@
-import type { SetTarget, TemplateInput, WorkoutInput } from "@repo/shared/fitness";
+import {
+  volumeKg,
+  workingSets,
+  type SetTarget,
+  type TemplateInput,
+  type WorkoutInput,
+} from "@repo/shared/fitness";
 import { readNumber } from "./template-draft";
 import type { LiveExercise, LiveSet, WorkoutDraft } from "./workout-draft";
 
@@ -31,18 +37,12 @@ export const toWorkoutInput = (d: WorkoutDraft, finishedAt: Date): WorkoutInput 
   })),
 });
 
-/** Sets done, kg lifted (kg × reps of weighted sets, per hand as entered) and minutes taken. */
+/** Working sets done, kg lifted (as history counts it) and minutes taken. */
 export function workoutTotals(d: WorkoutDraft, now: Date) {
-  const done = doneExercises(d);
-  const sets = done.reduce((n, e) => n + e.sets.length, 0);
-  const kg = done.reduce(
-    (sum, e) =>
-      sum +
-      e.sets.reduce((s, set) => s + (readNumber(set.kg) ?? 0) * (readNumber(set.reps) ?? 0), 0),
-    0,
-  );
+  const { exercises } = toWorkoutInput(d, now);
+  const sets = exercises.flatMap((e) => e.sets);
   const minutes = Math.max(0, Math.round((now.getTime() - Date.parse(d.startedAt)) / 60000));
-  return { sets, kg: Math.round(kg), minutes };
+  return { sets: workingSets(sets).length, kg: volumeKg(sets), minutes };
 }
 
 const working = (sets: { warmup: boolean }[]) => sets.filter((s) => !s.warmup).length;
