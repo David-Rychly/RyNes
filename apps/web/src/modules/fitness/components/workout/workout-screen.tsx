@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Exercise, Template, TemplateInput, WorkoutInput } from "@repo/shared/fitness";
+import type { ScheduleNotification } from "@repo/shared/notifications";
 import { toast, Toaster } from "@repo/ui/components/sonner";
 import {
   templateUpdate,
@@ -14,11 +15,17 @@ import {
 import { FinishView } from "./finish-view";
 import { LiveView } from "./live-view";
 import { useNow } from "./use-now";
+import { REST_TAG, useRestNotification } from "./use-rest-notification";
 import { useWorkout } from "./use-workout";
 
 export type WorkoutActions = {
   save: (input: WorkoutInput) => Promise<CreatedResult>;
   updateTemplate: (id: string, input: TemplateInput) => Promise<CreatedResult>;
+  /** Schedules or (with null) cancels a push by tag; left out in stories. */
+  notify?: (
+    tag: string,
+    notification: Omit<ScheduleNotification, "tag"> | null,
+  ) => Promise<unknown>;
 };
 
 /** A workout from start to saved: the live view, then the finish view. Browser only (see WorkoutLoader). */
@@ -46,9 +53,14 @@ export function WorkoutScreen({
   const { draft, change, discard } = useWorkout({ userId, template, last, persist, initial });
   const now = useNow();
   const [stage, setStage] = useState(initialStage);
+  useRestNotification(draft, actions.notify);
+  const end = () => {
+    discard();
+    actions.notify?.(REST_TAG, null).catch(() => {});
+  };
 
   const leave = () => {
-    discard();
+    end();
     router.push("/fitness");
   };
 
@@ -63,7 +75,7 @@ export function WorkoutScreen({
       }
     }
     toast.success(`${draft.name} saved`);
-    discard();
+    end();
     router.push(`/fitness/workouts/${saved.id}`);
     return null;
   };

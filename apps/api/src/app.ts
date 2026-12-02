@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from "express";
 import { authenticate } from "./core/auth/middleware";
 import { authRouter } from "./core/auth/router";
 import { familyRouter } from "./core/family/router";
+import { notificationsRouter } from "./core/notifications/router";
 import { usersRouter } from "./core/users/router";
 import { MODULE_ROUTERS } from "./modules/registry";
 
@@ -25,6 +26,7 @@ export function createApp() {
   // Core: what every module builds on.
   app.use("/api/family", familyRouter);
   app.use("/api/users", usersRouter);
+  app.use("/api/notifications", notificationsRouter);
 
   // Modules: each owns /api/<id>.
   for (const { id, router } of MODULE_ROUTERS) app.use(`/api/${id}`, router);

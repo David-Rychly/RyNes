@@ -27,3 +27,16 @@ export const setRestSeconds = (d: WorkoutDraft, key: string, seconds: number): W
   ...d,
   exercises: d.exercises.map((e) => (e.key === key ? { ...e, restSeconds: seconds } : e)),
 });
+
+/** What the rest notification says comes next: "Next: chest press, set 3." */
+export function nextSetLine(d: WorkoutDraft) {
+  for (const { exercise, sets } of d.exercises) {
+    const i = sets.findIndex((s) => !s.done);
+    if (i < 0) continue;
+    const set = sets[i]!;
+    const n = sets.slice(0, i + 1).filter((s) => !s.warmup).length;
+    const which = set.warmup ? "warm-up" : `set ${n}`;
+    return `Next: ${exercise.name.toLowerCase()}, ${which}.`;
+  }
+  return "Time for the next set.";
+}
