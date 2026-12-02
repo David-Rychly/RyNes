@@ -16,7 +16,7 @@ export function FullPageMenu({ account, nav = <ModuleNav /> }: { account: ReactN
   return (
     <DialogPrimitive.Root>
       <DialogPrimitive.Trigger asChild>
-        <Button variant="outline" className="has-[>svg]:pl-3.5 max-sm:size-11 max-sm:p-0" aria-label="Open menu">
+        <Button variant="outline" className="has-[>svg]:pl-3.5 max-sm:size-11 max-sm:p-0 max-sm:has-[>svg]:pl-0" aria-label="Open menu">
           <Menu />
           <span className="max-sm:sr-only">Menu</span>
         </Button>
@@ -32,7 +32,7 @@ export function FullPageMenu({ account, nav = <ModuleNav /> }: { account: ReactN
               <Logo />
               <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
               <DialogPrimitive.Close asChild>
-                <Button variant="outline" className="has-[>svg]:pl-3.5 max-sm:size-11 max-sm:p-0" aria-label="Close menu">
+                <Button variant="outline" className="has-[>svg]:pl-3.5 max-sm:size-11 max-sm:p-0 max-sm:has-[>svg]:pl-0" aria-label="Close menu">
                   <X />
                   <span className="max-sm:sr-only">Close</span>
                 </Button>
