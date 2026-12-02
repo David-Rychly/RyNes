@@ -1,17 +1,33 @@
 import { Suspense } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
-import { AccountsCard, AccountsCardSkeleton, type AccountActions } from "@/components/settings/accounts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import {
+  AccountsCard,
+  AccountsCardSkeleton,
+  type AccountActions,
+} from "@/components/settings/accounts";
 import { DeviceIp } from "@/components/settings/ip-address";
+import { NotificationsCardSkeleton } from "@/components/settings/notifications";
 import { DensityPicker } from "@/components/shell/density-picker";
 import { SchemePicker } from "@/components/shell/scheme-picker";
 import { CardBoundary } from "@/components/states/card-boundary";
 import { getCurrentUser } from "@/core/auth/session";
+import { NotificationsSettings } from "@/core/notifications/notifications-settings";
 import { addAccount, removeAccount, setAccountPassword } from "@/core/users/actions";
 import { fetchUsers } from "@/core/users/api";
 
 export const metadata = { title: "Settings · Family App" };
 
-const ACCOUNT_ACTIONS: AccountActions = { add: addAccount, setPassword: setAccountPassword, remove: removeAccount };
+const ACCOUNT_ACTIONS: AccountActions = {
+  add: addAccount,
+  setPassword: setAccountPassword,
+  remove: removeAccount,
+};
 
 // Admins only. Everyone else gets nothing here, not an error.
 async function Accounts() {
@@ -30,10 +46,17 @@ export default function SettingsPage() {
           <Accounts />
         </Suspense>
       </CardBoundary>
+      <CardBoundary label="Notifications" title="Couldn't load the notification settings">
+        <Suspense fallback={<NotificationsCardSkeleton />}>
+          <NotificationsSettings />
+        </Suspense>
+      </CardBoundary>
       <Card>
         <CardHeader>
           <CardTitle>Look</CardTitle>
-          <CardDescription>Only changes the app on this device. Everyone picks their own.</CardDescription>
+          <CardDescription>
+            Only changes the app on this device. Everyone picks their own.
+          </CardDescription>
         </CardHeader>
         <section className="flex flex-col gap-3" aria-labelledby="scheme-label">
           <h3 id="scheme-label" className="type-label text-muted-foreground">

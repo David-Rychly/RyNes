@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { CardBoundary } from "@/components/states/card-boundary";
 import { getCurrentUser } from "@/core/auth/session";
+import { scheduleNotification } from "@/core/notifications/actions";
 import { saveTemplate } from "./actions/templates";
 import { saveWorkout } from "./actions/workouts";
 import { fetchExercises, fetchLastSets, fetchTemplate } from "./api";
@@ -29,7 +30,7 @@ async function Workout({ searchParams }: Props) {
       template={template}
       last={last}
       exercises={exercises}
-      actions={{ save: saveWorkout, updateTemplate: saveTemplate }}
+      actions={{ save: saveWorkout, updateTemplate: saveTemplate, notify: scheduleNotification }}
     />
   );
 }

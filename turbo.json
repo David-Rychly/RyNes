@@ -24,7 +24,10 @@
         "CRON_SECRET",
         "API_URL",
         "JWT_SECRET",
-        "VERCEL_DEPLOYMENT_ID"
+        "VERCEL_DEPLOYMENT_ID",
+        "VAPID_PUBLIC_KEY",
+        "VAPID_PRIVATE_KEY",
+        "VAPID_SUBJECT"
       ]
     },
     "dev": {
