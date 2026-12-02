@@ -5,8 +5,11 @@ const SLOP_PX = 10;
 /** One row of the wheel; the finger moves this far for each step. */
 export const ROW_PX = 44;
 
-/** The open wheel: where the field is, and how many rows the finger has moved from it. */
-export type WheelState = { top: number; left: number; width: number; steps: number };
+/**
+ * The open wheel: where the field is, how far the finger has turned it in rows (`pos`, fractional), and the
+ * value that's nearest the middle (`steps`, what letting go keeps).
+ */
+export type WheelState = { top: number; left: number; width: number; steps: number; pos: number };
 
 export type HoldHandlers = {
   /** The wheel is about to open. */
@@ -34,10 +37,18 @@ export function attachHoldGesture(
   let origin: { x: number; y: number } | null = null;
   let open: WheelState | null = null;
   let picked = false;
+  let frame = 0;
 
   const show = (next: WheelState | null) => {
     open = next;
+    cancelAnimationFrame(frame);
     onShow(next);
+  };
+  // Finger moves come faster than the screen draws; draw the latest once a frame.
+  const showSoon = (next: WheelState) => {
+    open = next;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => onShow(next));
   };
   const reset = () => {
     window.clearTimeout(timer);
@@ -58,7 +69,7 @@ export function attachHoldGesture(
       try {
         el.setPointerCapture(e.pointerId);
       } catch {}
-      show({ top: r.top + r.height / 2, left: r.left, width: r.width, steps: 0 });
+      show({ top: r.top + r.height / 2, left: r.left, width: r.width, steps: 0, pos: 0 });
     }, HOLD_MS);
   };
   const moveTo = (x: number, y: number) => {
@@ -67,12 +78,12 @@ export function attachHoldGesture(
       if (Math.hypot(x - origin.x, y - origin.y) > SLOP_PX) reset();
       return;
     }
-    // The wheel turns with the finger: dragging up brings the higher values from below to the middle.
-    const steps = Math.round((origin.y - y) / ROW_PX);
-    if (steps !== open.steps && on().allowed(steps)) {
-      buzz(5);
-      show({ ...open, steps });
-    }
+    // The wheel turns with the finger, smoothly: dragging up brings the higher values from below to the middle.
+    let pos = (origin.y - y) / ROW_PX;
+    if (!on().allowed(Math.round(pos))) pos = open.steps;
+    const steps = Math.round(pos);
+    if (steps !== open.steps) buzz(5);
+    showSoon({ ...open, steps, pos });
   };
   const finish = (keep: boolean) => {
     reset();
@@ -108,7 +119,8 @@ export function attachHoldGesture(
     ["contextmenu", block],
     ["selectstart", block],
   ] as const;
-  for (const [type, fn] of listeners) el.addEventListener(type, fn as EventListener, { passive: false });
+  for (const [type, fn] of listeners)
+    el.addEventListener(type, fn as EventListener, { passive: false });
   return () => {
     reset();
     for (const [type, fn] of listeners) el.removeEventListener(type, fn as EventListener);

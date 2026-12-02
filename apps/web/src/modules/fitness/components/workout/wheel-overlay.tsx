@@ -2,46 +2,62 @@ import { cn } from "@repo/ui/lib/utils";
 import { showNumber } from "../../lib";
 import { ROW_PX, type WheelState } from "./use-hold-wheel";
 
-/** Rows shown each side of the picked one. */
-const REACH = 5;
+/** Rows shown each side of the middle one. */
+const REACH = 4;
 
 /**
- * The open wheel over a field: the picked value stays on the field in the scheme color, lower values above,
- * higher below, and the rows roll past it as the finger turns the wheel.
+ * The open wheel over a field: a fixed band on the field marks the value that letting go keeps, and the values
+ * roll through it with the finger, lower above and higher below, fading toward the edges.
  */
 export function WheelOverlay({
-  wheel: { top, left, width, steps },
+  wheel: { top, left, width, steps, pos },
   valueAt,
 }: {
   wheel: WheelState;
   valueAt: (steps: number) => number | null;
 }) {
-  const rows = Array.from({ length: REACH * 2 + 1 }, (_, i) => steps - REACH + i).flatMap((k) => {
-    const value = valueAt(k);
-    return value === null ? [] : [{ k, value }];
-  });
+  const rows = Array.from({ length: REACH * 2 + 3 }, (_, i) => steps - REACH - 1 + i).flatMap(
+    (k) => {
+      const value = valueAt(k);
+      return value === null ? [] : [{ k, value }];
+    },
+  );
+  const columnWidth = Math.max(width + 16, 72);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-50 bg-background/40">
-      {rows.map(({ k, value }) => (
+      <div
+        className="absolute overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-float"
+        style={{
+          top: top - (REACH + 0.5) * ROW_PX,
+          left: left - 8,
+          width: columnWidth,
+          height: (REACH * 2 + 1) * ROW_PX,
+        }}
+      >
         <div
-          key={k}
-          className={cn(
-            "type-num absolute grid place-items-center rounded-md transition-[top,opacity,transform] duration-100",
-            k === steps
-              ? "type-h3 scale-110 bg-primary text-primary-foreground shadow-float"
-              : "bg-popover text-popover-foreground",
-          )}
-          style={{
-            top: top + (k - steps) * ROW_PX - ROW_PX / 2 + 2,
-            left: left - 8,
-            width: Math.max(width + 16, 72),
-            height: ROW_PX - 4,
-            opacity: k === steps ? 1 : Math.max(0.25, 1 - Math.abs(k - steps) * 0.15),
-          }}
-        >
-          {showNumber(value)}
-        </div>
-      ))}
+          className="absolute inset-x-1 rounded-md bg-primary"
+          style={{ top: REACH * ROW_PX + 2, height: ROW_PX - 4 }}
+        />
+        {rows.map(({ k, value }) => {
+          const away = Math.abs(k - pos);
+          return (
+            <div
+              key={k}
+              className={cn(
+                "type-num absolute inset-x-0 grid place-items-center will-change-transform",
+                k === steps && "type-h3 text-primary-foreground",
+              )}
+              style={{
+                height: ROW_PX,
+                transform: `translateY(${(REACH + k - pos) * ROW_PX}px)`,
+                opacity: Math.max(0.15, 1 - away * 0.2),
+              }}
+            >
+              {showNumber(value)}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
