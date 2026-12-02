@@ -47,11 +47,18 @@ export function toggleDone(d: WorkoutDraft, key: string, i: number, now: number)
   return restsAfter(d.exercises, at) ? startRest(next, exercise.restSeconds, now) : next;
 }
 
-/** Another set like the last one, not done yet. */
+/**
+ * Another set like the last one, not done yet, with the numbers its row shows: what's typed, else last time's
+ * (shown as the field's placeholder), since the new row has no last time of its own.
+ */
 export const addLiveSet = (d: WorkoutDraft, key: string) =>
   mapExercise(d, key, (e) => {
     const like = e.sets.at(-1) ?? { warmup: false, kg: "", reps: "", seconds: "", done: false };
-    return { ...e, sets: [...e.sets, { ...like, warmup: false, done: false }] };
+    const before = e.last[e.sets.length - 1];
+    const shown = (field: "kg" | "reps" | "seconds") =>
+      like[field] || showNumber(before?.[field] ?? null);
+    const set = { warmup: false, kg: shown("kg"), reps: shown("reps"), seconds: shown("seconds") };
+    return { ...e, sets: [...e.sets, { ...set, done: false }] };
   });
 
 export const removeLiveSet = (d: WorkoutDraft, key: string, i: number) =>

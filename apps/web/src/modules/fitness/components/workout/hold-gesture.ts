@@ -65,7 +65,6 @@ export function attachHoldGesture(
       const r = el.getBoundingClientRect();
       el.blur();
       on().open();
-      buzz(15);
       try {
         el.setPointerCapture(e.pointerId);
       } catch {}
