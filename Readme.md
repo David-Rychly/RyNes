@@ -20,7 +20,7 @@ infra/        local infrastructure (docker-compose Postgres), deploy configs
 Rules:
 - Infrastructure lives in `infra/`, `packages/config` and `.github/`. Features live in `apps/*` and `packages/shared`.
 - Apps depend on packages, never the other way round.
-- Features are modules: one folder per module in `apps/web/src/modules`, `apps/api/src/modules` and `packages/shared/src`, with the same id everywhere. Shared foundations (home, family, auth) live in `core/`. Module rules are in `CLAUDE.md`.
+- Features are modules: one folder per module in `apps/web/src/modules`, `apps/api/src/modules` and `packages/shared/src`, with the same id everywhere. Shared foundations (home, family, auth) live in `core/`. Module rules are in `AGENTS.md`.
 - API routers stay thin. Logic lives in each module's service and data access in its repository, so the API can move to NestJS later and the mock data can be swapped for Drizzle.
 
 ## Getting started
