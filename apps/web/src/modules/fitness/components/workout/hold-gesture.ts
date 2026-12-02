@@ -67,7 +67,8 @@ export function attachHoldGesture(
       if (Math.hypot(x - origin.x, y - origin.y) > SLOP_PX) reset();
       return;
     }
-    const steps = Math.round((y - origin.y) / ROW_PX);
+    // The wheel turns with the finger: dragging up brings the higher values from below to the middle.
+    const steps = Math.round((origin.y - y) / ROW_PX);
     if (steps !== open.steps && on().allowed(steps)) {
       buzz(5);
       show({ ...open, steps });

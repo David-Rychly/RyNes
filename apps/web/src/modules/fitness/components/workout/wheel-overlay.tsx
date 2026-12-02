@@ -5,7 +5,10 @@ import { ROW_PX, type WheelState } from "./use-hold-wheel";
 /** Rows shown each side of the picked one. */
 const REACH = 5;
 
-/** The open wheel over a field: lower values above, higher below, the picked one in the scheme color. */
+/**
+ * The open wheel over a field: the picked value stays on the field in the scheme color, lower values above,
+ * higher below, and the rows roll past it as the finger turns the wheel.
+ */
 export function WheelOverlay({
   wheel: { top, left, width, steps },
   valueAt,
@@ -23,13 +26,13 @@ export function WheelOverlay({
         <div
           key={k}
           className={cn(
-            "type-num absolute grid place-items-center rounded-md transition-[opacity,transform]",
+            "type-num absolute grid place-items-center rounded-md transition-[top,opacity,transform] duration-100",
             k === steps
               ? "type-h3 scale-110 bg-primary text-primary-foreground shadow-float"
               : "bg-popover text-popover-foreground",
           )}
           style={{
-            top: top + k * ROW_PX - ROW_PX / 2 + 2,
+            top: top + (k - steps) * ROW_PX - ROW_PX / 2 + 2,
             left: left - 8,
             width: Math.max(width + 16, 72),
             height: ROW_PX - 4,
