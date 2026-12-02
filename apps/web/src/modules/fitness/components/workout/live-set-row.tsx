@@ -14,6 +14,7 @@ export function LiveSetRow({
   last,
   tracking,
   equipment,
+  typing,
   onChange,
   onToggle,
   onRemove,
@@ -26,6 +27,8 @@ export function LiveSetRow({
   last: SetTarget | undefined;
   tracking: Tracking;
   equipment: Equipment;
+  /** The fields also take typing; else they're wheel only. */
+  typing: boolean;
   onChange: (patch: Partial<LiveSet>) => void;
   onToggle: () => void;
   onRemove: () => void;
@@ -40,6 +43,7 @@ export function LiveSetRow({
           key={field}
           start={() => wheelStart(set[field], last?.[field] ?? null, field)}
           step={wheelStep(field, equipment)}
+          typing={typing}
           onPick={(value) => onChange({ [field]: value })}
           inputMode={field === "kg" ? "decimal" : "numeric"}
           aria-label={`${heading}, ${which} of ${name}`}

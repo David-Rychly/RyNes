@@ -26,7 +26,7 @@ const buzz = (ms: number) => navigator.vibrate?.(ms);
  * long press is blocked (`contextmenu`, `selectstart`) while a hold is pending or the wheel is open.
  */
 export function attachHoldGesture(
-  el: HTMLInputElement,
+  el: HTMLElement,
   on: () => HoldHandlers,
   onShow: (wheel: WheelState | null) => void,
 ) {

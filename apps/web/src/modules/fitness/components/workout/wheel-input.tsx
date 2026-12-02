@@ -1,20 +1,23 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useState, type ComponentProps, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@repo/ui/components/input";
 import { cn } from "@repo/ui/lib/utils";
-import { showNumber, wheelValue } from "../../lib";
-import { ROW_PX, useHoldWheel, type WheelState } from "./use-hold-wheel";
+import { readNumber, showNumber, wheelValue } from "../../lib";
+import { useHoldWheel } from "./use-hold-wheel";
+import { WheelOverlay } from "./wheel-overlay";
 
-/** Rows shown each side of the picked one. */
-const REACH = 5;
-
-/** A number field that also opens a wheel when held: lower values above, higher below. */
+/**
+ * A number that opens a wheel when held: lower values above, higher below. With `typing` it's also a text field;
+ * without, it can't be typed in (a phone's long press would select the number instead of holding it), and the
+ * arrow keys step it.
+ */
 export function WheelInput({
   start,
   step,
   onPick,
+  typing,
   className,
   ...props
 }: ComponentProps<typeof Input> & {
@@ -22,61 +25,52 @@ export function WheelInput({
   start: () => number;
   step: number;
   onPick: (value: string) => void;
+  typing: boolean;
 }) {
-  const ref = useRef<HTMLInputElement>(null);
   const [from, setFrom] = useState(0);
   const valueAt = (steps: number) => wheelValue(from, steps, step);
-  const wheel = useHoldWheel(ref, {
+  const { wheel, ref } = useHoldWheel({
     open: () => setFrom(start()),
     allowed: (steps) => valueAt(steps) !== null,
     pick: (steps) => onPick(showNumber(valueAt(steps))),
   });
+  const look = cn("[-webkit-touch-callout:none]", wheel && "ring-2 ring-ring", className);
+
+  const stepBy = (e: KeyboardEvent, by: number) => {
+    e.preventDefault();
+    const next = wheelValue(start(), by, step);
+    if (next !== null) onPick(showNumber(next));
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowUp") stepBy(e, 1);
+    if (e.key === "ArrowDown") stepBy(e, -1);
+  };
+
+  const value = String(props.value ?? "");
+  const field = typing ? (
+    <Input ref={ref} className={look} {...props} />
+  ) : (
+    <div
+      ref={ref}
+      role="spinbutton"
+      tabIndex={0}
+      aria-label={props["aria-label"]}
+      aria-valuenow={readNumber(value) ?? undefined}
+      aria-valuetext={value || "Empty"}
+      onKeyDown={onKeyDown}
+      className={cn(
+        "flex h-11 w-full min-w-0 cursor-ns-resize items-center rounded-md border border-input bg-secondary px-3.5 text-[15px] outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:text-sm",
+        look,
+      )}
+    >
+      {value || <span className="text-muted-foreground">{props.placeholder}</span>}
+    </div>
+  );
 
   return (
     <>
-      <Input
-        ref={ref}
-        className={cn("[-webkit-touch-callout:none]", wheel && "ring-2 ring-ring", className)}
-        {...props}
-      />
-      {wheel ? createPortal(<Wheel wheel={wheel} valueAt={valueAt} />, document.body) : null}
+      {field}
+      {wheel ? createPortal(<WheelOverlay wheel={wheel} valueAt={valueAt} />, document.body) : null}
     </>
-  );
-}
-
-function Wheel({
-  wheel: { top, left, width, steps },
-  valueAt,
-}: {
-  wheel: WheelState;
-  valueAt: (steps: number) => number | null;
-}) {
-  const rows = Array.from({ length: REACH * 2 + 1 }, (_, i) => steps - REACH + i).flatMap((k) => {
-    const value = valueAt(k);
-    return value === null ? [] : [{ k, value }];
-  });
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-50 bg-background/40">
-      {rows.map(({ k, value }) => (
-        <div
-          key={k}
-          className={cn(
-            "type-num absolute grid place-items-center rounded-md transition-[opacity,transform]",
-            k === steps
-              ? "type-h3 scale-110 bg-primary text-primary-foreground shadow-float"
-              : "bg-popover text-popover-foreground",
-          )}
-          style={{
-            top: top + k * ROW_PX - ROW_PX / 2 + 2,
-            left: left - 8,
-            width: Math.max(width + 16, 72),
-            height: ROW_PX - 4,
-            opacity: k === steps ? 1 : Math.max(0.25, 1 - Math.abs(k - steps) * 0.15),
-          }}
-        >
-          {showNumber(value)}
-        </div>
-      ))}
-    </div>
   );
 }

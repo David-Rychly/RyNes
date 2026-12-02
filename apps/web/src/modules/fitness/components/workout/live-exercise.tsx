@@ -5,6 +5,7 @@ import { EQUIPMENT_LABEL, SET_FIELDS } from "../../constants";
 import type { LiveExercise as Live, LiveSet } from "../../lib";
 import { ExerciseTools } from "./exercise-tools";
 import { LiveSetRow } from "./live-set-row";
+import { useTyping } from "./use-typing";
 
 export type LiveExerciseHandlers = {
   onSet: (i: number, patch: Partial<LiveSet>) => void;
@@ -19,6 +20,7 @@ export type LiveExerciseHandlers = {
 /** One exercise of the workout: swap and remove, its sets beside last time's, and a button for one more. */
 export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandlers) {
   const { exercise, sets, last } = live;
+  const [typing, setTyping] = useTyping(exercise.id);
   const meta = [EQUIPMENT_LABEL[exercise.equipment]];
   if (live.swappedFrom) meta.push(`instead of ${live.swappedFrom.name.toLowerCase()}`);
   let n = 0;
@@ -30,7 +32,12 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
           <h2 className="type-h3">{exercise.name}</h2>
           <p className="type-small text-muted-foreground">{meta.join(", ")}</p>
           <div className="mt-2">
-            <ExerciseTools live={live} onRest={on.onRest} />
+            <ExerciseTools
+              live={live}
+              onRest={on.onRest}
+              typing={typing}
+              onTyping={setTyping}
+            />
           </div>
         </div>
         <Button
@@ -73,6 +80,7 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
             last={last[i]}
             tracking={exercise.tracking}
             equipment={exercise.equipment}
+            typing={typing}
             onChange={(patch) => on.onSet(i, patch)}
             onToggle={() => on.onToggle(i)}
             onRemove={() => on.onRemoveSet(i)}
