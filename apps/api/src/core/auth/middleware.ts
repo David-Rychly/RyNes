@@ -15,7 +15,7 @@ declare global {
 
 export function jwtSecret(): string {
   const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET is not set. Add it to the .env file in the repo root.");
+  if (!secret) throw new Error("JWT_SECRET is not set. Add it to .env.local in the repo root.");
   return secret;
 }
 

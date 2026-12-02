@@ -29,7 +29,7 @@ Requires Node 26+ and pnpm 10 (`npm i -g pnpm`).
 
 ```sh
 pnpm install
-cp .env.example .env
+cp .env.example .env.local
 pnpm dev          # web on http://localhost:3000, api on http://localhost:3001
 ```
 
@@ -51,7 +51,7 @@ The app is dark only. Each person picks a color scheme (Tide, Ember, Chalk, Plum
 ## Signing in
 
 There's no sign-up: an admin adds everyone in Settings and picks their password. To create the first admin
-(set `JWT_SECRET` in `.env` first, see `.env.example`):
+(set `JWT_SECRET` in `.env.local` first, see `.env.example`):
 
 ```sh
 pnpm --filter api db:migrate

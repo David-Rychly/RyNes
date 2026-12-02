@@ -9,7 +9,7 @@ let db: PostgresJsDatabase | undefined;
 export function getDb(): PostgresJsDatabase {
   if (db) return db;
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set. Add it to the .env file in the repo root.");
+  if (!url) throw new Error("DATABASE_URL is not set. Add it to .env.local in the repo root.");
   // A small pool: on Vercel each function instance holds its own connections.
   db = drizzle({ client: postgres(url, { max: 5 }), casing: "snake_case" });
   return db;

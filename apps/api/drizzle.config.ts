@@ -1,10 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
-// DATABASE_URL lives in the root .env, like the rest of the API's settings.
+// DATABASE_URL lives in the root .env.local, like the rest of the API's settings.
 try {
-  process.loadEnvFile("../../.env");
+  process.loadEnvFile("../../.env.local");
 } catch {
-  // No .env file (CI, Vercel): the variable comes from the environment.
+  // No .env.local file (CI, Vercel): the variable comes from the environment.
 }
 
 export default defineConfig({

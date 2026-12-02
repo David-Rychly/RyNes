@@ -1,11 +1,11 @@
 import type { NextConfig } from "next";
 
-// Settings (JWT_SECRET, API_URL, ...) live in the root .env, shared with the API. Next.js only reads .env files
+// Settings (JWT_SECRET, API_URL, ...) live in the root .env.local, shared with the API. Next.js only reads .env files
 // in apps/web, so load it here. Variables already set (Vercel, CI) win; no file there is fine.
 try {
-  process.loadEnvFile("../../.env");
+  process.loadEnvFile("../../.env.local");
 } catch {
-  // No .env file: the variables come from the environment.
+  // No .env.local file: the variables come from the environment.
 }
 
 const nextConfig: NextConfig = {
