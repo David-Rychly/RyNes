@@ -9,6 +9,7 @@ import {
 } from "@repo/shared/notifications";
 import { getCurrentUser } from "@/core/auth/session";
 import { apiErrorMessage, apiFetch } from "@/lib/api";
+import { fetchNotificationSettings } from "./api";
 
 export type NotifyResult = { ok: true } | { ok: false; error: string };
 
@@ -27,6 +28,17 @@ async function send(path: string, init: RequestInit, reload = true): Promise<Not
 }
 
 const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) });
+
+/** The key browsers subscribe with, or null when the server has none or can't be reached. */
+export async function pushPublicKey(): Promise<string | null> {
+  await getCurrentUser();
+  try {
+    return (await fetchNotificationSettings()).publicKey;
+  } catch (err) {
+    unstable_rethrow(err);
+    return null;
+  }
+}
 
 /** Starts sending this device the person's notifications. */
 export async function saveSubscription(input: unknown): Promise<NotifyResult> {

@@ -4,6 +4,7 @@ import { ModuleNav } from "@/components/shell/full-page-menu";
 import { SignedInCardSkeleton } from "@/components/shell/signed-in-card";
 import { Account } from "@/core/auth/account";
 import { MemberModuleNav } from "@/core/auth/module-nav";
+import { KeepPushCurrent } from "@/core/notifications/keep-push-current";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         }
       />
       <main className="flex flex-col gap-10 sm:gap-12">{children}</main>
+      <KeepPushCurrent />
     </div>
   );
 }

@@ -1,27 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { deviceName, madeWith, pushSupport, subscribe } from "./browser";
+import { pushSupport, subscribe, subscriptionInput } from "./browser";
+import { renewIfRotated } from "./renew";
 import type { DeviceState, NotificationActions } from "./types";
-
-const subscription = (sub: PushSubscription) => ({ ...sub.toJSON(), device: deviceName() });
-
-/** Swaps a subscription made with an old key for one with the current key; permission is already given. */
-async function renew(
-  registration: ServiceWorkerRegistration,
-  old: PushSubscription,
-  publicKey: string,
-  actions: NotificationActions,
-) {
-  void actions.remove(old.endpoint);
-  await old.unsubscribe();
-  return Notification.permission === "granted" ? subscribe(registration, publicKey) : null;
-}
 
 /**
  * Whether this device gets notifications, and turning them on or off. A device that's already on is saved again
- * each time, so the server knows it even after the person signed in as someone else, and one subscribed with an
- * old key (the server's keys were rotated) is subscribed again with the current one.
+ * each time, so the server knows it even after the person signed in as someone else (renewed first after a VAPID
+ * key rotation, see renew.ts).
  */
 export function useDevicePush(publicKey: string | null, actions: NotificationActions) {
   const [state, setState] = useState<DeviceState>("checking");
@@ -38,10 +25,8 @@ export function useDevicePush(publicKey: string | null, actions: NotificationAct
       const registration = await navigator.serviceWorker.getRegistration();
       if (!registration) return settle("no-worker");
       if (Notification.permission === "denied") return settle("blocked");
-      let sub = await registration.pushManager.getSubscription();
-      if (sub && !madeWith(sub, publicKey))
-        sub = await renew(registration, sub, publicKey, actions);
-      if (sub) void actions.save(subscription(sub));
+      const sub = await renewIfRotated(registration, publicKey, actions);
+      if (sub) void actions.save(subscriptionInput(sub));
       settle(sub ? "on" : "off");
     })().catch(() => settle("unsupported"));
     return () => {
@@ -69,7 +54,7 @@ export function useDevicePush(publicKey: string | null, actions: NotificationAct
       if (permission !== "granted") return permission === "denied" ? "blocked" : "off";
       const registration = await navigator.serviceWorker.ready;
       const sub = await subscribe(registration, publicKey!);
-      const saved = await actions.save(subscription(sub));
+      const saved = await actions.save(subscriptionInput(sub));
       if (saved.ok) return "on";
       await sub.unsubscribe();
       setError(saved.error);

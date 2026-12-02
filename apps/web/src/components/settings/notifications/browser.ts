@@ -8,6 +8,12 @@ export function keyBytes(base64url: string) {
   return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 }
 
+/** A subscription as the API takes it, with a name to tell the person's devices apart. */
+export const subscriptionInput = (sub: PushSubscription) => ({
+  ...sub.toJSON(),
+  device: deviceName(),
+});
+
 /** Subscribes this device to push with the server's key. */
 export const subscribe = (registration: ServiceWorkerRegistration, publicKey: string) =>
   registration.pushManager.subscribe({
