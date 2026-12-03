@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AppHeader } from "@/components/shell/app-header";
 import { ModuleNav } from "@/components/shell/full-page-menu";
-import { PageNav } from "@/components/shell/page-nav";
+import { PageNavLinks } from "@/components/shell/page-nav";
 import { UserMenuSkeleton } from "@/components/shell/user-menu";
 import { Account } from "@/core/auth/account";
 import { MemberModuleNav, MemberPageNav } from "@/core/auth/module-nav";
@@ -19,7 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         }
         pageNav={
-          <Suspense fallback={<PageNav />}>
+          <Suspense fallback={<PageNavLinks />}>
             <MemberPageNav />
           </Suspense>
         }
