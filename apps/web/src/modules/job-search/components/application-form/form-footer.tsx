@@ -29,10 +29,12 @@ export function FormFooter({
           <Check strokeWidth={1.75} />
           {pending ? "Saving…" : "Save application"}
         </Button>
-        <Button asChild variant="outline">
-          <Link href="/job-search/applications" aria-disabled={pending}>
-            Cancel
-          </Link>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/job-search/applications" aria-disabled={pending} />}
+        >
+          Cancel
         </Button>
         {remove ? (
           <DeleteDialog

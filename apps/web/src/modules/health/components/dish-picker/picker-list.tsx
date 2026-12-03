@@ -60,8 +60,14 @@ export function PickerList({
         />
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <Button asChild variant="link" size="sm" className="px-0">
-          <Link href="/health/dishes">Manage dishes</Link>
+        <Button
+          variant="link"
+          size="sm"
+          className="px-0"
+          nativeButton={false}
+          render={<Link href="/health/dishes" />}
+        >
+          Manage dishes
         </Button>
         {currentId ? (
           <Button variant="outline" size="sm" onClick={() => onChoose(null)}>

@@ -17,11 +17,9 @@ export default function NotFound() {
           title="This page doesn't exist"
           description="The link may be old, or the page was moved."
           action={
-            <Button asChild>
-              <Link href="/">
-                <House />
-                Back to home
-              </Link>
+            <Button nativeButton={false} render={<Link href="/" />}>
+              <House />
+              Back to home
             </Button>
           }
         />

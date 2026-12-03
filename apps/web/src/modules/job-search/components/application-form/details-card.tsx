@@ -35,7 +35,9 @@ export function DetailsCard({
             aria-invalid={companyError ? true : undefined}
             aria-describedby={companyError ? "application-company-error" : undefined}
           />
-          {companyError ? <ErrorLine id="application-company-error">{companyError}</ErrorLine> : null}
+          {companyError ? (
+            <ErrorLine id="application-company-error">{companyError}</ErrorLine>
+          ) : null}
         </Field>
         <Field id="application-source" label="Source" optional>
           <Input
@@ -70,10 +72,20 @@ export function DetailsCard({
               placeholder="https://"
             />
             {hasLink ? (
-              <Button asChild variant="outline" size="icon">
-                <a href={draft.link} target="_blank" rel="noopener noreferrer" aria-label="Open the job posting in a new tab">
-                  <ExternalLink strokeWidth={1.75} />
-                </a>
+              <Button
+                variant="outline"
+                size="icon"
+                nativeButton={false}
+                render={
+                  <a
+                    href={draft.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open the job posting in a new tab"
+                  />
+                }
+              >
+                <ExternalLink strokeWidth={1.75} />
               </Button>
             ) : null}
           </div>

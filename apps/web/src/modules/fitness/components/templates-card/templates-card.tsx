@@ -7,6 +7,7 @@ import { EmptyState } from "@repo/ui/components/empty-state";
 import { Toaster } from "@repo/ui/components/sonner";
 import type { CreatedResult } from "../../lib";
 import { CopyButton } from "./copy-button";
+import { StartButton } from "./start-button";
 import { TemplateRow } from "./template-row";
 
 const NEW = "/fitness/templates/new";
@@ -30,11 +31,9 @@ export function TemplatesCard({
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Your templates</CardTitle>
           {copy && mine.length ? (
-            <Button asChild variant="ghost" size="sm">
-              <Link href={NEW}>
-                <Plus strokeWidth={1.75} />
-                New template
-              </Link>
+            <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={NEW} />}>
+              <Plus strokeWidth={1.75} />
+              New template
             </Button>
           ) : null}
         </div>
@@ -44,18 +43,7 @@ export function TemplatesCard({
               <TemplateRow
                 key={t.id}
                 template={t}
-                action={
-                  copy ? (
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        href={`/fitness/workout?template=${t.id}`}
-                        aria-label={`Start ${t.name}`}
-                      >
-                        Start
-                      </Link>
-                    </Button>
-                  ) : undefined
-                }
+                action={copy ? <StartButton id={t.id} name={t.name} /> : undefined}
               />
             ))}
           </ul>
@@ -66,16 +54,21 @@ export function TemplatesCard({
             description="Plan a day of training once, then start it at the gym with last time's numbers."
             action={
               copy ? (
-                <Button asChild>
-                  <Link href={NEW}>New template</Link>
+                <Button nativeButton={false} render={<Link href={NEW} />}>
+                  New template
                 </Button>
               ) : undefined
             }
           />
         )}
         {copy ? (
-          <Button asChild variant="ghost" className="border border-dashed">
-            <Link href="/fitness/workout">Empty workout</Link>
+          <Button
+            variant="ghost"
+            className="border border-dashed"
+            nativeButton={false}
+            render={<Link href="/fitness/workout" />}
+          >
+            Empty workout
           </Button>
         ) : null}
       </Card>

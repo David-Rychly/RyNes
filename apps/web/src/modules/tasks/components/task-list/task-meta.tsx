@@ -11,7 +11,7 @@ export function TaskMeta({ task: t, people, today }: { task: Task; people: TaskP
 
   return (
     <div className="type-small mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground">
-      <Badge className="text-foreground">
+      <Badge variant="secondary" className="text-foreground">
         <Tag aria-hidden strokeWidth={1.75} />
         {TYPE_LABEL[t.type]}
       </Badge>

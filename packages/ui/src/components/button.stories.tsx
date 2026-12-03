@@ -8,7 +8,7 @@ const meta = {
   args: { children: "Add item", variant: "default", size: "default", disabled: false },
   argTypes: {
     variant: { control: "select", options: ["default", "outline", "secondary", "ghost", "destructive", "link"] },
-    size: { control: "select", options: ["default", "sm", "lg", "xs", "icon", "icon-sm"] },
+    size: { control: "select", options: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"] },
   },
 } satisfies Meta<typeof Button>;
 
@@ -39,6 +39,10 @@ export const Sizes: Story = {
       <Button size="lg">Large</Button>
       <Button>Default</Button>
       <Button size="sm">Small</Button>
+      <Button size="xs">Extra small</Button>
+      <Button size="icon-lg" variant="outline" aria-label="Add a list">
+        <Plus />
+      </Button>
       <Button size="icon" variant="outline" aria-label="Add">
         <Plus />
       </Button>
@@ -50,3 +54,12 @@ export const Sizes: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+/** A link that looks like a button: pass the link as `render` and say it isn't a native button. */
+export const AsLink: Story = {
+  render: () => (
+    <Button variant="outline" nativeButton={false} render={<a href="#tasks" />}>
+      Open tasks
+    </Button>
+  ),
+};

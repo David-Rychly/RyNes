@@ -20,10 +20,11 @@ export function WorkoutHistory({ page, older }: { page: WorkoutPage; older?: boo
         title={older ? "No older workouts" : "No workouts yet"}
         description="Start one from a template on the Fitness page. It shows up here once it's finished."
         action={
-          <Button asChild>
-            <Link href={older ? "/fitness/workouts" : "/fitness"}>
-              {older ? "Back to the newest" : "Go to Fitness"}
-            </Link>
+          <Button
+            nativeButton={false}
+            render={<Link href={older ? "/fitness/workouts" : "/fitness"} />}
+          >
+            {older ? "Back to the newest" : "Go to Fitness"}
           </Button>
         }
       />
@@ -49,15 +50,17 @@ export function WorkoutHistory({ page, older }: { page: WorkoutPage; older?: boo
       ))}
       <div className="flex gap-2">
         {older ? (
-          <Button asChild variant="ghost">
-            <Link href="/fitness/workouts">Newest</Link>
+          <Button variant="ghost" nativeButton={false} render={<Link href="/fitness/workouts" />}>
+            Newest
           </Button>
         ) : null}
         {page.next ? (
-          <Button asChild variant="outline">
-            <Link href={`/fitness/workouts?before=${encodeURIComponent(page.next)}`}>
-              Older workouts
-            </Link>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={`/fitness/workouts?before=${encodeURIComponent(page.next)}`} />}
+          >
+            Older workouts
           </Button>
         ) : null}
       </div>

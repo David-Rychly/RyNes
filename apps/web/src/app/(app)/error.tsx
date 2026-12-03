@@ -19,11 +19,9 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
       description="Something went wrong on our side or with the connection. Try again, or go back to the dashboard."
       onRetry={retry}
       secondaryAction={
-        <Button variant="ghost" asChild>
-          <Link href="/">
-            <House />
-            Back to home
-          </Link>
+        <Button variant="ghost" nativeButton={false} render={<Link href="/" />}>
+          <House />
+          Back to home
         </Button>
       }
     />

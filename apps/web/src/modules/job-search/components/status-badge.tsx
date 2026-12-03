@@ -5,7 +5,7 @@ import { STATUS_LABEL } from "../constants";
 import type { Silence } from "../lib";
 
 const VARIANT: Record<Status, ComponentProps<typeof Badge>["variant"]> = {
-  sent: "default",
+  sent: "secondary",
   waiting: "primary",
   offer: "success",
   denied: "destructive",

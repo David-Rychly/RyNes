@@ -44,11 +44,9 @@ export function ResumeWorkout({ userId }: { userId: string }) {
           Started {time(draft.startedAt)}, {done} {done === 1 ? "set" : "sets"} done
         </p>
       </div>
-      <Button asChild>
-        <Link href="/fitness/workout">
-          <Play strokeWidth={1.75} />
-          Resume
-        </Link>
+      <Button nativeButton={false} render={<Link href="/fitness/workout" />}>
+        <Play strokeWidth={1.75} />
+        Resume
       </Button>
     </Card>
   );

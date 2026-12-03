@@ -13,7 +13,7 @@ export function DishMeta({ dish }: { dish: Dish }) {
       <span className="type-num">
         {formatKcal(dish.kcal)}, {dish.proteinG} g protein
       </span>
-      <Badge>
+      <Badge variant="secondary">
         <Icon aria-hidden strokeWidth={1.75} />
         {batch ? `Cook once, ${dish.portions} days` : "Quick"}
       </Badge>

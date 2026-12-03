@@ -30,14 +30,13 @@ export function WorkoutHeader({
   return (
     <header className="sticky top-0 z-10 -mx-4 flex items-center gap-2 border-b bg-background/95 px-4 py-3 backdrop-blur">
       <Button
-        asChild
         variant="ghost"
         size="icon"
         aria-label="Back to Fitness, the workout keeps going"
+        nativeButton={false}
+        render={<Link href="/fitness" />}
       >
-        <Link href="/fitness">
-          <ChevronDown strokeWidth={1.75} />
-        </Link>
+        <ChevronDown strokeWidth={1.75} />
       </Button>
       <div className="min-w-0 flex-1">
         <h1 className="truncate type-h3">{name}</h1>

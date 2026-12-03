@@ -16,11 +16,14 @@ export function ExerciseMedia({ exercise }: { exercise: Exercise }) {
           className="aspect-video w-full rounded-lg border bg-surface-side object-contain"
         />
       ) : null}
-      <Button asChild variant="outline" className="w-full sm:w-fit">
-        <a href={videoLink(exercise)} target="_blank" rel="noreferrer">
-          <CirclePlay strokeWidth={1.75} />
-          {exercise.videoUrl ? "Watch how to do it" : "Find a video on YouTube"}
-        </a>
+      <Button
+        variant="outline"
+        className="w-full sm:w-fit"
+        nativeButton={false}
+        render={<a href={videoLink(exercise)} target="_blank" rel="noreferrer" />}
+      >
+        <CirclePlay strokeWidth={1.75} />
+        {exercise.videoUrl ? "Watch how to do it" : "Find a video on YouTube"}
       </Button>
     </div>
   );

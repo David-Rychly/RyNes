@@ -44,23 +44,31 @@ export function CvRow({
       <div className="flex flex-wrap gap-2">
         {/* Browsers show PDFs themselves; a Word file can only be saved. */}
         {/\.pdf$/i.test(cv.fileName) ? (
-          <Button asChild variant="outline" size="sm">
-            <a
-              href={file}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${cv.fileName}`}
-            >
-              <ExternalLink strokeWidth={1.75} />
-              Open
-            </a>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={
+              <a
+                href={file}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${cv.fileName}`}
+              />
+            }
+          >
+            <ExternalLink strokeWidth={1.75} />
+            Open
           </Button>
         ) : null}
-        <Button asChild variant="outline" size="sm">
-          <a href={`${file}?download=1`} aria-label={`Download ${cv.fileName}`}>
-            <Download strokeWidth={1.75} />
-            Download
-          </a>
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={<a href={`${file}?download=1`} aria-label={`Download ${cv.fileName}`} />}
+        >
+          <Download strokeWidth={1.75} />
+          Download
         </Button>
         <Button variant="outline" size="sm" onClick={onEdit} aria-label={`Edit ${cv.description}`}>
           <Pencil strokeWidth={1.75} />

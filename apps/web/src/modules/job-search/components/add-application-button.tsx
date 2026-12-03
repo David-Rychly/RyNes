@@ -4,11 +4,9 @@ import { Button } from "@repo/ui/components/button";
 
 export function AddApplicationButton() {
   return (
-    <Button asChild size="sm">
-      <Link href="/job-search/applications/new">
-        <Plus strokeWidth={1.75} />
-        Add application
-      </Link>
+    <Button size="sm" nativeButton={false} render={<Link href="/job-search/applications/new" />}>
+      <Plus strokeWidth={1.75} />
+      Add application
     </Button>
   );
 }
