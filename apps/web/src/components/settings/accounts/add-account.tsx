@@ -77,7 +77,7 @@ export function AddAccountFormView({
         <Input id="account-email" name="email" type="email" autoComplete="off" required />
       </Field>
       <Field id="account-role" label="Role" hint="Only admins can see and change accounts.">
-        <Select name="role" defaultValue="member">
+        <Select name="role" items={ROLES} defaultValue="member">
           <SelectTrigger id="account-role" className="w-full">
             <SelectValue />
           </SelectTrigger>

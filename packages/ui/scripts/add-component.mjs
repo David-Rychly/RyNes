@@ -6,6 +6,8 @@
 // - with --overwrite it also overwrites the components the named ones depend on (dialog brings button),
 //   undoing our changes to them. Files you didn't name are put back as they were.
 // Only list the components you mean to replace.
+// - its own install rewrites unrelated parts of pnpm-lock.yaml. The lockfile is put back and a plain
+//   `pnpm install` adds only what the new components need.
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
@@ -26,6 +28,9 @@ const before = new Map(
     .map((name) => [name, readFileSync(new URL(name, components), "utf8")]),
 );
 
+const lockfile = new URL("pnpm-lock.yaml", root);
+const lock = readFileSync(lockfile, "utf8");
+
 run(`pnpm dlx ${SHADCN} add ${args.join(" ")} --yes`, "apps/web/");
 
 for (const [name, source] of before) {
@@ -44,14 +49,13 @@ for (const name of readdirSync(components)) {
   if (fixed !== source) writeFileSync(file, fixed);
 }
 
-let removed = false;
 for (const pkg of ["packages/ui/package.json", "apps/web/package.json"]) {
   const file = new URL(pkg, root);
   const json = JSON.parse(readFileSync(file, "utf8"));
   if (json.dependencies?.cn) {
     delete json.dependencies.cn;
     writeFileSync(file, JSON.stringify(json, null, 2) + "\n");
-    removed = true;
   }
 }
-if (removed) run("pnpm install", "./");
+writeFileSync(lockfile, lock);
+run("pnpm install", "./");

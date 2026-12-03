@@ -37,7 +37,11 @@ export function PlanningFields({ draft, onChange }: DraftFieldsProps) {
           />
         </Field>
         <Field id="task-status" label="Status">
-          <Select value={draft.status} onValueChange={(v) => onChange({ status: v as TaskStatus })}>
+          <Select
+            items={STATUS_LABEL}
+            value={draft.status}
+            onValueChange={(v) => onChange({ status: v as TaskStatus })}
+          >
             <SelectTrigger id="task-status" className="w-full">
               <SelectValue />
             </SelectTrigger>
