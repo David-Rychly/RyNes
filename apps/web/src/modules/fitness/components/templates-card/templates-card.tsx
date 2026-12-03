@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ClipboardList, Plus } from "lucide-react";
 import type { TemplateSummary } from "@repo/shared/fitness";
-import { Button } from "@repo/ui/components/button";
+import { cn } from "@repo/ui/lib/utils";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { Toaster } from "@repo/ui/components/sonner";
@@ -31,10 +32,10 @@ export function TemplatesCard({
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Your templates</CardTitle>
           {copy && mine.length ? (
-            <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={NEW} />}>
+            <Link href={NEW} className={buttonVariants({ variant: "ghost", size: "sm" })}>
               <Plus strokeWidth={1.75} />
               New template
-            </Button>
+            </Link>
           ) : null}
         </div>
         {mine.length ? (
@@ -54,22 +55,23 @@ export function TemplatesCard({
             description="Plan a day of training once, then start it at the gym with last time's numbers."
             action={
               copy ? (
-                <Button nativeButton={false} render={<Link href={NEW} />}>
+                <Link href={NEW} className={buttonVariants()}>
                   New template
-                </Button>
+                </Link>
               ) : undefined
             }
           />
         )}
         {copy ? (
-          <Button
-            variant="ghost"
-            className="border border-dashed"
-            nativeButton={false}
-            render={<Link href="/fitness/workout" />}
+          <Link
+            href="/fitness/workout"
+            className={cn(
+              buttonVariants({ variant: "ghost" }),
+              "border-dashed border-border-strong",
+            )}
           >
             Empty workout
-          </Button>
+          </Link>
         ) : null}
       </Card>
       {family.length ? (

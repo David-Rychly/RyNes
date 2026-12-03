@@ -2,7 +2,7 @@
 
 import { Download, ExternalLink, FileText, Pencil } from "lucide-react";
 import type { Cv } from "@repo/shared/job-search";
-import { Button } from "@repo/ui/components/button";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 import { formatDate, formatSize, plural, type ActionResult } from "../../lib";
 import { DeleteDialog } from "../delete-dialog";
 
@@ -44,32 +44,25 @@ export function CvRow({
       <div className="flex flex-wrap gap-2">
         {/* Browsers show PDFs themselves; a Word file can only be saved. */}
         {/\.pdf$/i.test(cv.fileName) ? (
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <a
-                href={file}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${cv.fileName}`}
-              />
-            }
+          <a
+            href={file}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${cv.fileName}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <ExternalLink strokeWidth={1.75} />
             Open
-          </Button>
+          </a>
         ) : null}
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={<a href={`${file}?download=1`} aria-label={`Download ${cv.fileName}`} />}
+        <a
+          href={`${file}?download=1`}
+          aria-label={`Download ${cv.fileName}`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <Download strokeWidth={1.75} />
           Download
-        </Button>
+        </a>
         <Button variant="outline" size="sm" onClick={onEdit} aria-label={`Edit ${cv.description}`}>
           <Pencil strokeWidth={1.75} />
           Edit

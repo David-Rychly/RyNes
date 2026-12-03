@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 import { ErrorLine } from "@/components/form/field";
 import type { ActionResult } from "../../lib";
 import { DeleteDialog } from "../delete-dialog";
@@ -29,13 +29,13 @@ export function FormFooter({
           <Check strokeWidth={1.75} />
           {pending ? "Saving…" : "Save application"}
         </Button>
-        <Button
-          variant="outline"
-          nativeButton={false}
-          render={<Link href="/job-search/applications" aria-disabled={pending} />}
+        <Link
+          href="/job-search/applications"
+          aria-disabled={pending}
+          className={buttonVariants({ variant: "outline" })}
         >
           Cancel
-        </Button>
+        </Link>
         {remove ? (
           <DeleteDialog
             title={`Delete the application to ${company}?`}

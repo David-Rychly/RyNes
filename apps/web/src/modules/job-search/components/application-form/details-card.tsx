@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { Input } from "@repo/ui/components/input";
 import { ErrorLine, Field } from "@/components/form/field";
@@ -72,21 +72,15 @@ export function DetailsCard({
               placeholder="https://"
             />
             {hasLink ? (
-              <Button
-                variant="outline"
-                size="icon"
-                nativeButton={false}
-                render={
-                  <a
-                    href={draft.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Open the job posting in a new tab"
-                  />
-                }
+              <a
+                href={draft.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open the job posting in a new tab"
+                className={buttonVariants({ variant: "outline", size: "icon" })}
               >
                 <ExternalLink strokeWidth={1.75} />
-              </Button>
+              </a>
             ) : null}
           </div>
         </Field>

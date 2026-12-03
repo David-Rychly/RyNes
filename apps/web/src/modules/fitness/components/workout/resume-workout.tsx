@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Play } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { loadWorkout, workoutKey } from "../../lib";
 
@@ -44,10 +44,10 @@ export function ResumeWorkout({ userId }: { userId: string }) {
           Started {time(draft.startedAt)}, {done} {done === 1 ? "set" : "sets"} done
         </p>
       </div>
-      <Button nativeButton={false} render={<Link href="/fitness/workout" />}>
+      <Link href="/fitness/workout" className={buttonVariants()}>
         <Play strokeWidth={1.75} />
         Resume
-      </Button>
+      </Link>
     </Card>
   );
 }

@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, Utensils } from "lucide-react";
 import type { Dish } from "@repo/shared/health";
-import { Button } from "@repo/ui/components/button";
+import { cn } from "@repo/ui/lib/utils";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { Input } from "@repo/ui/components/input";
 import { DishOption } from "./dish-option";
@@ -60,15 +61,12 @@ export function PickerList({
         />
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <Button
-          variant="link"
-          size="sm"
-          className="px-0"
-          nativeButton={false}
-          render={<Link href="/health/dishes" />}
+        <Link
+          href="/health/dishes"
+          className={cn(buttonVariants({ variant: "link", size: "sm" }), "px-0")}
         >
           Manage dishes
-        </Button>
+        </Link>
         {currentId ? (
           <Button variant="outline" size="sm" onClick={() => onChoose(null)}>
             Clear this meal

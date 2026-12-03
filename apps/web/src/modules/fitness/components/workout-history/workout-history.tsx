@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { History } from "lucide-react";
 import type { WorkoutPage } from "@repo/shared/fitness";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { byMonth, plural } from "../../lib";
@@ -20,12 +20,9 @@ export function WorkoutHistory({ page, older }: { page: WorkoutPage; older?: boo
         title={older ? "No older workouts" : "No workouts yet"}
         description="Start one from a template on the Fitness page. It shows up here once it's finished."
         action={
-          <Button
-            nativeButton={false}
-            render={<Link href={older ? "/fitness/workouts" : "/fitness"} />}
-          >
+          <Link href={older ? "/fitness/workouts" : "/fitness"} className={buttonVariants()}>
             {older ? "Back to the newest" : "Go to Fitness"}
-          </Button>
+          </Link>
         }
       />
     );
@@ -50,18 +47,17 @@ export function WorkoutHistory({ page, older }: { page: WorkoutPage; older?: boo
       ))}
       <div className="flex gap-2">
         {older ? (
-          <Button variant="ghost" nativeButton={false} render={<Link href="/fitness/workouts" />}>
+          <Link href="/fitness/workouts" className={buttonVariants({ variant: "ghost" })}>
             Newest
-          </Button>
+          </Link>
         ) : null}
         {page.next ? (
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href={`/fitness/workouts?before=${encodeURIComponent(page.next)}`} />}
+          <Link
+            href={`/fitness/workouts?before=${encodeURIComponent(page.next)}`}
+            className={buttonVariants({ variant: "outline" })}
           >
             Older workouts
-          </Button>
+          </Link>
         ) : null}
       </div>
     </div>

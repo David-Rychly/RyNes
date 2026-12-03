@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Application } from "@repo/shared/job-search";
 import { Badge } from "@repo/ui/components/badge";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { nudges } from "../../lib";
@@ -41,19 +41,13 @@ export function NudgesCard({
               <span className="type-small type-num text-muted-foreground">
                 {quietDays} days quiet
               </span>
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={`/job-search/applications/${app.id}`}
-                    aria-label={`Log what happened with ${app.company}`}
-                  />
-                }
+              <Link
+                href={`/job-search/applications/${app.id}`}
+                aria-label={`Log what happened with ${app.company}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 Log what happened
-              </Button>
+              </Link>
             </li>
           ))}
         </ul>

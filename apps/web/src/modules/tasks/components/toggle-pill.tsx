@@ -1,21 +1,32 @@
-import type { ComponentProps, ReactNode } from "react";
-import { Toggle } from "@repo/ui/components/toggle";
+import type { ComponentProps } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 import { cn } from "@repo/ui/lib/utils";
 
-/** A filter choice in a row of pills. Selected shows tinted. */
-export function TogglePill({
-  pressed,
-  className,
-  ...props
-}: Omit<ComponentProps<typeof Toggle>, "variant" | "pressed"> & { pressed: boolean }) {
+type PillsProps<V extends string> = Omit<
+  ComponentProps<typeof ToggleGroup>,
+  "value" | "onValueChange" | "onChange" | "variant" | "size"
+> & { value: V; onChange: (value: V) => void };
+
+/** A row of filter pills, one of them picked. Arrow keys move between them. */
+export function Pills<V extends string>({ value, onChange, className, ...props }: PillsProps<V>) {
   return (
-    <Toggle
+    <ToggleGroup
       variant="outline"
       size="sm"
-      pressed={pressed}
+      value={[value]}
+      onValueChange={(next) => next[0] && onChange(next[0] as V)}
+      className={cn("flex-wrap", className)}
+      {...props}
+    />
+  );
+}
+
+/** One pill in `Pills`. The picked one shows tinted. */
+export function TogglePill({ className, ...props }: ComponentProps<typeof ToggleGroupItem>) {
+  return (
+    <ToggleGroupItem
       className={cn(
-        "aria-pressed:border-transparent aria-pressed:bg-primary-soft aria-pressed:text-primary-strong aria-pressed:hover:bg-primary-soft",
-        !pressed && "text-muted-foreground",
+        "text-muted-foreground aria-pressed:border-transparent aria-pressed:bg-primary-soft aria-pressed:text-primary-strong aria-pressed:hover:bg-primary-soft",
         className,
       )}
       {...props}
@@ -23,22 +34,18 @@ export function TogglePill({
   );
 }
 
-/** One row of pills with a visible label, read out as a group. */
-export function PillGroup({
+/** `Pills` under a visible label, read out as the group's name. */
+export function PillGroup<V extends string>({
   id,
   label,
-  children,
-}: {
-  id: string;
-  label: string;
-  children: ReactNode;
-}) {
+  ...props
+}: PillsProps<V> & { id: string; label: string }) {
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <span id={id} className="type-small text-muted-foreground">
         {label}
       </span>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <Pills aria-labelledby={id} {...props} />
     </div>
   );
 }

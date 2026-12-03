@@ -1,11 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DialogClose } from "@repo/ui/components/dialog";
 import { cn } from "@repo/ui/lib/utils";
 import { menuItemsFor } from "@/modules/registry";
+import { MenuLink } from "./menu-link";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -24,17 +23,12 @@ export function ModuleNav({ isAdmin = false }: { isAdmin?: boolean }) {
         const active = isActive(pathname, module.href);
         const Icon = module.icon;
         return (
-          <DialogClose
+          <MenuLink
             key={module.id}
-            nativeButton={false}
-            render={
-              <Link
-                href={module.href}
-                aria-current={active ? "page" : undefined}
-                style={{ "--row": index } as CSSProperties}
-                className="menu-row group flex items-center gap-4 border-t py-2.5 sm:gap-5 sm:py-3.5"
-              />
-            }
+            href={module.href}
+            aria-current={active ? "page" : undefined}
+            style={{ "--row": index } as CSSProperties}
+            className="menu-row group flex items-center gap-4 border-t py-2.5 sm:gap-5 sm:py-3.5"
           >
             <span
               className={cn(
@@ -57,7 +51,7 @@ export function ModuleNav({ isAdmin = false }: { isAdmin?: boolean }) {
                 {module.summary}
               </span>
             </span>
-          </DialogClose>
+          </MenuLink>
         );
       })}
     </nav>

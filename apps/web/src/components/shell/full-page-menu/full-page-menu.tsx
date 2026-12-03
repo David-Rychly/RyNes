@@ -1,7 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { Menu, Settings, X } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -12,6 +11,7 @@ import {
   DialogTrigger,
 } from "@repo/ui/components/dialog";
 import { Logo } from "../logo";
+import { CloseMenuContext, MenuLink } from "./menu-link";
 import { ModuleNav } from "./module-nav";
 
 /**
@@ -25,8 +25,9 @@ export function FullPageMenu({
   account: ReactNode;
   nav?: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button variant="outline" className="max-sm:size-11 max-sm:p-0" aria-label="Open menu" />
@@ -41,48 +42,45 @@ export function FullPageMenu({
         showCloseButton={false}
         className="inset-0 block max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none bg-background p-0 text-base text-foreground ring-0 duration-200 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none"
       >
-        <div className="mx-auto flex min-h-full max-w-7xl flex-col gap-8 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:gap-12 sm:px-8 sm:pt-6">
-          <header className="flex items-center justify-between gap-4">
-            <Logo />
-            <DialogTitle className="sr-only">Menu</DialogTitle>
-            <DialogClose
-              render={
-                <Button
-                  variant="outline"
-                  className="max-sm:size-11 max-sm:p-0"
-                  aria-label="Close menu"
-                />
-              }
-            >
-              <X />
-              <span className="max-sm:sr-only">Close</span>
-            </DialogClose>
-          </header>
-
-          <div className="flex flex-wrap items-start gap-12 lg:gap-16">
-            {nav}
-
-            <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-10 sm:pt-2">
-              <section className="flex flex-col gap-3">
-                <h2 className="type-label text-muted-foreground">Signed in</h2>
-                {account}
-              </section>
-
+        <CloseMenuContext value={() => setOpen(false)}>
+          <div className="mx-auto flex min-h-full max-w-7xl flex-col gap-8 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:gap-12 sm:px-8 sm:pt-6">
+            <header className="flex items-center justify-between gap-4">
+              <Logo />
+              <DialogTitle className="sr-only">Menu</DialogTitle>
               <DialogClose
-                nativeButton={false}
                 render={
-                  <Link
-                    href="/settings"
-                    className="flex items-center gap-3 rounded-md p-3 font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  <Button
+                    variant="outline"
+                    className="max-sm:size-11 max-sm:p-0"
+                    aria-label="Close menu"
                   />
                 }
               >
-                <Settings className="size-5" strokeWidth={1.75} />
-                Settings
+                <X />
+                <span className="max-sm:sr-only">Close</span>
               </DialogClose>
-            </aside>
+            </header>
+
+            <div className="flex flex-wrap items-start gap-12 lg:gap-16">
+              {nav}
+
+              <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-10 sm:pt-2">
+                <section className="flex flex-col gap-3">
+                  <h2 className="type-label text-muted-foreground">Signed in</h2>
+                  {account}
+                </section>
+
+                <MenuLink
+                  href="/settings"
+                  className="flex items-center gap-3 rounded-md p-3 font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <Settings className="size-5" strokeWidth={1.75} />
+                  Settings
+                </MenuLink>
+              </aside>
+            </div>
           </div>
-        </div>
+        </CloseMenuContext>
       </DialogContent>
     </Dialog>
   );

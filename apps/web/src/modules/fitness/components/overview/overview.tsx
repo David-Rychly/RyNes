@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { History } from "lucide-react";
 import type { WorkoutOverview } from "@repo/shared/fitness";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { formatDuration, formatVolume } from "../../lib";
@@ -34,14 +34,12 @@ export function Overview({ overview: { week, recent } }: { overview: WorkoutOver
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Recent</CardTitle>
           {recent.length ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              render={<Link href="/fitness/workouts" />}
+            <Link
+              href="/fitness/workouts"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               All workouts
-            </Button>
+            </Link>
           ) : null}
         </div>
         {recent.length ? (

@@ -27,27 +27,33 @@ export function PickerFilters({
 }) {
   return (
     <div className="flex flex-wrap gap-x-6 gap-y-4">
-      <PillGroup id="pick-mode" label="How">
+      <PillGroup id="pick-mode" label="How" value={mode} onChange={onModeChange}>
         {(["smart", "random"] as const).map((m) => (
-          <TogglePill key={m} pressed={mode === m} onClick={() => onModeChange(m)}>
+          <TogglePill key={m} value={m}>
             {m === "smart" ? "Smart" : "Random"}
           </TogglePill>
         ))}
       </PillGroup>
-      <PillGroup id="pick-who" label="Who">
+      <PillGroup
+        id="pick-who"
+        label="Who"
+        value={filters.who}
+        onChange={(who) => onChange({ who })}
+      >
         {[{ id: "anyone", name: "Anyone" }, ...people].map((p) => (
-          <TogglePill key={p.id} pressed={filters.who === p.id} onClick={() => onChange({ who: p.id })}>
+          <TogglePill key={p.id} value={p.id}>
             {p.name}
           </TogglePill>
         ))}
       </PillGroup>
-      <PillGroup id="pick-time" label="Time I have">
+      <PillGroup
+        id="pick-time"
+        label="Time I have"
+        value={String(filters.maxMinutes)}
+        onChange={(minutes) => onChange({ maxMinutes: Number(minutes) })}
+      >
         {TIME_OPTIONS.map((o) => (
-          <TogglePill
-            key={o.minutes}
-            pressed={filters.maxMinutes === o.minutes}
-            onClick={() => onChange({ maxMinutes: o.minutes })}
-          >
+          <TogglePill key={o.minutes} value={String(o.minutes)}>
             {o.label}
           </TogglePill>
         ))}

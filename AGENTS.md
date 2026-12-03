@@ -5,6 +5,7 @@ pnpm + Turborepo monorepo: `apps/web` (Next.js PWA), `apps/api` (Express), `pack
 ## Next.js
 
 This is Next.js 16 with Cache Components, and its APIs differ from older versions. Before writing Next.js code, read the matching guide in `apps/web/node_modules/next/dist/docs/`. Known constraints here:
+
 - Route segment config such as `dynamicParams` breaks the build. Leave it out.
 - Keep the root layout static: per-device values (color scheme, spacing, today's date) are applied by inline scripts before first paint (see `components/shell/today-date.tsx`, `SCHEME_SCRIPT`), not read with `cookies()`.
 - Route files in `app/` are thin re-exports of a module's `page.tsx` / `loading.tsx` (see Modules). Route segment config, when needed, is written in the route file itself, since Next.js reads it there at build time.
@@ -18,6 +19,7 @@ The app is a set of feature **modules** (`fuel`, …) built on a **core** (home,
 - `packages/shared/src/<id>.ts`: the module's request and response schemas, imported as `@repo/shared/<id>`.
 
 Rules:
+
 - One id everywhere: folder, URL, `/api/<id>`, `@repo/shared/<id>`, database table prefix `<id>_`.
 - Modules are isolated: a module imports its own files, core, `src/components`, `src/lib`, `@repo/ui` and `@repo/shared`. Modules reach each other only through the API. ESLint (`no-restricted-imports` in `apps/web/eslint.config.mjs`) enforces this. Code a second module needs moves to `src/components` or `src/lib`.
 - Inside a module, import its own files with relative paths.
@@ -53,11 +55,13 @@ Files should be small enough to review one at a time. About 100 lines is a soft 
 The visual source is the [Family App Design System](https://claude.ai/artifact/AtwDRxCHmA9gqFVSPqZ1Nq) (tokens, guidelines, component previews); screens are on the [Family App Screens](https://claude.ai/artifact/2cD9dKXCMMDcSfBpKwXR31) canvas. Read its README before designing a new screen or component.
 
 Three layers, each with one home:
+
 1. **Tokens**: `packages/ui/tokens.json`. To change a color, size or font, edit it, run `pnpm --filter @repo/ui build:theme`, and make the same change in the design system artifact so both stay in sync. `theme.css` and `schemes.ts` are generated.
-2. **Base components**: shadcn/ui in `packages/ui/src/components`, style `base-mira`: built on Base UI (`@base-ui/react`), never Radix. Add one with `pnpm --filter @repo/ui ui:add <name>`. It runs the shadcn CLI from `apps/web` (the CLI needs a framework app; `apps/web/components.json` sends `ui` files to `packages/ui`) and then fixes the `cn` import, which the CLI points at an unrelated npm package called `cn`. Base UI composes with a `render` prop (`<Button render={<Link href="/" />}>`), not `asChild`. The variants these components use (`data-open:`, `data-checked:`, …) come from `@repo/ui/shadcn.css`, vendored from the shadcn package.
+2. **Base components**: shadcn/ui in `packages/ui/src/components`, style `base-mira`: built on Base UI (`@base-ui/react`), never Radix. Add one with `pnpm --filter @repo/ui ui:add <name>`. It runs the shadcn CLI from `apps/web` (the CLI needs a framework app; `apps/web/components.json` sends `ui` files to `packages/ui`) and then fixes the `cn` import, which the CLI points at an unrelated npm package called `cn`. Base UI composes with a `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`), not `asChild`. A link that looks like a button is the link itself with `buttonVariants` (`<Link href="/" className={buttonVariants({ variant: "outline" })}>`), never `<Button nativeButton={false} render={<Link />}>`, which gives the link `role="button"`. The variants these components use (`data-open:`, `data-checked:`, …) come from `@repo/ui/shadcn.css`, vendored from the shadcn package.
 3. **App components**: compose base components. Shared ones (shell, states, `StatCard`) live in `apps/web/src/components`; a module's own live in `modules/<id>/components`.
 
 Styling rules:
+
 - Color with token classes only: `bg-background`, `bg-card`, `bg-surface-side`, `bg-secondary`, `bg-surface-3`, `text-foreground`, `text-muted-foreground`, `text-subtle`, `border`, `border-input`, `bg-primary` + `text-primary-foreground` (the user's scheme color as a fill: buttons, selected controls), `text-primary-strong` / `stroke-primary-strong` / `border-primary-strong` (the scheme color as text, icons and strokes; `text-primary` is too dark to read on the dark surfaces), `bg-primary-soft` + `text-primary-strong` (tinted chips and selected states), `text-success` / `text-warning` / `text-destructive`.
 - Set text with `type-*` utilities (`type-menu-item`, `type-h1`–`type-h3`, `type-small`, `type-label`, `type-stat`, `type-num`). Times, counts and amounts use `type-num` or `type-stat`.
 - Radii derive from `--radius` (shadcn's "small", 0.45rem): `rounded-sm` chips, `rounded-md` buttons and inputs, `rounded-lg` cards, `rounded-xl` dialogs, `rounded-full` avatars. Spacing follows Tailwind's 4px scale.
@@ -84,6 +88,7 @@ Styling rules:
 ## Storybook
 
 Storybook (`apps/storybook`, `pnpm storybook` → http://localhost:6006) is the catalogue of every component and state. A component is finished only when it has a story:
+
 - Put `<name>.stories.tsx` next to the component, in `packages/ui` or `apps/web`. Titles: `Base/…` for shadcn components, `States/…` for loading, empty and error, `App/…` for shared app components, `<Module name>/…` (e.g. `Fuel/…`) for a module's components.
 - Cover each variant and each state the component can show (loading, empty, error, disabled, invalid), with realistic family copy, not lorem ipsum.
 - Pass data in as props so stories can show every state; a component that fetches its own data gets a story per state through its presentational part.
@@ -98,3 +103,7 @@ Storybook (`apps/storybook`, `pnpm storybook` → http://localhost:6006) is the 
 - Deploys: one Vercel project per app (Root Directory `apps/web` / `apps/api`). The API runs as one Vercel Function, `apps/api/api/index.js`, which re-exports the tsup bundle `dist/vercel.js` (workspace packages are TypeScript source, so they must be bundled); `apps/api/vercel.json` routes every path to it, pins the region to `fra1` next to Neon, and holds the crons. The project's preset is `Other`, which needs a static output folder, so `apps/api/public/` holds a `robots.txt`. Environment variables read only at runtime go in `passThroughEnv` in `turbo.json`.
 - API: routers stay thin; logic goes in the service, data access in repositories (Drizzle for fuel, mock for core family until it gets tables).
 - Copy is English; money and dates use Czech formats (CZK, Europe/Prague).
+
+## General
+
+- answer concisely.
