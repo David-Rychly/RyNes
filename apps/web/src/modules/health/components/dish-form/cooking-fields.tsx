@@ -55,7 +55,7 @@ export function CookingFields({
               max={7}
               value={draft.portions}
               onChange={(e) => onChange({ portions: e.target.value })}
-              className="type-num text-[15px]"
+              className="type-num"
             />
           </Field>
         ) : null}

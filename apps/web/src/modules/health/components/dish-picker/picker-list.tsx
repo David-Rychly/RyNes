@@ -28,7 +28,7 @@ export function PickerList({
         <div className="relative">
           <Search
             aria-hidden
-            className="absolute top-3 left-3 size-5 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
             strokeWidth={1.75}
           />
           <Input
@@ -37,7 +37,7 @@ export function PickerList({
             placeholder="Search dishes"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
+            className="pl-7"
           />
         </div>
       ) : null}
