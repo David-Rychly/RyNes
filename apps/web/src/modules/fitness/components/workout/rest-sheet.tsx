@@ -5,7 +5,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@repo/ui/components/sheet";
-import { cn } from "@repo/ui/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 import { REST_OPTIONS } from "../../constants";
 import { formatSeconds } from "../../lib";
 
@@ -30,27 +30,27 @@ export function RestSheet({
           <SheetTitle>Rest after each set</SheetTitle>
           <SheetDescription>For {name.toLowerCase()}, in this workout.</SheetDescription>
         </SheetHeader>
-        <div className="grid grid-cols-5 gap-2">
+        <ToggleGroup
+          aria-label="Rest"
+          value={[String(value)]}
+          onValueChange={(next) => {
+            // Pressing the current one again just closes the sheet.
+            if (next[0]) onPick(Number(next[0]));
+            onOpenChange(false);
+          }}
+          className="grid w-full grid-cols-5"
+        >
           {REST_OPTIONS.map((s) => (
-            <button
+            <ToggleGroupItem
               key={s}
-              type="button"
-              aria-pressed={value === s}
-              onClick={() => {
-                onPick(s);
-                onOpenChange(false);
-              }}
-              className={cn(
-                "type-num h-11 cursor-pointer rounded-md font-semibold outline-none focus-visible:outline-2 focus-visible:outline-ring",
-                value === s
-                  ? "bg-primary-soft text-primary-strong"
-                  : "bg-secondary text-foreground hover:bg-surface-3",
-              )}
+              value={String(s)}
+              size="lg"
+              className="type-num bg-secondary aria-pressed:bg-primary-soft aria-pressed:text-primary-strong"
             >
               {s === 0 ? "Off" : formatSeconds(s)}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </SheetContent>
     </Sheet>
   );

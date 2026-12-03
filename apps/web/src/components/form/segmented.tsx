@@ -1,6 +1,6 @@
-import { cn } from "@repo/ui/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 
-/** A few choices side by side, like Low / Medium / High. */
+/** A few choices side by side, like Low / Medium / High. One is always picked. */
 export function Segmented<K extends string>({
   id,
   label,
@@ -15,28 +15,29 @@ export function Segmented<K extends string>({
   onChange: (value: K) => void;
 }) {
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
-      <span id={id} className="text-sm leading-none font-medium">
+    <div className="flex flex-col gap-2">
+      <span id={id} className="text-xs/relaxed leading-none font-medium">
         {label}
       </span>
-      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-md border border-input bg-secondary p-1">
+      <ToggleGroup
+        aria-labelledby={id}
+        variant="outline"
+        spacing={0}
+        value={[value]}
+        // Pressing the picked one again would leave nothing picked; keep it.
+        onValueChange={(next) => next[0] && onChange(next[0] as K)}
+        className="w-full"
+      >
         {(Object.keys(options) as K[]).map((k) => (
-          <button
+          <ToggleGroupItem
             key={k}
-            type="button"
-            aria-pressed={value === k}
-            onClick={() => onChange(k)}
-            className={cn(
-              "h-9 cursor-pointer rounded-sm font-semibold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              value === k
-                ? "bg-surface-3 text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
+            value={k}
+            className="flex-1 text-muted-foreground aria-pressed:text-foreground"
           >
             {options[k].label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   );
 }

@@ -1,14 +1,24 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 import { cn } from "@repo/ui/lib/utils";
-import { DEFAULT_DENSITY, DENSITIES, DENSITY_COOKIE, isDensityId, type DensityId } from "@repo/ui/schemes";
+import {
+  DEFAULT_DENSITY,
+  DENSITIES,
+  DENSITY_COOKIE,
+  isDensityId,
+  type DensityId,
+} from "@repo/ui/schemes";
 
 // Spacing is data-density on <html>: none for Auto (theme.css switches on screen width), or "roomy" / "compact".
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-density"] });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-density"],
+  });
   return () => observer.disconnect();
 }
 
@@ -40,22 +50,24 @@ export function DensityPicker({ className }: { className?: string }) {
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div role="group" aria-label="Spacing" className="grid grid-cols-3 gap-1 rounded-md border border-input bg-secondary p-1">
+      <ToggleGroup
+        aria-label="Spacing"
+        variant="outline"
+        spacing={0}
+        value={[current]}
+        onValueChange={(next) => isDensityId(next[0]) && setDensity(next[0])}
+        className="w-full"
+      >
         {DENSITIES.map((d) => (
-          <button
+          <ToggleGroupItem
             key={d.id}
-            type="button"
-            aria-pressed={current === d.id}
-            onClick={() => setDensity(d.id)}
-            className={cn(
-              "h-9 cursor-pointer rounded-sm font-semibold transition-colors",
-              current === d.id ? "bg-surface-3 text-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
+            value={d.id}
+            className="flex-1 text-muted-foreground aria-pressed:text-foreground"
           >
             {d.name}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <p className="type-small text-muted-foreground">{HINT[current]}</p>
     </div>
   );
