@@ -12,7 +12,13 @@ import {
   DialogTrigger,
 } from "@repo/ui/components/dialog";
 import { Input } from "@repo/ui/components/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@repo/ui/components/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import type { AccountFormState } from "@/core/users/actions";
 import { Field, FormFooter, PasswordField } from "./form-parts";
 import { IDLE, ROLES, type FormAction } from "./types";
@@ -22,11 +28,9 @@ export function AddAccount({ action }: { action: FormAction }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <UserPlus strokeWidth={1.75} />
-          Add someone
-        </Button>
+      <DialogTrigger render={<Button size="sm" />}>
+        <UserPlus strokeWidth={1.75} />
+        Add someone
       </DialogTrigger>
       <DialogContent>
         <AddAccountForm
@@ -51,12 +55,20 @@ function AddAccountForm({ action }: { action: FormAction }) {
 }
 
 /** The new-account fields. Kept apart so stories can show every state. */
-export function AddAccountFormView({ state, pending }: { state: AccountFormState; pending: boolean }) {
+export function AddAccountFormView({
+  state,
+  pending,
+}: {
+  state: AccountFormState;
+  pending: boolean;
+}) {
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>Add someone</DialogTitle>
-        <DialogDescription>They sign in with this email and the password you pick here.</DialogDescription>
+        <DialogDescription>
+          They sign in with this email and the password you pick here.
+        </DialogDescription>
       </DialogHeader>
       <Field id="account-name" label="Name">
         <Input id="account-name" name="name" autoComplete="off" required maxLength={80} />

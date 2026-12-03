@@ -23,18 +23,14 @@ type Story = StoryObj<typeof meta>;
 export const Confirm: Story = {
   render: () => (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="destructive">Delete list</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="destructive" />}>Delete list</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete the weekly shopping list?</DialogTitle>
           <DialogDescription>All 7 items go with it. This can&apos;t be undone.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="ghost">Keep list</Button>
-          </DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>Keep list</DialogClose>
           <Button variant="destructive">Delete list</Button>
         </DialogFooter>
       </DialogContent>

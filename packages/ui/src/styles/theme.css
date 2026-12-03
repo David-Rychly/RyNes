@@ -29,7 +29,7 @@
   --fa-success: oklch(0.765 0.177 163.223);
   --fa-warning: oklch(0.828 0.189 84.429);
   --fa-danger: oklch(0.704 0.191 22.216);
-  --fa-scrim: oklch(0 0 0 / 50%);
+  --fa-scrim: oklch(0 0 0 / 80%);
   color-scheme: dark;
 }
 [data-theme="orange"] {

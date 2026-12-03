@@ -2,7 +2,10 @@
 // The shadcn CLI only runs inside a framework app, so it runs from apps/web, whose components.json
 // sends `ui` files here. Afterwards this fixes what the CLI gets wrong in a monorepo:
 // - it imports `cn` from an npm package called "cn" instead of @repo/ui/lib/utils;
-// - it adds that "cn" package as a dependency.
+// - it adds that "cn" package as a dependency;
+// - with --overwrite it also overwrites the components the named ones depend on (dialog brings button),
+//   undoing our changes to them. Files you didn't name are put back as they were.
+// Only list the components you mean to replace.
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
@@ -15,9 +18,24 @@ if (args.length === 0) {
 }
 
 const run = (cmd, cwd) => execSync(cmd, { cwd: new URL(cwd, root), stdio: "inherit" });
+const components = new URL("packages/ui/src/components/", root);
+const named = new Set(args.filter((a) => !a.startsWith("-")).map((a) => `${a}.tsx`));
+const before = new Map(
+  readdirSync(components)
+    .filter((name) => name.endsWith(".tsx") && !named.has(name))
+    .map((name) => [name, readFileSync(new URL(name, components), "utf8")]),
+);
+
 run(`pnpm dlx ${SHADCN} add ${args.join(" ")} --yes`, "apps/web/");
 
-const components = new URL("packages/ui/src/components/", root);
+for (const [name, source] of before) {
+  const file = new URL(name, components);
+  if (readFileSync(file, "utf8") !== source) {
+    writeFileSync(file, source);
+    console.log(`Kept our ${name}; the CLI had overwritten it as a dependency.`);
+  }
+}
+
 for (const name of readdirSync(components)) {
   if (!name.endsWith(".tsx")) continue;
   const file = new URL(name, components);

@@ -17,15 +17,21 @@ import { FormFooter } from "./form-parts";
 import { IDLE } from "./types";
 
 /** The Remove button and its confirm dialog. */
-export function RemoveAccount({ user, action }: { user: User; action: () => Promise<AccountFormState> }) {
+export function RemoveAccount({
+  user,
+  action,
+}: {
+  user: User;
+  action: () => Promise<AccountFormState>;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Remove ${user.name}`}>
-          <UserRoundX strokeWidth={1.75} />
-          <span className="max-sm:sr-only">Remove</span>
-        </Button>
+      <DialogTrigger
+        render={<Button variant="ghost" size="sm" aria-label={`Remove ${user.name}`} />}
+      >
+        <UserRoundX strokeWidth={1.75} />
+        <span className="max-sm:sr-only">Remove</span>
       </DialogTrigger>
       <DialogContent>
         <RemoveAccountForm
@@ -41,7 +47,13 @@ export function RemoveAccount({ user, action }: { user: User; action: () => Prom
   );
 }
 
-function RemoveAccountForm({ name, action }: { name: string; action: () => Promise<AccountFormState> }) {
+function RemoveAccountForm({
+  name,
+  action,
+}: {
+  name: string;
+  action: () => Promise<AccountFormState>;
+}) {
   const [state, formAction, pending] = useActionState(action, IDLE);
   return (
     <form action={formAction}>
@@ -51,16 +63,31 @@ function RemoveAccountForm({ name, action }: { name: string; action: () => Promi
 }
 
 /** Confirms removing someone. */
-export function RemoveAccountView({ name, state, pending }: { name: string; state: AccountFormState; pending: boolean }) {
+export function RemoveAccountView({
+  name,
+  state,
+  pending,
+}: {
+  name: string;
+  state: AccountFormState;
+  pending: boolean;
+}) {
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>Remove {name}?</DialogTitle>
         <DialogDescription>
-          They&apos;re signed out on every device and can&apos;t sign in again. You can add them back later.
+          They&apos;re signed out on every device and can&apos;t sign in again. You can add them
+          back later.
         </DialogDescription>
       </DialogHeader>
-      <FormFooter state={state} pending={pending} submit="Remove" pendingText="Removing…" destructive />
+      <FormFooter
+        state={state}
+        pending={pending}
+        submit="Remove"
+        pendingText="Removing…"
+        destructive
+      />
     </div>
   );
 }
