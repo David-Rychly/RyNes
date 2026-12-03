@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ClipboardList, Plus } from "lucide-react";
 import type { TemplateSummary } from "@repo/shared/fitness";
-import { Button } from "@repo/ui/components/button";
+import { cn } from "@repo/ui/lib/utils";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { Toaster } from "@repo/ui/components/sonner";
 import type { CreatedResult } from "../../lib";
 import { CopyButton } from "./copy-button";
+import { StartButton } from "./start-button";
 import { TemplateRow } from "./template-row";
 
 const NEW = "/fitness/templates/new";
@@ -30,12 +32,10 @@ export function TemplatesCard({
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Your templates</CardTitle>
           {copy && mine.length ? (
-            <Button asChild variant="ghost" size="sm">
-              <Link href={NEW}>
-                <Plus strokeWidth={1.75} />
-                New template
-              </Link>
-            </Button>
+            <Link href={NEW} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              <Plus strokeWidth={1.75} />
+              New template
+            </Link>
           ) : null}
         </div>
         {mine.length ? (
@@ -44,18 +44,7 @@ export function TemplatesCard({
               <TemplateRow
                 key={t.id}
                 template={t}
-                action={
-                  copy ? (
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        href={`/fitness/workout?template=${t.id}`}
-                        aria-label={`Start ${t.name}`}
-                      >
-                        Start
-                      </Link>
-                    </Button>
-                  ) : undefined
-                }
+                action={copy ? <StartButton id={t.id} name={t.name} /> : undefined}
               />
             ))}
           </ul>
@@ -66,17 +55,23 @@ export function TemplatesCard({
             description="Plan a day of training once, then start it at the gym with last time's numbers."
             action={
               copy ? (
-                <Button asChild>
-                  <Link href={NEW}>New template</Link>
-                </Button>
+                <Link href={NEW} className={buttonVariants()}>
+                  New template
+                </Link>
               ) : undefined
             }
           />
         )}
         {copy ? (
-          <Button asChild variant="ghost" className="border border-dashed">
-            <Link href="/fitness/workout">Empty workout</Link>
-          </Button>
+          <Link
+            href="/fitness/workout"
+            className={cn(
+              buttonVariants({ variant: "ghost" }),
+              "border-dashed border-border-strong",
+            )}
+          >
+            Empty workout
+          </Link>
         ) : null}
       </Card>
       {family.length ? (

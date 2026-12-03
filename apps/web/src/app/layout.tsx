@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DEFAULT_SCHEME, SCHEME_SCRIPT } from "@repo/ui/schemes";
@@ -10,8 +10,8 @@ import { UpdateBanner } from "@/components/pwa/update-banner";
 import "./globals.css";
 
 // One family for headings, text and numbers (with tabular figures for numbers).
-const sans = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+const sans = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1a20",
+  themeColor: "#0a0a0a",
   colorScheme: "dark",
   viewportFit: "cover",
 };

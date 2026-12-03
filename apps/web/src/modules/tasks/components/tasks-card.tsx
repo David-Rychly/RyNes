@@ -28,7 +28,7 @@ export function TasksCard({ tasks, stats, today }: { tasks: Task[]; stats: Strea
     <StatCard {...card}>
       <StatValue
         value={
-          <span className="inline-flex items-center gap-2 text-primary">
+          <span className="inline-flex items-center gap-2 text-primary-strong">
             <Flame aria-hidden className="size-6" strokeWidth={1.75} />
             {stats.streak}
           </span>

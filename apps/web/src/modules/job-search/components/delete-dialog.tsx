@@ -62,18 +62,20 @@ export function DeleteDialog({
         setError(null);
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size={trigger.size ?? "sm"}
-          disabled={trigger.disabled}
-          className={trigger.className}
-          aria-label={trigger.ariaLabel}
-        >
-          <Trash2 strokeWidth={1.75} />
-          {trigger.label}
-        </Button>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size={trigger.size ?? "sm"}
+            disabled={trigger.disabled}
+            className={trigger.className}
+            aria-label={trigger.ariaLabel}
+          />
+        }
+      >
+        <Trash2 strokeWidth={1.75} />
+        {trigger.label}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -82,10 +84,8 @@ export function DeleteDialog({
         </DialogHeader>
         {error ? <ErrorLine>{error}</ErrorLine> : null}
         <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="ghost" disabled={pending}>
-              Cancel
-            </Button>
+          <DialogClose render={<Button type="button" variant="ghost" disabled={pending} />}>
+            Cancel
           </DialogClose>
           <Button type="button" variant="destructive" disabled={pending} onClick={confirm}>
             {pending ? "Deleting…" : "Delete"}

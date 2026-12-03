@@ -22,11 +22,13 @@ import { IDLE, type FormAction } from "./types";
 export function SetPassword({ user, action }: { user: User; action: FormAction }) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Set a new password for ${user.name}`}>
-          <KeyRound strokeWidth={1.75} />
-          <span className="max-sm:sr-only">Password</span>
-        </Button>
+      <DialogTrigger
+        render={
+          <Button variant="ghost" size="sm" aria-label={`Set a new password for ${user.name}`} />
+        }
+      >
+        <KeyRound strokeWidth={1.75} />
+        <span className="max-sm:sr-only">Password</span>
       </DialogTrigger>
       <DialogContent>
         <SetPasswordForm name={user.name} action={action} />
@@ -45,7 +47,15 @@ function SetPasswordForm({ name, action }: { name: string; action: FormAction })
 }
 
 /** A new password for one person. Stays open when done, to say it worked. */
-export function SetPasswordFormView({ name, state, pending }: { name: string; state: AccountFormState; pending: boolean }) {
+export function SetPasswordFormView({
+  name,
+  state,
+  pending,
+}: {
+  name: string;
+  state: AccountFormState;
+  pending: boolean;
+}) {
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
@@ -59,15 +69,18 @@ export function SetPasswordFormView({ name, state, pending }: { name: string; st
             Password changed. Let {name} know the new one.
           </p>
           <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Close</Button>
-            </DialogClose>
+            <DialogClose render={<Button variant="outline" />}>Close</DialogClose>
           </DialogFooter>
         </>
       ) : (
         <>
           <PasswordField hint="At least 8 characters. It's shown as you type." />
-          <FormFooter state={state} pending={pending} submit="Change password" pendingText="Changing…" />
+          <FormFooter
+            state={state}
+            pending={pending}
+            submit="Change password"
+            pendingText="Changing…"
+          />
         </>
       )}
     </div>

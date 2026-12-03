@@ -19,7 +19,7 @@ export function QuestionItem({ question, initialMode }: { question: QuestionView
         <ChevronRight className={`${CHEVRON} mt-[3px] group-open/question:rotate-90`} strokeWidth={1.75} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="type-body-strong">{title}</span>
-          {asked.length > 1 ? <Badge className="type-num">Asked {asked.length} ways</Badge> : null}
+          {asked.length > 1 ? <Badge variant="secondary" className="type-num">Asked {asked.length} ways</Badge> : null}
         </span>
       </summary>
 

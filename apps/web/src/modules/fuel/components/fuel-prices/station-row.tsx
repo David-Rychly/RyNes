@@ -12,7 +12,7 @@ export function StationRow({ station: s, old, cheapest }: { station: GasStation;
         <div className="flex items-center gap-2">
           <span className="type-body-strong">{s.name}</span>
           {old ? (
-            <Badge>
+            <Badge variant="secondary">
               <Clock />
               Old price
             </Badge>

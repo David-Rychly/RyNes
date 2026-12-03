@@ -42,7 +42,7 @@ export function SupersetList<T extends Item>({
         <div
           role="group"
           aria-label={`Superset: ${group.map((g) => g.name).join(", ")}`}
-          className="flex flex-col gap-stack border-l-2 border-primary pl-3"
+          className="flex flex-col gap-stack border-l-2 border-primary-strong pl-3"
         >
           {onLink ? null : (
             <span className="type-small -mb-1 flex items-center gap-1 font-semibold text-primary-strong">

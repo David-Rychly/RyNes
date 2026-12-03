@@ -58,7 +58,8 @@ export function WheelInput({
         aria-valuetext={value || "Empty"}
         onKeyDown={onKeyDown}
         className={cn(
-          "flex h-11 w-full min-w-0 cursor-ns-resize items-center rounded-md border border-input bg-secondary px-3.5 text-[15px] outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:text-sm",
+          // Looks like Input, but stays 44px tall: it is dragged like a wheel mid-set.
+          "flex h-11 w-full min-w-0 cursor-ns-resize items-center rounded-md border border-input bg-input/30 px-2 text-sm outline-none select-none [-webkit-touch-callout:none] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30",
           wheel && "ring-2 ring-ring",
           className,
         )}

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./theme.css": "./src/styles/theme.css",
+    "./shadcn.css": "./src/styles/shadcn.css",
     "./schemes": "./src/lib/schemes.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
@@ -14,7 +15,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:theme": "node scripts/build-theme.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "ui:add": "node scripts/add-component.mjs"
   },
   "peerDependencies": {
     "react": "19.3.0",
@@ -31,10 +33,10 @@
     "typescript-eslint": "8.72.2"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.73.0",
-    "radix-ui": "1.8.1",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.0"
   }

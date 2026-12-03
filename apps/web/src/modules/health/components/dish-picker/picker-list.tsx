@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, Utensils } from "lucide-react";
 import type { Dish } from "@repo/shared/health";
-import { Button } from "@repo/ui/components/button";
+import { cn } from "@repo/ui/lib/utils";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { Input } from "@repo/ui/components/input";
 import { DishOption } from "./dish-option";
@@ -28,7 +29,7 @@ export function PickerList({
         <div className="relative">
           <Search
             aria-hidden
-            className="absolute top-3 left-3 size-5 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
             strokeWidth={1.75}
           />
           <Input
@@ -37,7 +38,7 @@ export function PickerList({
             placeholder="Search dishes"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
+            className="pl-7"
           />
         </div>
       ) : null}
@@ -60,9 +61,12 @@ export function PickerList({
         />
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <Button asChild variant="link" size="sm" className="px-0">
-          <Link href="/health/dishes">Manage dishes</Link>
-        </Button>
+        <Link
+          href="/health/dishes"
+          className={cn(buttonVariants({ variant: "link", size: "sm" }), "px-0")}
+        >
+          Manage dishes
+        </Link>
         {currentId ? (
           <Button variant="outline" size="sm" onClick={() => onChoose(null)}>
             Clear this meal

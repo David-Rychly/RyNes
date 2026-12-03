@@ -1,13 +1,19 @@
 import Link from "next/link";
 import type { Application } from "@repo/shared/job-search";
 import { Badge } from "@repo/ui/components/badge";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { nudges } from "../../lib";
 
 /** The main card: applications still in play that have been quiet for two weeks or more. */
-export function NudgesCard({ applications, today }: { applications: Application[]; today: string }) {
+export function NudgesCard({
+  applications,
+  today,
+}: {
+  applications: Application[];
+  today: string;
+}) {
   const list = nudges(applications, today);
   return (
     <Card>
@@ -18,7 +24,11 @@ export function NudgesCard({ applications, today }: { applications: Application[
         </CardDescription>
       </CardHeader>
       {list.length === 0 ? (
-        <EmptyState tone="done" title="All caught up" description="Nothing has been quiet for two weeks." />
+        <EmptyState
+          tone="done"
+          title="All caught up"
+          description="Nothing has been quiet for two weeks."
+        />
       ) : (
         <ul>
           {list.map(({ app, line, quietDays, ghosted }) => (
@@ -28,12 +38,16 @@ export function NudgesCard({ applications, today }: { applications: Application[
                 <span className="type-small text-muted-foreground">{line}</span>
               </div>
               {ghosted ? <Badge variant="warning">Ghosted</Badge> : null}
-              <span className="type-small type-num text-muted-foreground">{quietDays} days quiet</span>
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/job-search/applications/${app.id}`} aria-label={`Log what happened with ${app.company}`}>
-                  Log what happened
-                </Link>
-              </Button>
+              <span className="type-small type-num text-muted-foreground">
+                {quietDays} days quiet
+              </span>
+              <Link
+                href={`/job-search/applications/${app.id}`}
+                aria-label={`Log what happened with ${app.company}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Log what happened
+              </Link>
             </li>
           ))}
         </ul>

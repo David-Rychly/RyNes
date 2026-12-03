@@ -16,7 +16,7 @@ export function SectionNav({ current, action }: { current: string; action?: Reac
             className={cn(
               "inline-flex h-11 items-center border-b-2 px-3.5 font-semibold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               href === current
-                ? "border-primary text-foreground"
+                ? "border-primary-strong text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

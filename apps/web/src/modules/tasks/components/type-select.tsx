@@ -17,11 +17,15 @@ export function TypeSelect({
   label?: string;
 }) {
   return (
-    <Select value={value} onValueChange={(v) => onChange(v as TaskType | "any")}>
+    <Select
+      items={{ any: "Any type", ...TYPE_LABEL }}
+      value={value}
+      onValueChange={(v) => onChange(v as TaskType | "any")}
+    >
       <SelectTrigger
         id={id}
         aria-label={label}
-        className={cn("min-w-36", value !== "any" && "border-primary bg-primary-soft text-primary-strong")}
+        className={cn("min-w-36", value !== "any" && "border-primary-strong bg-primary-soft text-primary-strong")}
       >
         <SelectValue />
       </SelectTrigger>

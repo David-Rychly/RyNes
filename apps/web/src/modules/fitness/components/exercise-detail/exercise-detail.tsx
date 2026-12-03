@@ -28,7 +28,7 @@ export function ExerciseDetail({
       <Card className="gap-4 p-card">
         <div className="flex flex-wrap items-center gap-2">
           {parts.map((p) => (
-            <Badge key={p}>{BODY_PART_LABEL[p]}</Badge>
+            <Badge key={p} variant="secondary">{BODY_PART_LABEL[p]}</Badge>
           ))}
           <Badge variant="outline">{EQUIPMENT_LABEL[exercise.equipment]}</Badge>
           {actions ? <div className="ml-auto">{actions}</div> : null}

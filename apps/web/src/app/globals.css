@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@repo/ui/shadcn.css";
 @import "@repo/ui/theme.css";
 
 /* Scan the shared UI package for class names too. */
@@ -30,15 +31,15 @@
 :root {
   --shiki-foreground: var(--fa-text);
   --shiki-background: transparent;
-  --shiki-token-keyword: var(--fa-accent);
-  --shiki-token-function: var(--fa-accent-strong);
+  --shiki-token-keyword: var(--fa-accent-strong);
+  --shiki-token-function: var(--fa-chart-2);
   --shiki-token-string: var(--fa-success);
   --shiki-token-string-expression: var(--fa-success);
   --shiki-token-constant: var(--fa-warning);
   --shiki-token-parameter: var(--fa-text);
   --shiki-token-punctuation: var(--fa-text-muted);
   --shiki-token-comment: var(--fa-text-subtle);
-  --shiki-token-link: var(--fa-accent);
+  --shiki-token-link: var(--fa-accent-strong);
   --shiki-token-inserted: var(--fa-success);
   --shiki-token-deleted: var(--fa-danger);
   --shiki-token-changed: var(--fa-warning);

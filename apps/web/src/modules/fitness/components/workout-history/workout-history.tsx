@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { History } from "lucide-react";
 import type { WorkoutPage } from "@repo/shared/fitness";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardTitle } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { byMonth, plural } from "../../lib";
@@ -20,11 +20,9 @@ export function WorkoutHistory({ page, older }: { page: WorkoutPage; older?: boo
         title={older ? "No older workouts" : "No workouts yet"}
         description="Start one from a template on the Fitness page. It shows up here once it's finished."
         action={
-          <Button asChild>
-            <Link href={older ? "/fitness/workouts" : "/fitness"}>
-              {older ? "Back to the newest" : "Go to Fitness"}
-            </Link>
-          </Button>
+          <Link href={older ? "/fitness/workouts" : "/fitness"} className={buttonVariants()}>
+            {older ? "Back to the newest" : "Go to Fitness"}
+          </Link>
         }
       />
     );
@@ -49,16 +47,17 @@ export function WorkoutHistory({ page, older }: { page: WorkoutPage; older?: boo
       ))}
       <div className="flex gap-2">
         {older ? (
-          <Button asChild variant="ghost">
-            <Link href="/fitness/workouts">Newest</Link>
-          </Button>
+          <Link href="/fitness/workouts" className={buttonVariants({ variant: "ghost" })}>
+            Newest
+          </Link>
         ) : null}
         {page.next ? (
-          <Button asChild variant="outline">
-            <Link href={`/fitness/workouts?before=${encodeURIComponent(page.next)}`}>
-              Older workouts
-            </Link>
-          </Button>
+          <Link
+            href={`/fitness/workouts?before=${encodeURIComponent(page.next)}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Older workouts
+          </Link>
         ) : null}
       </div>
     </div>

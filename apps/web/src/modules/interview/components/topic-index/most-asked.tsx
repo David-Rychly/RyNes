@@ -15,7 +15,7 @@ export function MostAsked({ questions }: { questions: PopularQuestion[] }) {
       <ol className="flex flex-col">
         {questions.map((q) => (
           <li key={`${q.topicId}-${q.slug}`} className="border-t first:border-t-0">
-            <Link href={topicHref(q.topicId, q.slug)} className="flex items-start gap-3 py-row hover:text-primary">
+            <Link href={topicHref(q.topicId, q.slug)} className="flex items-start gap-3 py-row hover:text-primary-strong">
               <span className="type-stat w-6 shrink-0 text-right text-[18px] leading-6 text-muted-foreground">
                 {q.timesAsked}×
               </span>

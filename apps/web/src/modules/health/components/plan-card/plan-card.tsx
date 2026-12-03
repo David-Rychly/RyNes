@@ -31,7 +31,7 @@ export function PlanCard({
         </CardAction>
       </CardHeader>
       <StatValue
-        value={<span className="text-primary">{formatKcal(profile.dailyKcal)}</span>}
+        value={<span className="text-primary-strong">{formatKcal(profile.dailyKcal)}</span>}
         meta={`a day. You burn about ${formatKcal(targets.burnKcal)}.`}
       />
       <p>{paceLine(formatKg(profile.targetKg), targets)}</p>

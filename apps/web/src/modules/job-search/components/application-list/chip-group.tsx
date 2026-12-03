@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { cn } from "@repo/ui/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 
 /** A labelled row of toggle chips, one of them picked. */
 export function ChipGroup<V extends string>({
@@ -15,28 +15,27 @@ export function ChipGroup<V extends string>({
 }) {
   const id = useId();
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <span id={id} className="type-label text-muted-foreground">
         {label}
       </span>
-      <div className="flex flex-wrap gap-2">
+      <ToggleGroup
+        aria-labelledby={id}
+        variant="outline"
+        value={[value]}
+        onValueChange={(next) => next[0] && onChange(next[0] as V)}
+        className="flex-wrap"
+      >
         {options.map((o) => (
-          <button
+          <ToggleGroupItem
             key={o.value}
-            type="button"
-            aria-pressed={o.value === value}
-            onClick={() => onChange(o.value)}
-            className={cn(
-              "inline-flex h-11 cursor-pointer items-center rounded-sm border px-3.5 transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              o.value === value
-                ? "border-primary bg-primary-soft font-semibold text-primary-strong"
-                : "hover:bg-secondary",
-            )}
+            value={o.value}
+            className="aria-pressed:border-primary-strong aria-pressed:bg-primary-soft aria-pressed:text-primary-strong"
           >
             {o.label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   );
 }

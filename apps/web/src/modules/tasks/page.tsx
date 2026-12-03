@@ -36,7 +36,7 @@ export default function TasksPage() {
   return (
     <section className="flex flex-col gap-8">
       <div className="flex items-center gap-4">
-        <span className="grid size-13 place-items-center rounded-md bg-primary-soft text-primary">
+        <span className="grid size-13 place-items-center rounded-md bg-primary-soft text-primary-strong">
           <Icon className="size-6" strokeWidth={1.75} />
         </span>
         <h1 className="type-h1">{tasksModule.name}</h1>

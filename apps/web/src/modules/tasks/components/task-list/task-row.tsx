@@ -48,7 +48,7 @@ export function TaskRow({
             "grid size-6 place-items-center rounded-sm",
             done
               ? "bg-success text-background"
-              : "border-[1.5px] border-border-strong group-enabled:group-hover:border-primary",
+              : "border-[1.5px] border-border-strong group-enabled:group-hover:border-primary-strong",
           )}
         >
           {done ? <Check aria-hidden className="size-4" strokeWidth={2.5} /> : null}
@@ -58,7 +58,7 @@ export function TaskRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className={cn("type-h3", done && "text-muted-foreground line-through")}>{t.title}</h3>
-          <Badge variant={done ? "success" : t.status === "doing" ? "primary" : "default"}>
+          <Badge variant={done ? "success" : t.status === "doing" ? "primary" : "secondary"}>
             {done ? <Check aria-hidden strokeWidth={2} /> : null}
             {STATUS_LABEL[t.status]}
           </Badge>

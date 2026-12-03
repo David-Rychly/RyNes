@@ -1,3 +1,4 @@
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 import { cn } from "@repo/ui/lib/utils";
 
 /** A few pressed-or-not buttons for one choice, without a visible label: chips, or a full-width bar (`wide`). */
@@ -15,33 +16,27 @@ export function Toggle<K extends string>({
   wide?: boolean;
 }) {
   return (
-    <div
-      role="group"
+    <ToggleGroup
       aria-label={label}
-      className={cn(
-        "gap-1",
-        wide ? "grid auto-cols-fr grid-flow-col rounded-md bg-secondary p-1" : "flex",
-      )}
+      variant={wide ? "outline" : "default"}
+      spacing={wide ? 0 : 1}
+      value={[value]}
+      onValueChange={(next) => next[0] && onChange(next[0] as K)}
+      className={cn(wide && "w-full")}
     >
       {(Object.keys(options) as K[]).map((k) => (
-        <button
+        <ToggleGroupItem
           key={k}
-          type="button"
-          aria-pressed={value === k}
-          onClick={() => onChange(k)}
-          className={cn(
-            "cursor-pointer font-semibold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            wide ? "h-9 rounded-sm" : "type-small h-8 min-w-11 rounded-sm px-2",
-            value === k
-              ? wide
-                ? "bg-surface-3 text-foreground"
-                : "bg-primary-soft text-primary-strong"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+          value={k}
+          className={
+            wide
+              ? "flex-1 text-muted-foreground aria-pressed:text-foreground"
+              : "min-w-11 aria-pressed:bg-primary-soft aria-pressed:text-primary-strong"
+          }
         >
           {options[k].label}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }

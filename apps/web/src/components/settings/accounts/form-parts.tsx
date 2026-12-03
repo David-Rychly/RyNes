@@ -6,7 +6,17 @@ import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 import type { AccountFormState } from "@/core/users/actions";
 
-export function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+export function Field({
+  id,
+  label,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
@@ -58,11 +68,7 @@ export function FormFooter({
         </p>
       ) : null}
       <DialogFooter>
-        <DialogClose asChild>
-          <Button type="button" variant="ghost">
-            Cancel
-          </Button>
-        </DialogClose>
+        <DialogClose render={<Button type="button" variant="ghost" />}>Cancel</DialogClose>
         <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={pending}>
           {pending ? pendingText : submit}
         </Button>

@@ -37,7 +37,7 @@ export function ListFiltersCard({
             <Search
               aria-hidden
               strokeWidth={1.75}
-              className="pointer-events-none absolute top-3 left-3 size-5 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               id="job-search-query"
@@ -45,7 +45,7 @@ export function ListFiltersCard({
               value={filters.query}
               onChange={(e) => onChange({ query: e.target.value })}
               placeholder="Company, source, words in the posting or notes"
-              className="pl-10"
+              className="pl-7"
             />
           </div>
         </div>

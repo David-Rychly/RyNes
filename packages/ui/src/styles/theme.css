@@ -1,151 +1,119 @@
 /* Family App theme. GENERATED from packages/ui/tokens.json by scripts/build-theme.mjs. Do not edit by hand. */
 
+/* The app is dark only: <html class="dark">. shadcn components style it with dark: classes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Layer 1: design tokens, one block per color scheme. The scheme is the data-theme attribute on <html>. */
-:root, [data-theme="tide"] {
-  --fa-bg: #0f1a20;
-  --fa-surface-side: #15222a;
-  --fa-surface-1: #1a2a33;
-  --fa-surface-2: #26363e;
-  --fa-surface-3: #32424a;
-  --fa-border: #2c4451;
-  --fa-border-strong: #778185;
-  --fa-text: #e6eef0;
-  --fa-text-muted: #9fb3ba;
-  --fa-text-subtle: #97a0a3;
-  --fa-accent: #73cfc2;
-  --fa-accent-strong: #a4e0d7;
-  --fa-accent-soft: #73cfc226;
-  --fa-on-accent: #062520;
-  --fa-success: #6fd99b;
-  --fa-warning: #f2c14e;
-  --fa-danger: #ff8a7a;
-  --fa-scrim: #0f1a20e6;
+:root, [data-theme="cyan"] {
+  --fa-bg: oklch(0.145 0 0);
+  --fa-surface-side: oklch(0.175 0 0);
+  --fa-surface-1: oklch(0.205 0 0);
+  --fa-surface-2: oklch(0.269 0 0);
+  --fa-surface-3: oklch(0.32 0 0);
+  --fa-border: oklch(1 0 0 / 10%);
+  --fa-input: oklch(1 0 0 / 15%);
+  --fa-border-strong: oklch(0.556 0 0);
+  --fa-ring: oklch(0.556 0 0);
+  --fa-text: oklch(0.985 0 0);
+  --fa-text-muted: oklch(0.708 0 0);
+  --fa-text-subtle: oklch(0.66 0 0);
+  --fa-accent: oklch(0.45 0.085 224.283);
+  --fa-accent-strong: oklch(0.865 0.127 207.078);
+  --fa-accent-soft: oklch(0.715 0.143 215.221 / 20%);
+  --fa-on-accent: oklch(0.984 0.019 200.873);
+  --fa-chart-1: oklch(0.865 0.127 207.078);
+  --fa-chart-2: oklch(0.715 0.143 215.221);
+  --fa-chart-3: oklch(0.609 0.126 221.723);
+  --fa-chart-4: oklch(0.52 0.105 223.128);
+  --fa-chart-5: oklch(0.45 0.085 224.283);
+  --fa-success: oklch(0.765 0.177 163.223);
+  --fa-warning: oklch(0.828 0.189 84.429);
+  --fa-danger: oklch(0.704 0.191 22.216);
+  --fa-scrim: oklch(0 0 0 / 80%);
   color-scheme: dark;
 }
-[data-theme="ember"] {
-  --fa-bg: #1c1511;
-  --fa-surface-side: #241c17;
-  --fa-surface-1: #2c221c;
-  --fa-surface-2: #382e28;
-  --fa-surface-3: #443a34;
-  --fa-border: #4a392e;
-  --fa-border-strong: #807770;
-  --fa-text: #f5ebe1;
-  --fa-text-muted: #c6b19f;
-  --fa-text-subtle: #a19890;
-  --fa-accent: #f0a55f;
-  --fa-accent-strong: #f5c597;
-  --fa-accent-soft: #f0a55f26;
-  --fa-on-accent: #2c1606;
-  --fa-scrim: #1c1511e6;
+[data-theme="orange"] {
+  --fa-accent: oklch(0.47 0.157 37.304);
+  --fa-accent-strong: oklch(0.837 0.128 66.29);
+  --fa-accent-soft: oklch(0.705 0.213 47.604 / 20%);
+  --fa-on-accent: oklch(0.98 0.016 73.684);
+  --fa-chart-1: oklch(0.837 0.128 66.29);
+  --fa-chart-2: oklch(0.705 0.213 47.604);
+  --fa-chart-3: oklch(0.646 0.222 41.116);
+  --fa-chart-4: oklch(0.553 0.195 38.402);
+  --fa-chart-5: oklch(0.47 0.157 37.304);
   color-scheme: dark;
 }
-[data-theme="chalk"] {
-  --fa-bg: #18221e;
-  --fa-surface-side: #1e2a25;
-  --fa-surface-1: #24322c;
-  --fa-surface-2: #303e37;
-  --fa-surface-3: #3c4943;
-  --fa-border: #3a4d44;
-  --fa-border-strong: #808782;
-  --fa-text: #eef2ea;
-  --fa-text-muted: #b0beb3;
-  --fa-text-subtle: #a3a9a3;
-  --fa-accent: #f4d873;
-  --fa-accent-strong: #f8e6a4;
-  --fa-accent-soft: #f4d87326;
-  --fa-on-accent: #2a2306;
-  --fa-scrim: #18221ee6;
+[data-theme="yellow"] {
+  --fa-accent: oklch(0.795 0.184 86.047);
+  --fa-accent-strong: oklch(0.905 0.182 98.111);
+  --fa-accent-soft: oklch(0.795 0.184 86.047 / 20%);
+  --fa-on-accent: oklch(0.421 0.095 57.708);
+  --fa-chart-1: oklch(0.905 0.182 98.111);
+  --fa-chart-2: oklch(0.795 0.184 86.047);
+  --fa-chart-3: oklch(0.681 0.162 75.834);
+  --fa-chart-4: oklch(0.554 0.135 66.442);
+  --fa-chart-5: oklch(0.476 0.114 61.907);
   color-scheme: dark;
 }
-[data-theme="plum"] {
-  --fa-bg: #19141f;
-  --fa-surface-side: #201a28;
-  --fa-surface-1: #271f30;
-  --fa-surface-2: #332b3c;
-  --fa-surface-3: #3f3748;
-  --fa-border: #41354f;
-  --fa-border-strong: #7b7681;
-  --fa-text: #f0eaf6;
-  --fa-text-muted: #b8a9c8;
-  --fa-text-subtle: #99939f;
-  --fa-accent: #c8a6f3;
-  --fa-accent-strong: #dbc5f7;
-  --fa-accent-soft: #c8a6f326;
-  --fa-on-accent: #221035;
-  --fa-scrim: #19141fe6;
+[data-theme="violet"] {
+  --fa-accent: oklch(0.432 0.232 292.759);
+  --fa-accent-strong: oklch(0.811 0.111 293.571);
+  --fa-accent-soft: oklch(0.606 0.25 292.717 / 20%);
+  --fa-on-accent: oklch(0.969 0.016 293.756);
+  --fa-chart-1: oklch(0.811 0.111 293.571);
+  --fa-chart-2: oklch(0.606 0.25 292.717);
+  --fa-chart-3: oklch(0.541 0.281 293.009);
+  --fa-chart-4: oklch(0.491 0.27 292.581);
+  --fa-chart-5: oklch(0.432 0.232 292.759);
   color-scheme: dark;
 }
-[data-theme="fjord"] {
-  --fa-bg: #111827;
-  --fa-surface-side: #171f30;
-  --fa-surface-1: #1c2538;
-  --fa-surface-2: #283144;
-  --fa-surface-3: #353d4f;
-  --fa-border: #313d57;
-  --fa-border-strong: #747a87;
-  --fa-text: #e9eef8;
-  --fa-text-muted: #a3aec4;
-  --fa-text-subtle: #959ba7;
-  --fa-accent: #93b6ff;
-  --fa-accent-strong: #b9d0ff;
-  --fa-accent-soft: #93b6ff26;
-  --fa-on-accent: #0b1a3d;
-  --fa-scrim: #111827e6;
+[data-theme="blue"] {
+  --fa-accent: oklch(0.424 0.199 265.638);
+  --fa-accent-strong: oklch(0.809 0.105 251.813);
+  --fa-accent-soft: oklch(0.623 0.214 259.815 / 20%);
+  --fa-on-accent: oklch(0.97 0.014 254.604);
+  --fa-chart-1: oklch(0.809 0.105 251.813);
+  --fa-chart-2: oklch(0.623 0.214 259.815);
+  --fa-chart-3: oklch(0.546 0.245 262.881);
+  --fa-chart-4: oklch(0.488 0.243 264.376);
+  --fa-chart-5: oklch(0.424 0.199 265.638);
   color-scheme: dark;
 }
-[data-theme="graphite"] {
-  --fa-bg: #161719;
-  --fa-surface-side: #1d1e21;
-  --fa-surface-1: #232529;
-  --fa-surface-2: #2f3135;
-  --fa-surface-3: #3b3d40;
-  --fa-border: #393c42;
-  --fa-border-strong: #7e7e7f;
-  --fa-text: #ececec;
-  --fa-text-muted: #a9abb0;
-  --fa-text-subtle: #999a9b;
-  --fa-accent: #ff8f45;
-  --fa-accent-strong: #ffb686;
-  --fa-accent-soft: #ff8f4526;
-  --fa-on-accent: #2e1503;
-  --fa-scrim: #161719e6;
+[data-theme="rose"] {
+  --fa-accent: oklch(0.455 0.188 13.697);
+  --fa-accent-strong: oklch(0.81 0.117 11.638);
+  --fa-accent-soft: oklch(0.645 0.246 16.439 / 20%);
+  --fa-on-accent: oklch(0.969 0.015 12.422);
+  --fa-chart-1: oklch(0.81 0.117 11.638);
+  --fa-chart-2: oklch(0.645 0.246 16.439);
+  --fa-chart-3: oklch(0.586 0.253 17.585);
+  --fa-chart-4: oklch(0.514 0.222 16.935);
+  --fa-chart-5: oklch(0.455 0.188 13.697);
   color-scheme: dark;
 }
-[data-theme="steel"] {
-  --fa-bg: #13181d;
-  --fa-surface-side: #191f26;
-  --fa-surface-1: #1f262e;
-  --fa-surface-2: #2b323a;
-  --fa-surface-3: #373e46;
-  --fa-border: #343f4a;
-  --fa-border-strong: #7a7f84;
-  --fa-text: #e8edf2;
-  --fa-text-muted: #a4b0bc;
-  --fa-text-subtle: #969ba0;
-  --fa-accent: #b4cbe0;
-  --fa-accent-strong: #ceddeb;
-  --fa-accent-soft: #b4cbe026;
-  --fa-on-accent: #14212e;
-  --fa-scrim: #13181de6;
+[data-theme="neutral"] {
+  --fa-accent: oklch(0.922 0 0);
+  --fa-accent-strong: oklch(0.87 0 0);
+  --fa-accent-soft: oklch(0.556 0 0 / 20%);
+  --fa-on-accent: oklch(0.205 0 0);
+  --fa-chart-1: oklch(0.87 0 0);
+  --fa-chart-2: oklch(0.556 0 0);
+  --fa-chart-3: oklch(0.439 0 0);
+  --fa-chart-4: oklch(0.371 0 0);
+  --fa-chart-5: oklch(0.269 0 0);
   color-scheme: dark;
 }
-[data-theme="olive"] {
-  --fa-bg: #171912;
-  --fa-surface-side: #1e2017;
-  --fa-surface-1: #24271c;
-  --fa-surface-2: #303328;
-  --fa-surface-3: #3c3f34;
-  --fa-border: #3c4130;
-  --fa-border-strong: #7f8178;
-  --fa-text: #eeefe4;
-  --fa-text-muted: #b1b39f;
-  --fa-text-subtle: #9b9c93;
-  --fa-accent: #c9d36f;
-  --fa-accent-strong: #dce2a1;
-  --fa-accent-soft: #c9d36f26;
-  --fa-on-accent: #22260a;
-  --fa-scrim: #171912e6;
+[data-theme="lime"] {
+  --fa-accent: oklch(0.768 0.233 130.85);
+  --fa-accent-strong: oklch(0.897 0.196 126.665);
+  --fa-accent-soft: oklch(0.768 0.233 130.85 / 20%);
+  --fa-on-accent: oklch(0.37 0.095 131.063);
+  --fa-chart-1: oklch(0.897 0.196 126.665);
+  --fa-chart-2: oklch(0.768 0.233 130.85);
+  --fa-chart-3: oklch(0.648 0.2 131.684);
+  --fa-chart-4: oklch(0.532 0.157 131.589);
+  --fa-chart-5: oklch(0.453 0.124 130.933);
   color-scheme: dark;
 }
 
@@ -157,7 +125,7 @@
   --foreground: var(--fa-text);
   --card: var(--fa-surface-1);
   --card-foreground: var(--fa-text);
-  --popover: var(--fa-surface-3);
+  --popover: var(--fa-surface-1);
   --popover-foreground: var(--fa-text);
   --primary: var(--fa-accent);
   --primary-foreground: var(--fa-on-accent);
@@ -169,8 +137,14 @@
   --accent-foreground: var(--fa-text);
   --destructive: var(--fa-danger);
   --border: var(--fa-border);
-  --input: var(--fa-border-strong);
-  --ring: var(--fa-accent);
+  --input: var(--fa-input);
+  --ring: var(--fa-ring);
+  --chart-1: var(--fa-chart-1);
+  --chart-2: var(--fa-chart-2);
+  --chart-3: var(--fa-chart-3);
+  --chart-4: var(--fa-chart-4);
+  --chart-5: var(--fa-chart-5);
+  --radius: 0.45rem;
 }
 
 /* Density: compact on phones, roomy from 768px up. data-density on <html> fixes it either way. */
@@ -211,6 +185,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-surface-side: var(--fa-surface-side);
   --color-surface-1: var(--fa-surface-1);
   --color-surface-2: var(--fa-surface-2);
@@ -223,17 +202,18 @@
   --color-warning: var(--fa-warning);
   --color-danger: var(--fa-danger);
   --color-scrim: var(--fa-scrim);
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
   --shadow-float: var(--fa-shadow-float);
-  /* Font variables come from next/font in apps/web/src/app/layout.tsx */
   --spacing-card: var(--fa-space-card);
   --spacing-row: var(--fa-space-row);
   --spacing-stack: var(--fa-space-stack);
   /* Font variables come from next/font in apps/web/src/app/layout.tsx */
-  --font-display: var(--font-schibsted), "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-sans: var(--font-schibsted), "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-inter), "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-display);
 }
 
 /* Type styles from the design system: use as `type-<name>`, e.g. `type-h1`, `type-label`. */

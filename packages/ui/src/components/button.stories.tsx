@@ -1,14 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Plus, RotateCw } from "lucide-react";
-import { Button } from "./button";
+import { Button, buttonVariants } from "./button";
 
 const meta = {
   title: "Base/Button",
   component: Button,
   args: { children: "Add item", variant: "default", size: "default", disabled: false },
   argTypes: {
-    variant: { control: "select", options: ["default", "outline", "secondary", "ghost", "destructive", "link"] },
-    size: { control: "select", options: ["default", "sm", "lg", "xs", "icon", "icon-sm"] },
+    variant: {
+      control: "select",
+      options: ["default", "outline", "secondary", "ghost", "destructive", "link"],
+    },
+    size: {
+      control: "select",
+      options: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
+    },
   },
 } satisfies Meta<typeof Button>;
 
@@ -39,6 +45,10 @@ export const Sizes: Story = {
       <Button size="lg">Large</Button>
       <Button>Default</Button>
       <Button size="sm">Small</Button>
+      <Button size="xs">Extra small</Button>
+      <Button size="icon-lg" variant="outline" aria-label="Add a list">
+        <Plus />
+      </Button>
       <Button size="icon" variant="outline" aria-label="Add">
         <Plus />
       </Button>
@@ -50,3 +60,12 @@ export const Sizes: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+/** A link that looks like a button: style the link with `buttonVariants`, so it stays a link for screen readers. */
+export const AsLink: Story = {
+  render: () => (
+    <a href="#tasks" className={buttonVariants({ variant: "outline" })}>
+      Open tasks
+    </a>
+  ),
+};

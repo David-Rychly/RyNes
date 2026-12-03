@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <StatCard {...args}>
-      <StatValue value={<span className="text-primary">44,50 Kč</span>} meta="Cheapest at Prim, 380 m away" />
+      <StatValue value={<span className="text-primary-strong">44,50 Kč</span>} meta="Cheapest at Prim, 380 m away" />
     </StatCard>
   ),
 };

@@ -1,6 +1,7 @@
 import { CirclePlay } from "lucide-react";
 import type { Exercise } from "@repo/shared/fitness";
-import { Button } from "@repo/ui/components/button";
+import { cn } from "@repo/ui/lib/utils";
+import { buttonVariants } from "@repo/ui/components/button";
 import { videoLink } from "../../lib";
 
 /** The picture or animation when there is one, and a way to a video of the move. */
@@ -16,12 +17,15 @@ export function ExerciseMedia({ exercise }: { exercise: Exercise }) {
           className="aspect-video w-full rounded-lg border bg-surface-side object-contain"
         />
       ) : null}
-      <Button asChild variant="outline" className="w-full sm:w-fit">
-        <a href={videoLink(exercise)} target="_blank" rel="noreferrer">
-          <CirclePlay strokeWidth={1.75} />
-          {exercise.videoUrl ? "Watch how to do it" : "Find a video on YouTube"}
-        </a>
-      </Button>
+      <a
+        href={videoLink(exercise)}
+        target="_blank"
+        rel="noreferrer"
+        className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-fit")}
+      >
+        <CirclePlay strokeWidth={1.75} />
+        {exercise.videoUrl ? "Watch how to do it" : "Find a video on YouTube"}
+      </a>
     </div>
   );
 }

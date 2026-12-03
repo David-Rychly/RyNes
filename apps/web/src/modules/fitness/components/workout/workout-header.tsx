@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 
 /** 754 seconds as "12:34", 3754 as "1:02:34". */
 const elapsed = (seconds: number) => {
@@ -29,16 +29,13 @@ export function WorkoutHeader({
   const seconds = Math.max(0, Math.floor((now - Date.parse(startedAt)) / 1000));
   return (
     <header className="sticky top-0 z-10 -mx-4 flex items-center gap-2 border-b bg-background/95 px-4 py-3 backdrop-blur">
-      <Button
-        asChild
-        variant="ghost"
-        size="icon"
+      <Link
+        href="/fitness"
         aria-label="Back to Fitness, the workout keeps going"
+        className={buttonVariants({ variant: "ghost", size: "icon" })}
       >
-        <Link href="/fitness">
-          <ChevronDown strokeWidth={1.75} />
-        </Link>
-      </Button>
+        <ChevronDown strokeWidth={1.75} />
+      </Link>
       <div className="min-w-0 flex-1">
         <h1 className="truncate type-h3">{name}</h1>
         <p className="type-small text-muted-foreground">

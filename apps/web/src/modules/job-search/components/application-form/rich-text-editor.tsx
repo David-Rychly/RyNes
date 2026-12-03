@@ -31,7 +31,7 @@ const TOOLS: { label: string; icon: LucideIcon; run: () => void; divider?: boole
 ];
 
 const CONTENT =
-  "min-h-60 max-h-140 overflow-y-auto rounded-md border border-input bg-secondary px-4 py-3 outline-none focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_a]:text-primary [&_a]:underline [&_b]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1 [&_h3]:type-h3 [&_h3:first-child]:mt-0 [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6";
+  "min-h-60 max-h-140 overflow-y-auto rounded-md border border-input bg-secondary px-4 py-3 outline-none focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_a]:text-primary-strong [&_a]:underline [&_b]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1 [&_h3]:type-h3 [&_h3:first-child]:mt-0 [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6";
 
 /**
  * Formatted text, pasted straight from a job board. It's uncontrolled: `initialHtml` is put in once, and every

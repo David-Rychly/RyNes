@@ -6,11 +6,19 @@ import { TASK_TYPES, TYPE_LABEL } from "../../lib";
 import type { DraftFieldsProps } from "./draft";
 
 /** Type, who can do it, and the time estimate, side by side. */
+/** What the "Who can do it" select shows for each value: anyone, a person, or someone no longer listed. */
+function whoItems(people: TaskPerson[], assigneeId: string | null): Record<string, string> {
+  const items: Record<string, string> = { any: "Any" };
+  for (const p of people) items[p.id] = p.name;
+  if (assigneeId && !(assigneeId in items)) items[assigneeId] = "Someone else";
+  return items;
+}
+
 export function DetailsFields({ draft, onChange, people }: DraftFieldsProps & { people: TaskPerson[] }) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
       <Field id="task-type" label="Type">
-        <Select value={draft.type} onValueChange={(v) => onChange({ type: v as TaskType })}>
+        <Select items={TYPE_LABEL} value={draft.type} onValueChange={(v) => onChange({ type: v as TaskType })}>
           <SelectTrigger id="task-type" className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -25,8 +33,9 @@ export function DetailsFields({ draft, onChange, people }: DraftFieldsProps & { 
       </Field>
       <Field id="task-who" label="Who can do it">
         <Select
+          items={whoItems(people, draft.assigneeId)}
           value={draft.assigneeId ?? "any"}
-          onValueChange={(v) => onChange({ assigneeId: v === "any" ? null : v })}
+          onValueChange={(v) => onChange({ assigneeId: v === "any" ? null : (v as string) })}
         >
           <SelectTrigger id="task-who" className="w-full">
             <SelectValue />

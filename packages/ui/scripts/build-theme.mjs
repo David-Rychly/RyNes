@@ -15,6 +15,9 @@ const out = (s = "") => lines.push(s);
 
 out("/* Family App theme. GENERATED from packages/ui/tokens.json by scripts/build-theme.mjs. Do not edit by hand. */");
 out();
+out("/* The app is dark only: <html class=\"dark\">. shadcn components style it with dark: classes. */");
+out("@custom-variant dark (&:where(.dark, .dark *));");
+out();
 out("/* Layer 1: design tokens, one block per color scheme. The scheme is the data-theme attribute on <html>. */");
 for (const theme of themes) {
   out(`${theme.id === first ? ":root, " : ""}[data-theme="${theme.id}"] {`);
@@ -35,7 +38,7 @@ const shadcn = {
   foreground: "text",
   card: "surface-1",
   "card-foreground": "text",
-  popover: "surface-3",
+  popover: "surface-1",
   "popover-foreground": "text",
   primary: "accent",
   "primary-foreground": "on-accent",
@@ -47,10 +50,16 @@ const shadcn = {
   "accent-foreground": "text",
   destructive: "danger",
   border: "border",
-  input: "border-strong",
-  ring: "accent",
+  input: "input",
+  ring: "ring",
+  "chart-1": "chart-1",
+  "chart-2": "chart-2",
+  "chart-3": "chart-3",
+  "chart-4": "chart-4",
+  "chart-5": "chart-5",
 };
 for (const [k, v] of Object.entries(shadcn)) out(`  --${k}: var(--fa-${v});`);
+out(`  --radius: ${tokens.radius.base};`);
 out("}");
 out();
 
@@ -88,16 +97,17 @@ const extra = {
   scrim: "scrim",
 };
 for (const [k, v] of Object.entries(extra)) out(`  --color-${k}: var(--fa-${v});`);
+// Like shadcn: every radius is a multiple of --radius.
 for (const r of tokens.radius.tokens) {
-  if (r.name === "radius-full") continue;
-  out(`  --${r.name}: ${r.value};`);
+  if (r.factor === undefined) continue;
+  out(`  --${r.name}: ${r.factor === 1 ? "var(--radius)" : `calc(var(--radius) * ${r.factor})`};`);
 }
-for (const s of tokens.shadow?.tokens ?? []) out(`  --${s.name.replace(/^shadow-/, "shadow-")}: var(--fa-${s.name});`);
-out("  /* Font variables come from next/font in apps/web/src/app/layout.tsx */");
+for (const s of tokens.shadow?.tokens ?? []) out(`  --${s.name}: var(--fa-${s.name});`);
 for (const t of density.tokens) out(`  --spacing-${t.name}: var(--fa-space-${t.name});`);
 out("  /* Font variables come from next/font in apps/web/src/app/layout.tsx */");
-out("  --font-display: var(--font-schibsted), " + tokens.type.families.display + ";");
-out("  --font-sans: var(--font-schibsted), " + tokens.type.families.sans + ";");
+out("  --font-display: var(--font-inter), " + tokens.type.families.display + ";");
+out("  --font-sans: var(--font-inter), " + tokens.type.families.sans + ";");
+out("  --font-heading: var(--font-display);");
 out("}");
 out();
 
@@ -121,11 +131,13 @@ writeFileSync(new URL("src/styles/theme.css", root), lines.join("\n"));
 
 function headScript() {
   const schemeIds = JSON.stringify(themes.map((t) => t.id));
+  // Schemes saved under their old names keep their colour.
+  const former = JSON.stringify(Object.fromEntries(themes.filter((t) => t.formerId).map((t) => [t.formerId, t.id])));
   const fixed = JSON.stringify(density.modes.map((m) => m.id).filter((id) => id !== "auto"));
   return (
     "(function(){try{var d=document.documentElement;" +
     'function c(n){var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m&&decodeURIComponent(m[1])}' +
-    `var v=c("scheme");if(v&&${schemeIds}.indexOf(v)>-1)d.setAttribute("data-theme",v);` +
+    `var v=c("scheme");v=${former}[v]||v;if(v&&${schemeIds}.indexOf(v)>-1)d.setAttribute("data-theme",v);` +
     `var s=c("density");if(s&&${fixed}.indexOf(s)>-1)d.setAttribute("data-density",s)` +
     "}catch(e){}})()"
   );

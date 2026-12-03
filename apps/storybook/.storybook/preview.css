@@ -6,5 +6,5 @@
 
 /* In the app these come from next/font in layout.tsx. */
 :root {
-  --font-schibsted: "Schibsted Grotesk";
+  --font-inter: "Inter";
 }

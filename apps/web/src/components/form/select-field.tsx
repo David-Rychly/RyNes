@@ -23,7 +23,7 @@ export function SelectField({
 }) {
   return (
     <Field id={id} label={label}>
-      <Select value={value} onValueChange={onChange}>
+      <Select items={options} value={value} onValueChange={(v) => onChange(v as string)}>
         <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>

@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Label } from "./label";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./sheet";
 
 const meta = {
   title: "Base/Sheet",
@@ -15,9 +23,7 @@ type Story = StoryObj<typeof meta>;
 function AddItemSheet({ side }: { side: "bottom" | "right" }) {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button>Add item</Button>
-      </SheetTrigger>
+      <SheetTrigger render={<Button />}>Add item</SheetTrigger>
       <SheetContent side={side}>
         <SheetHeader>
           <SheetTitle>Add to the shopping list</SheetTitle>

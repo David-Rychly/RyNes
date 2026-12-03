@@ -35,7 +35,7 @@ export function CvChoiceCard({
               key={o.id || "none"}
               className={cn(
                 "flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors",
-                checked ? "border-primary bg-primary-soft" : "border-transparent bg-card hover:bg-secondary",
+                checked ? "border-primary-strong bg-primary-soft" : "border-transparent bg-card hover:bg-secondary",
               )}
             >
               <input
@@ -54,7 +54,7 @@ export function CvChoiceCard({
           );
         })}
       </div>
-      <Link href="/job-search/cvs" className="w-fit font-semibold text-primary hover:underline">
+      <Link href="/job-search/cvs" className="w-fit font-semibold text-primary-strong hover:underline">
         Upload a new version
       </Link>
     </Card>

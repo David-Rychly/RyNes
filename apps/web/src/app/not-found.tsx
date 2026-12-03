@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { House, MapPinOff } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { EmptyState } from "@repo/ui/components/empty-state";
 import { Logo } from "@/components/shell/logo";
 
@@ -17,12 +17,10 @@ export default function NotFound() {
           title="This page doesn't exist"
           description="The link may be old, or the page was moved."
           action={
-            <Button asChild>
-              <Link href="/">
-                <House />
-                Back to home
-              </Link>
-            </Button>
+            <Link href="/" className={buttonVariants()}>
+              <House />
+              Back to home
+            </Link>
           }
         />
       </main>

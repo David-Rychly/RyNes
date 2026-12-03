@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { buttonVariants } from "@repo/ui/components/button";
 import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { Input } from "@repo/ui/components/input";
 import { ErrorLine, Field } from "@/components/form/field";
@@ -35,7 +35,9 @@ export function DetailsCard({
             aria-invalid={companyError ? true : undefined}
             aria-describedby={companyError ? "application-company-error" : undefined}
           />
-          {companyError ? <ErrorLine id="application-company-error">{companyError}</ErrorLine> : null}
+          {companyError ? (
+            <ErrorLine id="application-company-error">{companyError}</ErrorLine>
+          ) : null}
         </Field>
         <Field id="application-source" label="Source" optional>
           <Input
@@ -70,11 +72,15 @@ export function DetailsCard({
               placeholder="https://"
             />
             {hasLink ? (
-              <Button asChild variant="outline" size="icon">
-                <a href={draft.link} target="_blank" rel="noopener noreferrer" aria-label="Open the job posting in a new tab">
-                  <ExternalLink strokeWidth={1.75} />
-                </a>
-              </Button>
+              <a
+                href={draft.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open the job posting in a new tab"
+                className={buttonVariants({ variant: "outline", size: "icon" })}
+              >
+                <ExternalLink strokeWidth={1.75} />
+              </a>
             ) : null}
           </div>
         </Field>

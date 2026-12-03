@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader } from "@repo/ui/components/card";
+import { DevLoginButton } from "@/components/auth/dev-login-button";
 import { LoginForm } from "@/components/auth/login-form";
 import { Logo } from "@/components/shell/logo";
 import { signIn } from "@/core/auth/actions";
+import { devLoginEnabled, devSignIn } from "@/core/auth/dev-login";
 
 export const metadata: Metadata = {
   title: "Sign in · Family App",
@@ -17,10 +19,13 @@ export default function LoginPage() {
       <Card>
         <CardHeader>
           <h1 className="type-h2">Sign in</h1>
-          <CardDescription>This is our family&apos;s app. Ask an admin if you need an account.</CardDescription>
+          <CardDescription>
+            This is our family&apos;s app. Ask an admin if you need an account.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-3">
           <LoginForm action={signIn} />
+          {devLoginEnabled() ? <DevLoginButton action={devSignIn} /> : null}
         </CardContent>
       </Card>
     </main>

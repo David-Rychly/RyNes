@@ -1,8 +1,7 @@
-import { cn } from "@repo/ui/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 import { AREAS } from "../../constants";
 
-const chip =
-  "h-9 cursor-pointer rounded-sm px-3 type-small font-semibold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const ALL = "all";
 
 /** Chips that narrow the list to one area of the body. Pressing the chosen one again shows all. */
 export function AreaFilter({
@@ -12,28 +11,23 @@ export function AreaFilter({
   value: string | null;
   onChange: (value: string | null) => void;
 }) {
-  const options = [{ id: null, label: "All" }, ...AREAS];
+  const options = [{ id: ALL, label: "All" }, ...AREAS];
   return (
-    <div role="group" aria-label="Body part" className="flex flex-wrap gap-2">
-      {options.map((area) => {
-        const pressed = value === area.id;
-        return (
-          <button
-            key={area.id ?? "all"}
-            type="button"
-            aria-pressed={pressed}
-            onClick={() => onChange(pressed ? null : area.id)}
-            className={cn(
-              chip,
-              pressed
-                ? "bg-primary-soft text-primary-strong"
-                : "bg-secondary text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {area.label}
-          </button>
-        );
-      })}
-    </div>
+    <ToggleGroup
+      aria-label="Body part"
+      value={[value ?? ALL]}
+      onValueChange={(next) => onChange(next[0] && next[0] !== ALL ? (next[0] as string) : null)}
+      className="flex-wrap"
+    >
+      {options.map((area) => (
+        <ToggleGroupItem
+          key={area.id}
+          value={area.id}
+          className="bg-secondary text-muted-foreground aria-pressed:bg-primary-soft aria-pressed:text-primary-strong"
+        >
+          {area.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

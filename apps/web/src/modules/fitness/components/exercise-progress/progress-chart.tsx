@@ -55,7 +55,7 @@ export function ProgressChart({
             />
             <polyline
               points={points.map((p) => `${p.x},${p.y}`).join(" ")}
-              className="stroke-primary"
+              className="stroke-primary-strong"
               strokeWidth={2}
               strokeLinejoin="round"
               {...line}
