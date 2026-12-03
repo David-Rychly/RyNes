@@ -66,7 +66,7 @@ const eslintConfig = defineConfig([
     rules: { "family-design/no-raw-colors": "error" },
   },
   {
-    // Small files: ~100 lines is a soft maximum (see CLAUDE.md, "Small files").
+    // Small files: ~100 lines is a soft maximum (see AGENTS.md, "Small files").
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["**/*.stories.tsx", "**/*.test.{ts,tsx}", "**/fixtures.ts", "**/*-fixtures.ts"],
     rules: { "max-lines": ["error", { max: 100, skipBlankLines: true, skipComments: true }] },

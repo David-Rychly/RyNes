@@ -3,6 +3,7 @@ import { fitnessModule } from "./fitness/module";
 import { fuelModule } from "./fuel/module";
 import { healthModule } from "./health/module";
 import { interviewModule } from "./interview/module";
+import { jobSearchModule } from "./job-search/module";
 import { tasksModule } from "./tasks/module";
 import type { ModuleDefinition } from "./types";
 
@@ -13,6 +14,7 @@ export const MODULES = [
   fitnessModule,
   fuelModule,
   interviewModule,
+  jobSearchModule,
 ] as const satisfies readonly ModuleDefinition[];
 
 export type ModuleId = (typeof MODULES)[number]["id"];
