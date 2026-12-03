@@ -24,7 +24,7 @@ export function SetPassword({ user, action }: { user: User; action: FormAction }
     <Dialog>
       <DialogTrigger
         render={
-          <Button variant="ghost" size="sm" aria-label={`Set a new password for ${user.name}`} />
+          <Button variant="ghost" aria-label={`Set a new password for ${user.name}`} />
         }
       >
         <KeyRound strokeWidth={1.75} />

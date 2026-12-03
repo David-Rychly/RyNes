@@ -16,7 +16,6 @@ export function SetsPanel({
     <Button
       type="button"
       variant="secondary"
-      size="sm"
       className="flex-1"
       onClick={() => onChange({ sets: next() })}
     >

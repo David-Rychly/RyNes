@@ -32,7 +32,7 @@ export function TemplatesCard({
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Your templates</CardTitle>
           {copy && mine.length ? (
-            <Link href={NEW} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            <Link href={NEW} className={buttonVariants({ variant: "ghost" })}>
               <Plus strokeWidth={1.75} />
               New template
             </Link>

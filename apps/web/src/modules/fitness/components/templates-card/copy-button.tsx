@@ -22,7 +22,6 @@ export function CopyButton({
   return (
     <Button
       variant="outline"
-      size="sm"
       aria-label={`Copy ${name}`}
       disabled={pending}
       onClick={() =>

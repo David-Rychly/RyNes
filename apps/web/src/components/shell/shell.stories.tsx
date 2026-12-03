@@ -3,9 +3,10 @@ import { AppHeader } from "./app-header";
 import { DensityPicker } from "./density-picker";
 import { FullPageMenu, ModuleNav } from "./full-page-menu";
 import { Logo } from "./logo";
+import { PageNav } from "./page-nav";
 import { SchemePicker } from "./scheme-picker";
-import { SignedInCard, SignedInCardSkeleton } from "./signed-in-card";
 import { TodayDate } from "./today-date";
+import { UserMenu, UserMenuSkeleton } from "./user-menu";
 
 const meta = {
   title: "App/Shell",
@@ -15,42 +16,42 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const signOut = async () => {};
-const account = <SignedInCard name="David" roleLabel="Admin" signOut={signOut} />;
+const signOut = () => new Promise<void>((resolve) => setTimeout(resolve, 1500));
+const user = <UserMenu name="David" roleLabel="Admin" signOut={signOut} />;
 
-export const Header: Story = { render: () => <AppHeader account={account} /> };
+/** Pages in the header from 1024px; below that the Menu button opens them full-page. */
+export const Header: Story = { render: () => <AppHeader user={user} /> };
 
-/** Open it with the Menu button. */
-export const Menu: Story = { render: () => <FullPageMenu account={account} /> };
+export const HeaderAdmin: Story = {
+  name: "Header · admin",
+  render: () => <AppHeader user={user} pageNav={<PageNav isAdmin />} nav={<ModuleNav isAdmin />} />,
+};
+
+export const HeaderLoadingUser: Story = {
+  name: "Header · user loading",
+  render: () => <AppHeader user={<UserMenuSkeleton />} />,
+};
+
+/** Open it with the Menu button (narrow the canvas below 1024px to see it in the header). */
+export const Menu: Story = {
+  render: () => <FullPageMenu />,
+};
 
 /** Open it with the Menu button: an admin also sees admin-only modules (Interview prep). */
 export const MenuAdmin: Story = {
   name: "Menu · admin",
-  render: () => <FullPageMenu account={account} nav={<ModuleNav isAdmin />} />,
+  render: () => <FullPageMenu nav={<ModuleNav isAdmin />} />,
 };
 
-/** Open it with the Menu button: the account is still loading. */
-export const MenuLoadingAccount: Story = {
-  name: "Menu · account loading",
-  render: () => <FullPageMenu account={<SignedInCardSkeleton />} />,
-};
-
-export const SignedIn: Story = {
-  name: "Signed in",
+/** Click a name to open Settings and Sign out; signing out shows its pending state. */
+export const UserMenus: Story = {
+  name: "User menu",
   render: () => (
-    <div className="flex max-w-sm flex-col gap-3">
-      {account}
-      <SignedInCard name="Jana" roleLabel="Family" signOut={signOut} />
-      <SignedInCard name="Petr Novák" roleLabel="Guest" signOut={signOut} />
-    </div>
-  ),
-};
-
-export const SignedInLoading: Story = {
-  name: "Signed in · loading",
-  render: () => (
-    <div className="max-w-sm">
-      <SignedInCardSkeleton />
+    <div className="flex flex-col items-start gap-3">
+      {user}
+      <UserMenu name="Jana" roleLabel="Family" signOut={signOut} />
+      <UserMenu name="Petr Novák" roleLabel="Guest" signOut={signOut} />
+      <UserMenuSkeleton />
     </div>
   ),
 };

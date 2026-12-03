@@ -1,23 +1,29 @@
 import type { ReactNode } from "react";
-import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
-import { familyInitials } from "@/core/mock-member";
 import { FullPageMenu } from "./full-page-menu";
 import { Logo } from "./logo";
+import { PageNav } from "./page-nav";
 
-/** `account` and `nav`: the signed-in card and the module list shown in the menu, see `FullPageMenu`. */
-export function AppHeader({ account, nav }: { account: ReactNode; nav?: ReactNode }) {
+type Props = {
+  /** The user menu (`UserMenu`), streamed in behind its own Suspense. */
+  user: ReactNode;
+  /** The pages in the header, shown on large screens; by default everyone's. */
+  pageNav?: ReactNode;
+  /** The module list in the full-page menu, used below large screens; see `FullPageMenu`. */
+  nav?: ReactNode;
+};
+
+/** Logo and pages on the left; who is signed in on the right, then the menu button on smaller screens. */
+export function AppHeader({ user, pageNav = <PageNav />, nav }: Props) {
   return (
-    <header className="flex items-center justify-between gap-4">
-      <Logo />
-      <div className="flex items-center gap-4">
-        <div className="hidden -space-x-2 sm:flex" aria-label="Family members">
-          {familyInitials.map((initial) => (
-            <Avatar key={initial} className="border-2 border-background">
-              <AvatarFallback>{initial}</AvatarFallback>
-            </Avatar>
-          ))}
-        </div>
-        <FullPageMenu account={account} nav={nav} />
+    // Three columns, the outer two equal, so the pages sit in the middle of the header.
+    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div className="flex">
+        <Logo />
+      </div>
+      <div className="min-w-0">{pageNav}</div>
+      <div className="flex min-w-0 items-center justify-end gap-2">
+        {user}
+        <FullPageMenu nav={nav} />
       </div>
     </header>
   );

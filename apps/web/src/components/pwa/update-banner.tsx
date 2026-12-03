@@ -61,11 +61,11 @@ export function UpdateNotice({ onRefresh, onDismiss }: UpdateNoticeProps) {
         <span className="text-foreground">A new version is ready.</span>{" "}
         <span className="text-muted-foreground">Refresh to get it.</span>
       </p>
-      <Button size="sm" onClick={onRefresh}>
+      <Button onClick={onRefresh}>
         <RotateCw strokeWidth={1.75} />
         Refresh
       </Button>
-      <Button variant="ghost" size="icon-sm" onClick={onDismiss} aria-label="Not now">
+      <Button variant="ghost" onClick={onDismiss} aria-label="Not now">
         <X strokeWidth={1.75} />
       </Button>
     </BottomNotice>

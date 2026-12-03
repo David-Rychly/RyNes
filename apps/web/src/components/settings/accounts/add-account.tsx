@@ -28,7 +28,7 @@ export function AddAccount({ action }: { action: FormAction }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
+      <DialogTrigger render={<Button />}>
         <UserPlus strokeWidth={1.75} />
         Add someone
       </DialogTrigger>

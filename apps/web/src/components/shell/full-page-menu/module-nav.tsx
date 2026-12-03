@@ -4,11 +4,8 @@ import type { CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@repo/ui/lib/utils";
 import { menuItemsFor } from "@/modules/registry";
+import { isActive } from "../is-active";
 import { MenuLink } from "./menu-link";
-
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
 
 /**
  * One large row per module, numbered, with the current one highlighted. Choosing one closes the menu.
@@ -18,7 +15,7 @@ export function ModuleNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Modules" className="flex min-w-0 flex-[999_1_560px] flex-col border-b">
+    <nav aria-label="Modules" className="flex min-w-0 flex-col border-b">
       {menuItemsFor(isAdmin).map((module, index) => {
         const active = isActive(pathname, module.href);
         const Icon = module.icon;

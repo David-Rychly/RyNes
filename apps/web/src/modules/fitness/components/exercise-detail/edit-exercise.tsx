@@ -23,7 +23,7 @@ export function EditExercise({
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
         <Pencil strokeWidth={1.75} />
         Edit
       </Button>

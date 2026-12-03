@@ -49,7 +49,7 @@ export function CvRow({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open ${cv.fileName}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             <ExternalLink strokeWidth={1.75} />
             Open
@@ -58,12 +58,12 @@ export function CvRow({
         <a
           href={`${file}?download=1`}
           aria-label={`Download ${cv.fileName}`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "outline" })}
         >
           <Download strokeWidth={1.75} />
           Download
         </a>
-        <Button variant="outline" size="sm" onClick={onEdit} aria-label={`Edit ${cv.description}`}>
+        <Button variant="outline" onClick={onEdit} aria-label={`Edit ${cv.description}`}>
           <Pencil strokeWidth={1.75} />
           Edit
         </Button>

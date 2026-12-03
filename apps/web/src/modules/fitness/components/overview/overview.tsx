@@ -36,7 +36,7 @@ export function Overview({ overview: { week, recent } }: { overview: WorkoutOver
           {recent.length ? (
             <Link
               href="/fitness/workouts"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
+              className={buttonVariants({ variant: "ghost" })}
             >
               All workouts
             </Link>

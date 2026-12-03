@@ -70,7 +70,7 @@ export function ApplicationList({
             icon={<SearchX />}
             title="No applications match"
             description="Try a different search, or clear the filters to see everything."
-            action={<Button variant="outline" size="sm" onClick={clear}>Clear filters</Button>}
+            action={<Button variant="outline" onClick={clear}>Clear filters</Button>}
           />
         </Card>
       )}

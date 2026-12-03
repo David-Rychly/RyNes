@@ -1,4 +1,3 @@
-import { House } from "lucide-react";
 import { fitnessModule } from "./fitness/module";
 import { fuelModule } from "./fuel/module";
 import { healthModule } from "./health/module";
@@ -19,16 +18,8 @@ export const MODULES = [
 
 export type ModuleId = (typeof MODULES)[number]["id"];
 
-/** Home is core, not a module, but sits first in the menu. */
-const HOME: ModuleDefinition = {
-  id: "home",
-  name: "Home",
-  href: "/",
-  icon: House,
-  summary: "Dashboard",
-};
-
-export const MENU_ITEMS: readonly ModuleDefinition[] = [HOME, ...MODULES];
+/** The menu's pages. Home isn't one: the logo leads there. */
+export const MENU_ITEMS: readonly ModuleDefinition[] = MODULES;
 
 /** The menu as one person sees it: admin-only modules only for admins. */
 export const menuItemsFor = (isAdmin: boolean): readonly ModuleDefinition[] =>

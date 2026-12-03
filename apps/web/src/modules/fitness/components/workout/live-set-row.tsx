@@ -66,7 +66,6 @@ export function LiveSetRow({
       <Button
         type="button"
         variant="ghost"
-        size="icon-sm"
         aria-label={`Remove ${which} of ${name}`}
         onClick={onRemove}
       >

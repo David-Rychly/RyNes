@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Menu, Settings, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
@@ -11,26 +11,24 @@ import {
   DialogTrigger,
 } from "@repo/ui/components/dialog";
 import { Logo } from "../logo";
-import { CloseMenuContext, MenuLink } from "./menu-link";
+import { CloseMenuContext } from "./menu-link";
 import { ModuleNav } from "./module-nav";
 
 /**
- * `account`: who is signed in (a server-rendered `SignedInCard`, streamed in behind its own Suspense).
+ * The pages menu below large screens (large ones list the pages in the header, see `PageNav`).
  * `nav`: the module list; by default everyone's, without admin-only modules.
  */
-export function FullPageMenu({
-  account,
-  nav = <ModuleNav />,
-}: {
-  account: ReactNode;
-  nav?: ReactNode;
-}) {
+export function FullPageMenu({ nav = <ModuleNav /> }: { nav?: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" className="max-sm:size-11 max-sm:p-0" aria-label="Open menu" />
+          <Button
+            variant="outline"
+            className="max-sm:size-11 max-sm:p-0 lg:hidden"
+            aria-label="Open menu"
+          />
         }
       >
         <Menu />
@@ -61,24 +59,7 @@ export function FullPageMenu({
               </DialogClose>
             </header>
 
-            <div className="flex flex-wrap items-start gap-12 lg:gap-16">
-              {nav}
-
-              <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-10 sm:pt-2">
-                <section className="flex flex-col gap-3">
-                  <h2 className="type-label text-muted-foreground">Signed in</h2>
-                  {account}
-                </section>
-
-                <MenuLink
-                  href="/settings"
-                  className="flex items-center gap-3 rounded-md p-3 font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  <Settings className="size-5" strokeWidth={1.75} />
-                  Settings
-                </MenuLink>
-              </aside>
-            </div>
+            {nav}
           </div>
         </CloseMenuContext>
       </DialogContent>

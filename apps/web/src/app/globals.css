@@ -25,6 +25,10 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Tailwind v4 dropped the pointer cursor on buttons; bring it back for everything clickable. */
+  :is(button, [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], [role="option"], [role="menuitem"], [role="combobox"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
 }
 
 /* Code highlighting (Shiki's css-variables theme, interview answers): syntax colors from the scheme's tokens. */

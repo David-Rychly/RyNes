@@ -44,7 +44,7 @@ export function NudgesCard({
               <Link
                 href={`/job-search/applications/${app.id}`}
                 aria-label={`Log what happened with ${app.company}`}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={buttonVariants({ variant: "outline" })}
               >
                 Log what happened
               </Link>

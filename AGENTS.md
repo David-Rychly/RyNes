@@ -71,7 +71,7 @@ Styling rules:
 - One font, Inter, for headings, text and numbers.
 - One accent element per card. Status colors always come with an icon or a word.
 - Icons: lucide-react, `strokeWidth={1.75}`. Each module's icon is defined once, in its `module.ts`.
-- Controls are mira's compact sizes as they come (buttons, inputs and selects 28px, `size="sm"` 24px, `lg` 32px); don't restyle a base component's size at a call site. The one exception is the workout wheel input, which stays 44px because it is dragged mid-set.
+- Controls are mira's compact sizes, one step up: buttons, toggles, inputs and selects are 32px by default (mira's `lg`, set in each base component), `size="sm"` 24px. App buttons use the default size, so every button is 32px; `sm` is left for link-style buttons and the task pills; don't restyle a base component's size at a call site. The one exception is the workout wheel input, which stays 44px because it is dragged mid-set.
 - A choice between a few options is a `ToggleGroup` (one picked: `value={[v]}`, `onValueChange={(next) => next[0] && set(next[0])}`), never a row of hand-made `aria-pressed` buttons: it brings arrow-key movement. Segmented bars are `variant="outline" spacing={0}` with unpicked items dimmed (`text-muted-foreground aria-pressed:text-foreground`); chips mark the picked one with `aria-pressed:bg-primary-soft aria-pressed:text-primary-strong`. A single on/off button is a `Toggle`.
 - A `Select` gets `items` (a `{ value, label }[]` or a value-to-label record); without it the trigger shows the raw value.
 - Copy is sentence case, short and plain, written like a note to a family member.

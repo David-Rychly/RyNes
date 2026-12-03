@@ -68,7 +68,7 @@ export function PickerList({
           Manage dishes
         </Link>
         {currentId ? (
-          <Button variant="outline" size="sm" onClick={() => onChoose(null)}>
+          <Button variant="outline" onClick={() => onChoose(null)}>
             Clear this meal
           </Button>
         ) : null}

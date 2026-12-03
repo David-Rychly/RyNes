@@ -28,7 +28,7 @@ export function RemoveAccount({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        render={<Button variant="ghost" size="sm" aria-label={`Remove ${user.name}`} />}
+        render={<Button variant="ghost" aria-label={`Remove ${user.name}`} />}
       >
         <UserRoundX strokeWidth={1.75} />
         <span className="max-sm:sr-only">Remove</span>

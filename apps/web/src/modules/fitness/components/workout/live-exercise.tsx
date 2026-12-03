@@ -87,7 +87,7 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
           />
         ))}
       </div>
-      <Button type="button" variant="secondary" size="sm" onClick={on.onAddSet}>
+      <Button type="button" variant="secondary" onClick={on.onAddSet}>
         <Plus strokeWidth={1.75} />
         Add set
       </Button>

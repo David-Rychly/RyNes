@@ -25,7 +25,7 @@ export function PlanCard({
           <h2>My plan</h2>
         </CardTitle>
         <CardAction>
-          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label="Edit my numbers">
+          <Button variant="ghost" onClick={onEdit} aria-label="Edit my numbers">
             <Pencil strokeWidth={1.75} />
           </Button>
         </CardAction>

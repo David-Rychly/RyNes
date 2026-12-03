@@ -48,7 +48,7 @@ export function TaskListHeader({
           ))}
         </Pills>
         {onAdd ? (
-          <Button size="sm" onClick={onAdd}>
+          <Button onClick={onAdd}>
             <Plus strokeWidth={1.75} />
             Add task
           </Button>

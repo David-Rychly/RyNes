@@ -36,7 +36,6 @@ export function WeighInRow({
       {confirm ? (
         <Button
           variant="destructive"
-          size="sm"
           onClick={onRemove}
           onBlur={() => setConfirm(false)}
           autoFocus
@@ -46,7 +45,6 @@ export function WeighInRow({
       ) : (
         <Button
           variant="ghost"
-          size="icon-sm"
           onClick={() => setConfirm(true)}
           aria-label={`Remove the weigh-in from ${formatDay(day)}`}
         >

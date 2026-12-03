@@ -63,7 +63,6 @@ export function StepsCard({
               key={p.label}
               type="button"
               variant="secondary"
-              size="sm"
               onClick={() =>
                 onChange([...draft.events, { key: crypto.randomUUID(), day: today, description: p.description, outcome: p.outcome }])
               }

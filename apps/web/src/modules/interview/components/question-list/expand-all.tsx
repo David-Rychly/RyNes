@@ -18,7 +18,7 @@ export function ExpandAll({ listId }: { listId: string }) {
 
   const Icon = open ? ChevronsDownUp : ChevronsUpDown;
   return (
-    <Button variant="outline" size="sm" onClick={toggle} aria-controls={listId}>
+    <Button variant="outline" onClick={toggle} aria-controls={listId}>
       <Icon strokeWidth={1.75} />
       {open ? "Close all" : "Open all"}
     </Button>

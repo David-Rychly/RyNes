@@ -63,20 +63,19 @@ export function RestBanner({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
           aria-label={sound ? "Beep when rest is over: on" : "Beep when rest is over: off"}
           aria-pressed={sound}
           onClick={toggleSound}
         >
           {sound ? <Volume2 strokeWidth={1.75} /> : <VolumeX strokeWidth={1.75} />}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => onAdd(-15)}>
+        <Button type="button" variant="ghost" onClick={() => onAdd(-15)}>
           −15
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => onAdd(15)}>
+        <Button type="button" variant="ghost" onClick={() => onAdd(15)}>
           +15
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onSkip}>
+        <Button type="button" variant="ghost" onClick={onSkip}>
           Skip
         </Button>
       </div>

@@ -4,7 +4,7 @@ import { buttonVariants } from "@repo/ui/components/button";
 
 export function AddApplicationButton() {
   return (
-    <Link href="/job-search/applications/new" className={buttonVariants({ size: "sm" })}>
+    <Link href="/job-search/applications/new" className={buttonVariants()}>
       <Plus strokeWidth={1.75} />
       Add application
     </Link>

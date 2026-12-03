@@ -7,7 +7,7 @@ export function StartButton({ id, name }: { id: string; name: string }) {
     <Link
       href={`/fitness/workout?template=${id}`}
       aria-label={`Start ${name}`}
-      className={buttonVariants({ variant: "outline", size: "sm" })}
+      className={buttonVariants({ variant: "outline" })}
     >
       Start
     </Link>

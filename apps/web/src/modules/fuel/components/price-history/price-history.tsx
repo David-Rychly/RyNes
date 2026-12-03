@@ -65,7 +65,7 @@ export function PriceHistory({ history }: { history: PriceHistoryData }) {
         </table>
       </div>
       {older > 0 ? (
-        <Button variant="outline" size="sm" className="self-start" onClick={() => setVisible((v) => v + PAGE)}>
+        <Button variant="outline" className="self-start" onClick={() => setVisible((v) => v + PAGE)}>
           <ChevronDown />
           Show older days
         </Button>

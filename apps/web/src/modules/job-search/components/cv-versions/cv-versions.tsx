@@ -36,7 +36,7 @@ export function CvVersions({
   const [editing, setEditing] = useState<Editing>(initialEditing);
   const close = () => setEditing(null);
   const upload = (
-    <Button size="sm" onClick={() => setEditing("new")}>
+    <Button onClick={() => setEditing("new")}>
       <Upload strokeWidth={1.75} />
       Upload CV version
     </Button>

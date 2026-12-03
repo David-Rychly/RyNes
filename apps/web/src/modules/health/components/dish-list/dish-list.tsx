@@ -25,7 +25,7 @@ export function DishList({
   const [slot, setSlot] = useState<MealSlot>(initialSlot);
   const shown = dishes.filter((d) => d.slots.includes(slot));
   const add = onAdd ? (
-    <Button size="sm" onClick={() => onAdd(slot)}>
+    <Button onClick={() => onAdd(slot)}>
       <Plus strokeWidth={1.75} />
       Add dish
     </Button>

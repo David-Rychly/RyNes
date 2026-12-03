@@ -76,7 +76,7 @@ export function TaskList({
             description={empty.description}
             action={
               canEdit && filter !== "done" ? (
-                <Button size="sm" onClick={onAdd}>
+                <Button onClick={onAdd}>
                   <Plus strokeWidth={1.75} />
                   Add task
                 </Button>

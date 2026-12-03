@@ -23,7 +23,7 @@ export function FetchNow({ action }: { action: FetchNowAction }) {
 export function FetchNowView({ state, pending }: { state: FetchNowState; pending: boolean }) {
   return (
     <div className="flex flex-col items-end gap-2">
-      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+      <Button type="submit" variant="outline" disabled={pending}>
         <RefreshCw className={cn(pending && "animate-spin")} strokeWidth={1.75} />
         {pending ? "Fetching prices…" : "Fetch prices now"}
       </Button>
