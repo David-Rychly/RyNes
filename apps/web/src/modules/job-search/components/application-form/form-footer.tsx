@@ -1,21 +1,25 @@
 import Link from "next/link";
-import { Check, Trash2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { ErrorLine } from "@/components/form/field";
+import type { ActionResult } from "../../lib";
+import { DeleteDialog } from "../delete-dialog";
 
-/** Save, cancel and, for a saved application, delete with a confirm step. */
+/** Save, cancel and, for a saved application, delete after a dialog asks first. */
 export function FormFooter({
-  isEditing,
+  company,
   pending,
   error,
-  confirmRemove,
-  onRemove,
+  remove,
+  onRemoved,
 }: {
-  isEditing: boolean;
+  /** The saved company name, for the dialog. */
+  company: string;
   pending: boolean;
   error: string | null;
-  confirmRemove: boolean;
-  onRemove: () => void;
+  /** Null for a new application. */
+  remove: (() => Promise<ActionResult>) | null;
+  onRemoved: () => void;
 }) {
   return (
     <div className="flex flex-col gap-3 border-t pt-6">
@@ -30,18 +34,21 @@ export function FormFooter({
             Cancel
           </Link>
         </Button>
-        {isEditing ? (
-          <Button type="button" variant="destructive" onClick={onRemove} disabled={pending} className="ml-auto">
-            <Trash2 strokeWidth={1.75} />
-            {confirmRemove ? "Yes, delete it" : "Delete application"}
-          </Button>
+        {remove ? (
+          <DeleteDialog
+            title={`Delete the application to ${company}?`}
+            description="The application and its steps are gone for good. The CV version stays."
+            remove={remove}
+            onDone={onRemoved}
+            trigger={{
+              label: "Delete application",
+              size: "default",
+              disabled: pending,
+              className: "ml-auto",
+            }}
+          />
         ) : null}
       </div>
-      {confirmRemove ? (
-        <p className="type-small text-muted-foreground">
-          The application and its steps are gone for good. The CV version stays.
-        </p>
-      ) : null}
     </div>
   );
 }

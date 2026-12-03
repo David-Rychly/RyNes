@@ -63,11 +63,11 @@ export function ApplicationForm({
         </div>
       </div>
       <FormFooter
-        isEditing={application !== null}
+        company={application?.company ?? ""}
         pending={form.pending}
         error={form.error}
-        confirmRemove={form.confirmRemove}
-        onRemove={form.remove}
+        remove={form.remove}
+        onRemoved={form.removed}
       />
     </form>
   );

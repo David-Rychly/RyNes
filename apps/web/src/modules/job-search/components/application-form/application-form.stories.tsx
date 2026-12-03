@@ -42,8 +42,24 @@ export const NoCvVersionsYet: Story = { args: { application: null, cvs: [] } };
 export const SaveFails: Story = {
   args: {
     actions: {
-      save: async () => ({ status: "failed", error: "Couldn't reach the server. Try again in a moment." }),
+      save: async () => ({
+        status: "failed",
+        error: "Couldn't reach the server. Try again in a moment.",
+      }),
       remove: async () => ({ status: "done" }),
+    },
+  },
+};
+
+/** Delete application asks in a dialog; here the delete fails, so the error shows there. */
+export const DeleteFails: Story = {
+  args: {
+    actions: {
+      save: async () => ({ status: "done", id: "a2" }),
+      remove: async () => {
+        await wait(600);
+        return { status: "failed", error: "Couldn't reach the server. Try again in a moment." };
+      },
     },
   },
 };

@@ -1,7 +1,13 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Application, ApplicationInput, Cv } from "@repo/shared/job-search";
-import { parseDraft, toDraft, type ActionResult, type ApplicationDraft, type SaveResult } from "../../lib";
+import {
+  parseDraft,
+  toDraft,
+  type ActionResult,
+  type ApplicationDraft,
+  type SaveResult,
+} from "../../lib";
 
 export type ApplicationActions = {
   save: (id: string | null, input: ApplicationInput) => Promise<SaveResult>;
@@ -10,7 +16,7 @@ export type ApplicationActions = {
 
 const LIST = "/job-search/applications";
 
-/** The form's state: the draft, saving, removing with a confirm step, and the errors to show. */
+/** The form's state: the draft, saving, removing, and the errors to show. */
 export function useApplicationForm(
   application: Application | null,
   cvs: Cv[],
@@ -21,7 +27,6 @@ export function useApplicationForm(
   const [draft, setDraft] = useState(() => toDraft(application, cvs, today));
   const [error, setError] = useState<string | null>(null);
   const [companyError, setCompanyError] = useState<string | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const run = (action: () => Promise<ActionResult | SaveResult>) =>
@@ -35,7 +40,6 @@ export function useApplicationForm(
     draft,
     error,
     companyError,
-    confirmRemove,
     pending,
     change(patch: Partial<ApplicationDraft>) {
       setDraft((d) => ({ ...d, ...patch }));
@@ -51,10 +55,9 @@ export function useApplicationForm(
         document.getElementById("application-company")?.focus();
       } else setError(issue?.message ?? "Check the details.");
     },
-    remove() {
-      if (!application) return;
-      if (confirmRemove) run(() => actions.remove(application.id));
-      else setConfirmRemove(true);
-    },
+    /** Null for a new application, which has nothing to delete yet. Its dialog asks first. */
+    remove: application ? () => actions.remove(application.id) : null,
+    /** Back to the list once the application is gone. */
+    removed: () => router.push(LIST),
   };
 }
