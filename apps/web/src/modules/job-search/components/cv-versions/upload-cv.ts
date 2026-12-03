@@ -1,6 +1,6 @@
 /** Signed fields from the `createCvUpload` action. */
 export type SignedUpload = { uploadUrl: string; fields: Record<string, string> };
-export type CreateUpload = () => Promise<SignedUpload | { error: string }>;
+export type CreateUpload = (fileName: string) => Promise<SignedUpload | { error: string }>;
 
 export const ACCEPTED_CV_TYPES = ".pdf,.doc,.docx";
 const EXTENSIONS = /\.(pdf|docx?)$/i;
@@ -16,7 +16,7 @@ export function checkCvFile(file: File): string | null {
 
 /** Uploads the file from the browser straight to Cloudinary and returns where it's kept. */
 export async function uploadCv(file: File, createUpload: CreateUpload): Promise<string> {
-  const upload = await createUpload();
+  const upload = await createUpload(file.name);
   if ("error" in upload) throw new Error(upload.error);
 
   const body = new FormData();
