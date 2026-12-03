@@ -58,13 +58,13 @@ Three layers, each with one home:
 3. **App components**: compose base components. Shared ones (shell, states, `StatCard`) live in `apps/web/src/components`; a module's own live in `modules/<id>/components`.
 
 Styling rules:
-- Color with token classes only: `bg-background`, `bg-card`, `bg-surface-side`, `bg-secondary`, `bg-surface-3`, `text-foreground`, `text-muted-foreground`, `text-subtle`, `border`, `border-input`, `bg-primary` / `text-primary` (the user's scheme color), `bg-primary-soft` + `text-primary-strong` (tinted chips and selected states), `text-success` / `text-warning` / `text-destructive`.
+- Color with token classes only: `bg-background`, `bg-card`, `bg-surface-side`, `bg-secondary`, `bg-surface-3`, `text-foreground`, `text-muted-foreground`, `text-subtle`, `border`, `border-input`, `bg-primary` + `text-primary-foreground` (the user's scheme color as a fill: buttons, selected controls), `text-primary-strong` / `stroke-primary-strong` / `border-primary-strong` (the scheme color as text, icons and strokes; `text-primary` is too dark to read on the dark surfaces), `bg-primary-soft` + `text-primary-strong` (tinted chips and selected states), `text-success` / `text-warning` / `text-destructive`.
 - Set text with `type-*` utilities (`type-menu-item`, `type-h1`–`type-h3`, `type-small`, `type-label`, `type-stat`, `type-num`). Times, counts and amounts use `type-num` or `type-stat`.
-- Radii: `rounded-sm` chips (6px), `rounded-md` buttons and inputs (8px), `rounded-lg` cards (12px), `rounded-full` avatars. Spacing follows Tailwind's 4px scale.
-- The app is dark only; the color scheme (Tide, Ember, Chalk, Plum, Fjord, Graphite, Steel, Olive) is `data-theme` on `<html>`. Schemes change colors only; type, shape and spacing are shared. An element that previews another scheme sets its own `data-theme` and reads `--fa-*` variables (see `scheme-picker.tsx`).
+- Radii derive from `--radius` (shadcn's "small", 0.45rem): `rounded-sm` chips, `rounded-md` buttons and inputs, `rounded-lg` cards, `rounded-xl` dialogs, `rounded-full` avatars. Spacing follows Tailwind's 4px scale.
+- The look is shadcn preset `b1tM29woa` (style mira, base neutral, theme cyan, Inter, radius small). The app is dark only; the color scheme (Cyan, Orange, Yellow, Violet, Blue, Rose, Neutral, Lime, each a shadcn theme color on the neutral base) is `data-theme` on `<html>`. Schemes change colors only; type, shape and spacing are shared. An element that previews another scheme sets its own `data-theme` and reads `--fa-*` variables (see `scheme-picker.tsx`).
 - Spacing follows the person's density (`data-density` on `<html>`: Auto is compact on phones and roomy from 768px, or fixed to Roomy or Compact in Settings). Card padding, list rows and gaps between cards use the density utilities `p-card`, `py-row` and `gap-stack`, not fixed values.
 - Cards: one main card per screen (`<Card>`, the main thing people act on there), everything else is a side card (`<Card variant="side">`, a lighter fill with a hairline). Card titles are `type-h3`; there are no uppercase labels.
-- One font, Schibsted Grotesk, for headings, text and numbers.
+- One font, Inter, for headings, text and numbers.
 - One accent element per card. Status colors always come with an icon or a word.
 - Icons: lucide-react, `strokeWidth={1.75}`. Each module's icon is defined once, in its `module.ts`.
 - Copy is sentence case, short and plain, written like a note to a family member.

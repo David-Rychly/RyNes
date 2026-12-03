@@ -29,7 +29,7 @@ export function ChipGroup<V extends string>({
             className={cn(
               "inline-flex h-11 cursor-pointer items-center rounded-sm border px-3.5 transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               o.value === value
-                ? "border-primary bg-primary-soft font-semibold text-primary-strong"
+                ? "border-primary-strong bg-primary-soft font-semibold text-primary-strong"
                 : "hover:bg-secondary",
             )}
           >

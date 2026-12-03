@@ -19,8 +19,8 @@ export function StreakCard({ stats, who }: { stats: StreakStats; who: string | n
         <CardTitle>{who ? `${who}'s streak` : "Streak"}</CardTitle>
       </CardHeader>
       <div className="flex items-center gap-3">
-        <Flame aria-hidden className="size-7 text-primary" strokeWidth={1.75} />
-        <span className="type-stat text-primary">{stats.streak}</span>
+        <Flame aria-hidden className="size-7 text-primary-strong" strokeWidth={1.75} />
+        <span className="type-stat text-primary-strong">{stats.streak}</span>
         <span className="text-muted-foreground">{stats.streak === 1 ? "day in a row" : "days in a row"}</span>
       </div>
       <ol aria-label="Last 7 days" className="grid grid-cols-7 gap-2">
@@ -36,7 +36,7 @@ export function StreakCard({ stats, who }: { stats: StreakStats; who: string | n
                   "grid size-8 place-items-center rounded-full",
                   done
                     ? "bg-primary-soft text-primary-strong"
-                    : cn("border border-dashed", today ? "border-primary" : "border-border-strong"),
+                    : cn("border border-dashed", today ? "border-primary-strong" : "border-border-strong"),
                 )}
               >
                 {done ? <Check className="size-4" strokeWidth={2.25} /> : null}

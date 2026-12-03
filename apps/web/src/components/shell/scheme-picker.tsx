@@ -51,7 +51,7 @@ export function SchemePicker({ size = "default", className }: { size?: "default"
               className={cn(
                 "grid place-items-center rounded-full border border-[var(--fa-border)] bg-[var(--fa-bg)] outline-2 outline-offset-3 outline-transparent transition-colors group-hover:border-[var(--fa-border-strong)]",
                 small ? "size-7 outline-offset-2" : "size-14",
-                selected && "outline-[var(--fa-accent)]",
+                selected && "outline-[var(--fa-accent-strong)]",
               )}
             >
               <span className={cn("rounded-full bg-[var(--fa-accent)]", small ? "size-3.5" : "size-7")} />

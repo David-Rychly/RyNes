@@ -5,7 +5,7 @@ export const PROSE_ELEMENTS: Components = {
   p: ({ children }) => <p className="max-w-[72ch]">{children}</p>,
   strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
   a: ({ href, children }) => (
-    <a href={href} className="text-primary underline underline-offset-2">
+    <a href={href} className="text-primary-strong underline underline-offset-2">
       {children}
     </a>
   ),

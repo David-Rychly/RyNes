@@ -33,8 +33,8 @@ export function ModuleNav({ isAdmin = false }: { isAdmin?: boolean }) {
             >
               <span
                 className={cn(
-                  "grid size-11 shrink-0 place-items-center rounded-md bg-surface-1 text-muted-foreground transition-colors group-hover:bg-primary-soft group-hover:text-primary sm:size-13",
-                  active && "bg-primary-soft text-primary",
+                  "grid size-11 shrink-0 place-items-center rounded-md bg-surface-1 text-muted-foreground transition-colors group-hover:bg-primary-soft group-hover:text-primary-strong sm:size-13",
+                  active && "bg-primary-soft text-primary-strong",
                 )}
               >
                 <Icon className="size-[22px] sm:size-6" strokeWidth={1.75} />
@@ -43,7 +43,7 @@ export function ModuleNav({ isAdmin = false }: { isAdmin?: boolean }) {
                 <span
                   className={cn(
                     "type-menu-item text-[28px] leading-8 transition-transform duration-200 group-hover:translate-x-1.5 motion-reduce:group-hover:translate-x-0 sm:flex-1 sm:text-[44px] sm:leading-[48px]",
-                    active && "text-primary",
+                    active && "text-primary-strong",
                   )}
                 >
                   {module.name}

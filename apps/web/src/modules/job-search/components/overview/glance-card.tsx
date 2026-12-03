@@ -7,7 +7,7 @@ import { stats } from "../../lib";
 function Figure({ value, label, accent }: { value: ReactNode; label: string; accent?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className={cn("type-stat", accent && "text-primary")}>{value}</span>
+      <span className={cn("type-stat", accent && "text-primary-strong")}>{value}</span>
       <span className="type-small text-muted-foreground">{label}</span>
     </div>
   );

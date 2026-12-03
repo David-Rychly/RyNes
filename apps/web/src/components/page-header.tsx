@@ -33,7 +33,7 @@ export function PageHeader({
         </Link>
       ) : null}
       <div className="flex items-center gap-4">
-        <span className="grid size-13 shrink-0 place-items-center rounded-md bg-primary-soft text-primary">
+        <span className="grid size-13 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-strong">
           <Icon className="size-6" strokeWidth={1.75} />
         </span>
         <div className="flex min-w-0 flex-col gap-1">

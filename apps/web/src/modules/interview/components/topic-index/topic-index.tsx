@@ -8,7 +8,7 @@ function TopicRow({ topic }: { topic: TopicSummary }) {
     <li className="border-t first:border-t-0">
       <Link
         href={topicHref(topic.id)}
-        className="group flex items-center gap-4 rounded-md py-row transition-colors hover:text-primary"
+        className="group flex items-center gap-4 rounded-md py-row transition-colors hover:text-primary-strong"
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="type-body-strong">{topic.title}</span>

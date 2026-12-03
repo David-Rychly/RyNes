@@ -29,7 +29,7 @@ export function DishOption({
           <DishMeta dish={dish} />
         </span>
         {selected ? (
-          <Check aria-hidden className="size-5 shrink-0 text-primary" strokeWidth={2} />
+          <Check aria-hidden className="size-5 shrink-0 text-primary-strong" strokeWidth={2} />
         ) : null}
       </button>
     </li>

@@ -21,7 +21,7 @@ export function TypeSelect({
       <SelectTrigger
         id={id}
         aria-label={label}
-        className={cn("min-w-36", value !== "any" && "border-primary bg-primary-soft text-primary-strong")}
+        className={cn("min-w-36", value !== "any" && "border-primary-strong bg-primary-soft text-primary-strong")}
       >
         <SelectValue />
       </SelectTrigger>

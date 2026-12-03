@@ -23,7 +23,7 @@ export function FuelCard({ stations, now }: { stations: GasStation[]; now: Date 
   return (
     <StatCard label="Fuel prices" href="/fuel" linkLabel="Open Fuel prices" variant="side">
       <StatValue
-        value={<span className="text-primary">{formatPrice(cheapest.price)}</span>}
+        value={<span className="text-primary-strong">{formatPrice(cheapest.price)}</span>}
         meta={
           cheapest.distance === null
             ? `Cheapest at ${cheapest.name}`

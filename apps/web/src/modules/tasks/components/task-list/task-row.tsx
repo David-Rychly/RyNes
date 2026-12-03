@@ -48,7 +48,7 @@ export function TaskRow({
             "grid size-6 place-items-center rounded-sm",
             done
               ? "bg-success text-background"
-              : "border-[1.5px] border-border-strong group-enabled:group-hover:border-primary",
+              : "border-[1.5px] border-border-strong group-enabled:group-hover:border-primary-strong",
           )}
         >
           {done ? <Check aria-hidden className="size-4" strokeWidth={2.5} /> : null}
