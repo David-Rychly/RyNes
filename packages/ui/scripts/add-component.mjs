@@ -3,9 +3,9 @@
 // sends `ui` files here. Afterwards this fixes what the CLI gets wrong in a monorepo:
 // - it imports `cn` from an npm package called "cn" instead of @repo/ui/lib/utils;
 // - it adds that "cn" package as a dependency;
-// - with --overwrite it also overwrites the components the named ones depend on (dialog brings button),
-//   undoing our changes to them. Files you didn't name are put back as they were.
-// Only list the components you mean to replace.
+// - it stops to ask before overwriting a file, and overwrites the components the named ones depend on
+//   (dialog brings button), undoing our changes to them. So it always runs with --overwrite, and files
+//   you didn't name are put back as they were: name only the components you mean to add or replace.
 // - its own install rewrites unrelated parts of pnpm-lock.yaml. The lockfile is put back and a plain
 //   `pnpm install` adds only what the new components need.
 import { execSync } from "node:child_process";
@@ -15,7 +15,7 @@ const root = new URL("../../../", import.meta.url);
 const SHADCN = "shadcn@4.23.1";
 const args = process.argv.slice(2);
 if (args.length === 0) {
-  console.error("Usage: pnpm --filter @repo/ui ui:add <component...> [--overwrite]");
+  console.error("Usage: pnpm --filter @repo/ui ui:add <component...>");
   process.exit(1);
 }
 
@@ -31,7 +31,8 @@ const before = new Map(
 const lockfile = new URL("pnpm-lock.yaml", root);
 const lock = readFileSync(lockfile, "utf8");
 
-run(`pnpm dlx ${SHADCN} add ${args.join(" ")} --yes`, "apps/web/");
+const names = args.filter((a) => a !== "--overwrite");
+run(`pnpm dlx ${SHADCN} add ${names.join(" ")} --yes --overwrite`, "apps/web/");
 
 for (const [name, source] of before) {
   const file = new URL(name, components);
