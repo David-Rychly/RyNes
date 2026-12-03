@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@repo/ui/shadcn.css";
 @import "@repo/ui/theme.css";
 
 /* Scan the shared UI package for class names too. */

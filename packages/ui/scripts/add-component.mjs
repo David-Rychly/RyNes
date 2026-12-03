@@ -1,0 +1,39 @@
+// Adds shadcn/ui components to packages/ui: `pnpm --filter @repo/ui ui:add toggle-group`.
+// The shadcn CLI only runs inside a framework app, so it runs from apps/web, whose components.json
+// sends `ui` files here. Afterwards this fixes what the CLI gets wrong in a monorepo:
+// - it imports `cn` from an npm package called "cn" instead of @repo/ui/lib/utils;
+// - it adds that "cn" package as a dependency.
+import { execSync } from "node:child_process";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+
+const root = new URL("../../../", import.meta.url);
+const SHADCN = "shadcn@4.23.1";
+const args = process.argv.slice(2);
+if (args.length === 0) {
+  console.error("Usage: pnpm --filter @repo/ui ui:add <component...> [--overwrite]");
+  process.exit(1);
+}
+
+const run = (cmd, cwd) => execSync(cmd, { cwd: new URL(cwd, root), stdio: "inherit" });
+run(`pnpm dlx ${SHADCN} add ${args.join(" ")} --yes`, "apps/web/");
+
+const components = new URL("packages/ui/src/components/", root);
+for (const name of readdirSync(components)) {
+  if (!name.endsWith(".tsx")) continue;
+  const file = new URL(name, components);
+  const source = readFileSync(file, "utf8");
+  const fixed = source.replace(/from "cn"/g, 'from "@repo/ui/lib/utils"');
+  if (fixed !== source) writeFileSync(file, fixed);
+}
+
+let removed = false;
+for (const pkg of ["packages/ui/package.json", "apps/web/package.json"]) {
+  const file = new URL(pkg, root);
+  const json = JSON.parse(readFileSync(file, "utf8"));
+  if (json.dependencies?.cn) {
+    delete json.dependencies.cn;
+    writeFileSync(file, JSON.stringify(json, null, 2) + "\n");
+    removed = true;
+  }
+}
+if (removed) run("pnpm install", "./");

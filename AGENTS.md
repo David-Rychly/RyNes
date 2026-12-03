@@ -54,7 +54,7 @@ The visual source is the [Family App Design System](https://claude.ai/artifact/A
 
 Three layers, each with one home:
 1. **Tokens**: `packages/ui/tokens.json`. To change a color, size or font, edit it, run `pnpm --filter @repo/ui build:theme`, and make the same change in the design system artifact so both stay in sync. `theme.css` and `schemes.ts` are generated.
-2. **Base components**: shadcn/ui in `packages/ui/src/components`, restyled to the tokens. Add one by running `pnpm dlx shadcn@latest add <name>` inside `packages/ui`, then point its `cn` import at `@repo/ui/lib/utils` (the CLI resolves it to an unrelated npm package called `cn`).
+2. **Base components**: shadcn/ui in `packages/ui/src/components`, style `base-mira`: built on Base UI (`@base-ui/react`), never Radix. Add one with `pnpm --filter @repo/ui ui:add <name>`. It runs the shadcn CLI from `apps/web` (the CLI needs a framework app; `apps/web/components.json` sends `ui` files to `packages/ui`) and then fixes the `cn` import, which the CLI points at an unrelated npm package called `cn`. Base UI composes with a `render` prop (`<Button render={<Link href="/" />}>`), not `asChild`. The variants these components use (`data-open:`, `data-checked:`, …) come from `@repo/ui/shadcn.css`, vendored from the shadcn package.
 3. **App components**: compose base components. Shared ones (shell, states, `StatCard`) live in `apps/web/src/components`; a module's own live in `modules/<id>/components`.
 
 Styling rules:
