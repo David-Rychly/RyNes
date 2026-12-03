@@ -29,3 +29,24 @@ export const Default: Story = {
     </Tabs>
   ),
 };
+
+/** The line variant: an underline marks the open tab. */
+export const Line: Story = {
+  render: () => (
+    <Tabs defaultValue="week" className="max-w-sm">
+      <TabsList variant="line">
+        <TabsTrigger value="week">This week</TabsTrigger>
+        <TabsTrigger value="next">Next week</TabsTrigger>
+        <TabsTrigger value="later" disabled>
+          Later
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="week" className="pt-3 text-muted-foreground">
+        Pasta on Monday, soup on Tuesday.
+      </TabsContent>
+      <TabsContent value="next" className="pt-3 text-muted-foreground">
+        Nothing planned yet.
+      </TabsContent>
+    </Tabs>
+  ),
+};

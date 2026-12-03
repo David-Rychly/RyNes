@@ -15,6 +15,9 @@ const out = (s = "") => lines.push(s);
 
 out("/* Family App theme. GENERATED from packages/ui/tokens.json by scripts/build-theme.mjs. Do not edit by hand. */");
 out();
+out("/* The app is dark only: <html class=\"dark\">. shadcn components style it with dark: classes. */");
+out("@custom-variant dark (&:where(.dark, .dark *));");
+out();
 out("/* Layer 1: design tokens, one block per color scheme. The scheme is the data-theme attribute on <html>. */");
 for (const theme of themes) {
   out(`${theme.id === first ? ":root, " : ""}[data-theme="${theme.id}"] {`);

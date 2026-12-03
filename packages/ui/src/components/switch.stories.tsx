@@ -20,3 +20,21 @@ export const Playground: Story = {
     </div>
   ),
 };
+
+export const States: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-4">
+      {[
+        { id: "s1", label: "Remind me the evening before", props: { defaultChecked: true } },
+        { id: "s2", label: "Share my list with Grandma", props: {} },
+        { id: "s3", label: "Small: show prices", props: { size: "sm" as const, defaultChecked: true } },
+        { id: "s4", label: "Only admins can change this", props: { disabled: true } },
+      ].map(({ id, label, props }) => (
+        <div key={id} className="flex items-center justify-between gap-3">
+          <Label htmlFor={id}>{label}</Label>
+          <Switch id={id} {...props} />
+        </div>
+      ))}
+    </div>
+  ),
+};

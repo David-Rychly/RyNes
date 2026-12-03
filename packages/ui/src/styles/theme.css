@@ -1,5 +1,8 @@
 /* Family App theme. GENERATED from packages/ui/tokens.json by scripts/build-theme.mjs. Do not edit by hand. */
 
+/* The app is dark only: <html class="dark">. shadcn components style it with dark: classes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Layer 1: design tokens, one block per color scheme. The scheme is the data-theme attribute on <html>. */
 :root, [data-theme="cyan"] {
   --fa-bg: oklch(0.145 0 0);

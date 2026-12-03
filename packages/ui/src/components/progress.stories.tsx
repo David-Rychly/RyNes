@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Progress } from "./progress";
+import { Progress, ProgressLabel, ProgressValue } from "./progress";
 
 const meta = {
   title: "Base/Progress",
@@ -15,3 +15,14 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 export const Empty: Story = { args: { value: 0, "aria-label": "Nothing done yet" } };
 export const Complete: Story = { args: { value: 100, "aria-label": "All done" } };
+
+/** With a visible label and value, the label names the bar, so it needs no aria-label. */
+export const WithLabel: Story = {
+  args: { "aria-label": undefined },
+  render: (args) => (
+    <Progress {...args}>
+      <ProgressLabel>Weekly goal</ProgressLabel>
+      <ProgressValue />
+    </Progress>
+  ),
+};
