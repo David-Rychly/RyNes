@@ -1,5 +1,6 @@
 "use client";
 
+import { Controller, useWatch } from "react-hook-form";
 import { Upload } from "lucide-react";
 import type { Cv } from "@repo/shared/job-search";
 import { Button } from "@repo/ui/components/button";
@@ -24,61 +25,75 @@ export function CvForm({
   actions: CvActions;
   onDone: () => void;
 }) {
-  const form = useCvForm(cv, today, actions, onDone);
-  const busy = form.step !== null;
+  const { form, step, save } = useCvForm(cv, today, actions, onDone);
+  const { register, control, formState, trigger } = form;
+  const { errors } = formState;
+  const file = useWatch({ control, name: "file" });
+  const fileLabel = file?.name ?? cv?.fileName ?? null;
+  const busy = step !== null;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{cv ? "Edit CV version" : "Upload a CV version"}</CardTitle>
       </CardHeader>
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          form.save();
-        }}
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="cv-file" label="File">
+      <form noValidate className="flex flex-col gap-4" onSubmit={save}>
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+          <Field id="cv-file" label="File" error={errors.file?.message}>
             <label className="relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-dashed border-input bg-secondary px-3.5 py-2.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
               <Upload aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
               <span className="min-w-0 break-words">
-                {form.fileLabel
-                  ? `${form.fileLabel}${cv && !form.file ? " (choose a file to replace it)" : ""}`
+                {fileLabel
+                  ? `${fileLabel}${cv && !file ? " (choose a file to replace it)" : ""}`
                   : "Choose a PDF or Word file"}
               </span>
-              <input
-                id="cv-file"
-                type="file"
-                accept={ACCEPTED_CV_TYPES}
-                onChange={(e) => form.pickFile(e.target.files?.[0] ?? null)}
-                aria-invalid={form.fileError ? true : undefined}
-                className="absolute inset-0 cursor-pointer opacity-0"
+              <Controller
+                control={control}
+                name="file"
+                render={({ field }) => (
+                  <input
+                    id="cv-file"
+                    type="file"
+                    accept={ACCEPTED_CV_TYPES}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    onChange={(e) => {
+                      field.onChange(e.target.files?.[0] ?? null);
+                      void trigger("file"); // Say straight away when the file can't be a CV.
+                    }}
+                    aria-invalid={!!errors.file || undefined}
+                    aria-describedby={errors.file ? "cv-file-error" : undefined}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                  />
+                )}
               />
             </label>
-            {form.fileError ? <ErrorLine>{form.fileError}</ErrorLine> : null}
           </Field>
-          <Field id="cv-date" label="Date">
-            <Input id="cv-date" type="date" value={form.addedOn} onChange={(e) => form.setAddedOn(e.target.value)} />
+          <Field id="cv-date" label="Date" error={errors.addedOn?.message}>
+            <Input
+              id="cv-date"
+              type="date"
+              aria-invalid={!!errors.addedOn || undefined}
+              aria-describedby={errors.addedOn ? "cv-date-error" : undefined}
+              {...register("addedOn")}
+            />
           </Field>
         </div>
-        <Field id="cv-description" label="Description">
+        <Field id="cv-description" label="Description" error={errors.description?.message}>
           <Textarea
             id="cv-description"
             rows={2}
             className="min-h-0"
-            value={form.description}
-            onChange={(e) => form.setDescription(e.target.value)}
             placeholder="What makes this version different, e.g. fullstack angle, Next.js project first"
-            maxLength={200}
+            aria-invalid={!!errors.description || undefined}
+            aria-describedby={errors.description ? "cv-description-error" : undefined}
+            {...register("description")}
           />
         </Field>
-        {form.error ? <ErrorLine>{form.error}</ErrorLine> : null}
+        {!busy && errors.root ? <ErrorLine>{errors.root.message}</ErrorLine> : null}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy}>
-            {form.step ? BUSY[form.step] : "Save CV version"}
+            {step ? BUSY[step] : "Save CV version"}
           </Button>
           <Button type="button" variant="outline" onClick={onDone} disabled={busy}>
             Cancel

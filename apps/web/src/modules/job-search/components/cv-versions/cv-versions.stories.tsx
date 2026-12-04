@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { applications, cvs, today, unusedCv } from "../fixtures";
 import { CvVersions } from "./cv-versions";
 import { CvVersionsSkeleton } from "./cv-versions-skeleton";
@@ -32,6 +33,33 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Uploading: Story = { args: { initialEditing: "new" } };
+
+/** Saving without a file, then picking one that isn't a PDF or Word file. */
+export const UploadInvalid: Story = {
+  name: "Uploading · no file, wrong file",
+  args: { initialEditing: "new" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Save CV version" }));
+    await expect(await canvas.findByText("Choose the CV file first.")).toBeVisible();
+    const photo = new File(["photo"], "holiday.jpg", { type: "image/jpeg" });
+    await userEvent.upload(canvas.getByLabelText("File"), photo, { applyAccept: false });
+    await expect(await canvas.findByText("Choose a PDF or Word file.")).toBeVisible();
+  },
+};
+
+/** The upload can't start, so the reason shows above the buttons. */
+export const UploadFails: Story = {
+  name: "Uploading · upload fails",
+  args: { initialEditing: "new" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cv = new File(["%PDF"], "cv-fullstack.pdf", { type: "application/pdf" });
+    await userEvent.upload(canvas.getByLabelText("File"), cv);
+    await userEvent.click(canvas.getByRole("button", { name: "Save CV version" }));
+    await expect(await canvas.findByText("Uploads aren't set up in Storybook.")).toBeVisible();
+  },
+};
 
 export const Editing: Story = { args: { initialEditing: "cv2" } };
 

@@ -54,7 +54,11 @@ export const ApplicationList = z.array(Application);
 
 export const CvInput = z.object({
   /** What makes this version different. */
-  description: z.string().trim().min(1, "Say what makes this version different.").max(200),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Say what makes this version different.")
+    .max(200, "Keep it under 200 characters."),
   addedOn: DayKey,
   fileName: z.string().trim().min(1, "Choose the CV file first.").max(200),
   sizeBytes: z.number().int().min(0),
