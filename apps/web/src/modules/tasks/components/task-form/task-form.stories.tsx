@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Dialog, DialogContent } from "@repo/ui/components/dialog";
-import { blankTask, toInput } from "../../lib";
+import type { TaskActionResult } from "../../actions";
 import { people, tasks } from "../fixtures";
-import { TaskFormView, type TaskDraft } from ".";
+import { TaskForm } from ".";
 
 const meta = {
   title: "Home tasks/Task form",
@@ -13,7 +14,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Dialog contents need an open dialog around them. */
+const done = async (): Promise<TaskActionResult> => ({ status: "done" });
+const fails = async (): Promise<TaskActionResult> => ({
+  status: "failed",
+  error: "Couldn't reach the server. Try again in a moment.",
+});
+const never = () => new Promise<TaskActionResult>(() => {});
+
+/** The form in an open dialog. `task` null adds one. */
+function Form({ task = null, onSave = done }: { task?: (typeof tasks)[number] | null; onSave?: () => Promise<TaskActionResult> }) {
+  return (
+    <Open>
+      <TaskForm task={task} people={people} onSave={onSave} onDelete={done} onDone={() => {}} />
+    </Open>
+  );
+}
+
 function Open({ children }: { children: ReactNode }) {
   return (
     <Dialog open>
@@ -22,60 +38,48 @@ function Open({ children }: { children: ReactNode }) {
   );
 }
 
-const draftOf = (input = blankTask()): TaskDraft => ({ ...input, minutes: String(input.minutes) });
+const body = () => within(document.body);
+const save = () => userEvent.click(body().getByRole("button", { name: "Save task" }));
+const tap = tasks[1]!;
+const fridge = tasks[3]!;
 
-/** Holds the draft, so the fields can be tried out. */
-function Form({
-  initial,
-  isEditing = false,
-  error = null,
-  pending = false,
-  confirmDelete = false,
-}: {
-  initial: TaskDraft;
-  isEditing?: boolean;
-  error?: string | null;
-  pending?: boolean;
-  confirmDelete?: boolean;
-}) {
-  const [draft, setDraft] = useState(initial);
-  return (
-    <Open>
-      <TaskFormView
-        draft={draft}
-        onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
-        people={people}
-        isEditing={isEditing}
-        error={error}
-        pending={pending}
-        confirmDelete={confirmDelete}
-        onDelete={() => {}}
-        onCancel={() => {}}
-      />
-    </Open>
-  );
-}
+export const New: Story = { render: () => <Form /> };
 
-const fridge = draftOf(toInput(tasks[3]!));
-const tap = draftOf(toInput(tasks[1]!));
+export const Edit: Story = { render: () => <Form task={tap} /> };
 
-export const New: Story = { render: () => <Form initial={draftOf()} /> };
-
-export const Edit: Story = { render: () => <Form initial={tap} isEditing /> };
-
-export const NoTitle: Story = {
-  name: "Invalid · no title",
-  render: () => <Form initial={draftOf()} error="Give the task a name." />,
+export const Invalid: Story = {
+  name: "Invalid · no title or time",
+  render: () => <Form />,
+  play: async () => {
+    await userEvent.clear(body().getByLabelText("Time estimate"));
+    await save();
+    await expect(await body().findByText("Give the task a name.")).toBeVisible();
+    await expect(body().getByText("Add a time estimate in minutes.")).toBeVisible();
+  },
 };
 
-export const Saving: Story = { render: () => <Form initial={fridge} isEditing pending /> };
+export const Saving: Story = {
+  render: () => <Form task={fridge} onSave={never} />,
+  play: async () => {
+    await save();
+    await expect(await body().findByRole("button", { name: "Saving…" })).toBeDisabled();
+  },
+};
 
 export const ServerError: Story = {
   name: "Error · couldn't save",
-  render: () => <Form initial={fridge} isEditing error="Couldn't reach the server. Try again in a moment." />,
+  render: () => <Form task={fridge} onSave={fails} />,
+  play: async () => {
+    await save();
+    await expect(await body().findByRole("alert")).toHaveTextContent("Couldn't reach the server");
+  },
 };
 
 export const ConfirmDelete: Story = {
   name: "Confirm delete",
-  render: () => <Form initial={tap} isEditing confirmDelete />,
+  render: () => <Form task={tap} />,
+  play: async () => {
+    await userEvent.click(body().getByRole("button", { name: "Delete task" }));
+    await expect(await body().findByRole("button", { name: "Yes, delete it" })).toBeVisible();
+  },
 };
