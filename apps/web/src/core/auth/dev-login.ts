@@ -12,6 +12,6 @@ export function devLoginEnabled(): boolean {
 /** Local development only: signs in with the account from .env.local, without typing it. */
 export async function devSignIn(_prev: SignInState, form: FormData): Promise<SignInState> {
   "use server";
-  if (!devLoginEnabled()) return { status: "failed", error: "Dev sign-in is off.", email: "" };
+  if (!devLoginEnabled()) return { status: "failed", error: "Dev sign-in is off." };
   return logIn(process.env.DEV_LOGIN_EMAIL!, process.env.DEV_LOGIN_PASSWORD!, form.get("next"));
 }

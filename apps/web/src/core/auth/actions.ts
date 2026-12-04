@@ -2,19 +2,18 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { LoginResponse } from "@repo/shared/auth";
+import { LoginRequest, LoginResponse } from "@repo/shared/auth";
 import { TOKEN_TTL_SECONDS } from "@repo/shared/auth-token";
 import { API_URL } from "@/lib/api";
 import { safeNext, SESSION_COOKIE } from "./cookie";
 
-export type SignInState = { status: "idle" } | { status: "failed"; error: string; email: string };
+export type SignInState = { status: "idle" } | { status: "failed"; error: string };
 
-export async function signIn(_prev: SignInState, form: FormData): Promise<SignInState> {
-  return logIn(
-    String(form.get("email") ?? ""),
-    String(form.get("password") ?? ""),
-    form.get("next"),
-  );
+/** The login form's values, checked again here: the browser's check can be skipped. */
+export async function signIn(values: LoginRequest, next: string | null): Promise<SignInState> {
+  const parsed = LoginRequest.safeParse(values);
+  if (!parsed.success) return { status: "failed", error: "Fill in your email and password." };
+  return logIn(parsed.data.email, parsed.data.password, next);
 }
 
 /** Signs in with the API, sets the session cookie and redirects to `next`; on failure says why. */
@@ -28,15 +27,14 @@ export async function logIn(email: string, password: string, next: unknown): Pro
       cache: "no-store",
     });
   } catch {
-    return { status: "failed", error: "Couldn't reach the server. Try again in a moment.", email };
+    return { status: "failed", error: "Couldn't reach the server. Try again in a moment." };
   }
   if (res.status === 401)
-    return { status: "failed", error: "That email and password don't match.", email };
+    return { status: "failed", error: "That email and password don't match." };
   if (!res.ok)
     return {
       status: "failed",
       error: "Something went wrong on our side. Try again in a moment.",
-      email,
     };
 
   const { token } = LoginResponse.parse(await res.json());

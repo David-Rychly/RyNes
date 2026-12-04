@@ -25,7 +25,10 @@ const email = z
   .pipe(z.email("That doesn't look like an email address."));
 const password = z.string().min(8, "Use at least 8 characters for the password.").max(200);
 
-export const LoginRequest = z.object({ email, password: z.string().min(1).max(200) });
+export const LoginRequest = z.object({
+  email,
+  password: z.string().min(1, "Enter your password.").max(200),
+});
 export type LoginRequest = z.infer<typeof LoginRequest>;
 
 export const LoginResponse = z.object({ token: z.string(), user: User });
