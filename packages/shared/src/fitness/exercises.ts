@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GUIDE_NAMES, type GuideSlug } from "./guides";
 
 // The family's shared exercise list.
 
@@ -62,6 +63,12 @@ export const ExerciseInput = z.object({
   videoUrl: link,
   /** A picture or animation of the move. */
   imageUrl: link,
+  /** The Workout Guide drawing of the move (see `GUIDE_NAMES`), or none. */
+  guide: z
+    .enum(Object.keys(GUIDE_NAMES) as [GuideSlug, ...GuideSlug[]], {
+      error: "Pick a drawing from the list.",
+    })
+    .nullable(),
 });
 export type ExerciseInput = z.infer<typeof ExerciseInput>;
 

@@ -4,6 +4,7 @@ import { Input } from "@repo/ui/components/input";
 import { Textarea } from "@repo/ui/components/textarea";
 import { ErrorLine, Field } from "@/components/form/field";
 import type { ExerciseDraft } from "../../lib";
+import { GuideField } from "./guide-field";
 import { KindFields } from "./kind-fields";
 import { MediaFields } from "./media-fields";
 import { MuscleFields } from "./muscle-fields";
@@ -56,6 +57,7 @@ export function ExerciseFormView({
           maxLength={1000}
         />
       </Field>
+      <GuideField draft={draft} onChange={onChange} />
       <MediaFields draft={draft} onChange={onChange} />
       {error ? <ErrorLine>{error}</ErrorLine> : null}
       {confirmRemove ? (

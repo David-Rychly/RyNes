@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Exercise drawings never change at a path; phones keep them, so they show at the gym without signal.
+        source: "/exercise-guide/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         // Phones must always fetch the latest service worker.
         source: "/sw.js",
         headers: [

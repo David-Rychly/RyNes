@@ -34,10 +34,7 @@ export function Overview({ overview: { week, recent } }: { overview: WorkoutOver
         <div className="flex items-center justify-between gap-3">
           <CardTitle>Recent</CardTitle>
           {recent.length ? (
-            <Link
-              href="/fitness/workouts"
-              className={buttonVariants({ variant: "ghost" })}
-            >
+            <Link href="/fitness/workouts" className={buttonVariants({ variant: "ghost" })}>
               All workouts
             </Link>
           ) : null}

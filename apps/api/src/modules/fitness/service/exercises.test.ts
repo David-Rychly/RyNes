@@ -15,6 +15,7 @@ const input = (extra: Partial<ExerciseInput> = {}): ExerciseInput => ({
   movement: "Shoulder press",
   videoUrl: null,
   imageUrl: null,
+  guide: null,
   ...extra,
 });
 

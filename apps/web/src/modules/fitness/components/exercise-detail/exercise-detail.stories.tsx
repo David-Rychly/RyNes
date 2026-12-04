@@ -9,6 +9,7 @@ import { ExerciseDetailSkeleton } from "./exercise-detail-skeleton";
 
 const dumbbellPress = exercises.find((e) => e.id === "db-press")!;
 const plank = exercises.find((e) => e.id === "plank")!;
+const trxRow = exercises.find((e) => e.id === "trx-row")!;
 
 const meta = {
   title: "Fitness/Exercise detail",
@@ -31,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A machine with the same move on dumbbells and a barbell. */
+/** A machine with its drawings, and the same move on dumbbells and a barbell. */
 export const Default: Story = {};
 
 /** Done many times: the chart, records and history. */
@@ -54,5 +55,10 @@ export const WithVideo: Story = {
 
 /** A timed bodyweight move with no other versions, seen by a guest. */
 export const ViewOnly: Story = { args: { exercise: plank, variants: [], actions: undefined } };
+
+/** No drawing fits the move: only the video link. */
+export const NoDrawing: Story = {
+  args: { exercise: trxRow, variants: variantsOf(trxRow, exercises) },
+};
 
 export const Loading: Story = { render: () => <ExerciseDetailSkeleton /> };

@@ -17,6 +17,7 @@ export function toExercise(row: typeof fitnessExercises.$inferSelect): Exercise 
     movement,
     videoUrl,
     imageUrl,
+    guide,
   } = row;
   return {
     id,
@@ -29,6 +30,7 @@ export function toExercise(row: typeof fitnessExercises.$inferSelect): Exercise 
     movement,
     videoUrl,
     imageUrl,
+    guide: guide as Exercise["guide"],
   };
 }
 

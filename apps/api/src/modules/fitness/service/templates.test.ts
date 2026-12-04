@@ -17,6 +17,7 @@ const exercise = (id: string, extra: Partial<Exercise> = {}): Exercise => ({
   movement: "Shoulder press",
   videoUrl: null,
   imageUrl: null,
+  guide: null,
   ...extra,
 });
 const set = (extra: Partial<SetTarget> = {}): SetTarget => ({
