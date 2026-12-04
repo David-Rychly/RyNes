@@ -32,12 +32,7 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
           <h2 className="type-h3">{exercise.name}</h2>
           <p className="type-small text-muted-foreground">{meta.join(", ")}</p>
           <div className="mt-2">
-            <ExerciseTools
-              live={live}
-              onRest={on.onRest}
-              typing={typing}
-              onTyping={setTyping}
-            />
+            <ExerciseTools live={live} onRest={on.onRest} typing={typing} onTyping={setTyping} />
           </div>
         </div>
         <Button

@@ -1,5 +1,6 @@
 export * from "./exercise-draft";
 export * from "./filter";
+export * from "./guide";
 export * from "./plates";
 export * from "./history";
 export * from "./progress";

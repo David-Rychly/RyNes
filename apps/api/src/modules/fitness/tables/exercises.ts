@@ -44,6 +44,8 @@ export const fitnessExercises = pgTable(
     movement: text().notNull(),
     videoUrl: text(),
     imageUrl: text(),
+    /** A Workout Guide drawing slug. */
+    guide: text(),
     removedAt: timestamp({ withTimezone: true }),
     createdBy: uuid().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

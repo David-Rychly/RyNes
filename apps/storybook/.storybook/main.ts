@@ -11,10 +11,14 @@ const config: StorybookConfig = {
     "../../../packages/ui/src/**/*.stories.@(ts|tsx)",
     "../../web/src/**/*.stories.@(ts|tsx)",
   ],
+  // The exercise drawings the fitness stories show.
+  staticDirs: [{ from: "../../web/public/exercise-guide", to: "/exercise-guide" }],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
   framework: {
     name: "@storybook/nextjs-vite",
-    options: { nextConfigPath: fileURLToPath(new URL("../../web/next.config.ts", import.meta.url)) },
+    options: {
+      nextConfigPath: fileURLToPath(new URL("../../web/next.config.ts", import.meta.url)),
+    },
   },
   core: { disableTelemetry: true },
   async viteFinal(config) {

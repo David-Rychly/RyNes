@@ -12,10 +12,12 @@ const exercise = (id: string, name: string, extra: Partial<Exercise> = {}): Exer
   movement: name,
   videoUrl: null,
   imageUrl: null,
+  guide: null,
   ...extra,
 });
 
 export const machinePress = exercise("machine-press", "Machine shoulder press", {
+  guide: "machine-shoulder-press",
   alsoWorks: ["triceps"],
   movement: "Shoulder press",
   description:
@@ -24,12 +26,14 @@ export const machinePress = exercise("machine-press", "Machine shoulder press", 
 
 export const exercises: Exercise[] = [
   exercise("bench", "Bench press", {
+    guide: "bench-press",
     bodyPart: "chest",
     alsoWorks: ["triceps", "shoulders"],
     equipment: "barbell",
     movement: "Bench press",
   }),
   exercise("chest-press", "Chest press", {
+    guide: "machine-chest-press",
     bodyPart: "chest",
     alsoWorks: ["triceps", "shoulders"],
     movement: "Bench press",
@@ -44,18 +48,25 @@ export const exercises: Exercise[] = [
   exercise("seated-row", "Seated row", { bodyPart: "back", movement: "Row" }),
   machinePress,
   exercise("db-press", "Dumbbell shoulder press", {
+    guide: "seated-dumbbell-press",
     alsoWorks: ["triceps"],
     equipment: "dumbbell",
     movement: "Shoulder press",
     videoUrl: "https://www.youtube.com/watch?v=qEwKCR5JCog",
   }),
   exercise("ohp", "Overhead press", {
+    guide: "overhead-press",
     alsoWorks: ["triceps", "core"],
     equipment: "barbell",
     movement: "Shoulder press",
   }),
-  exercise("lateral", "Lateral raise", { equipment: "dumbbell", movement: "Lateral raise" }),
+  exercise("lateral", "Lateral raise", {
+    guide: "lateral-raise",
+    equipment: "dumbbell",
+    movement: "Lateral raise",
+  }),
   exercise("pull-up", "Pull-up", {
+    guide: "pull-up",
     bodyPart: "back",
     alsoWorks: ["biceps"],
     equipment: "bodyweight",
@@ -63,6 +74,7 @@ export const exercises: Exercise[] = [
     movement: "Pull-up",
   }),
   exercise("plank", "Plank", {
+    guide: "plank",
     bodyPart: "core",
     equipment: "bodyweight",
     tracking: "time",

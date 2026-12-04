@@ -23,6 +23,7 @@ export const toExerciseDraft = (
         movement: "",
         videoUrl: "",
         imageUrl: "",
+        guide: null,
       };
 
 /** What to send, or the first thing to fix. A move without a movement name is its own movement. */

@@ -65,3 +65,13 @@
 @media (prefers-reduced-motion: reduce) {
   .menu-row { animation-name: fa-fade; }
 }
+
+/* Exercise drawings: the frames of a move take turns, like a flip book (see guide-frames.tsx). */
+@keyframes fa-flip {
+  0%, 24.99% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+.guide-flip > * {
+  animation: fa-flip 2.4s infinite;
+  animation-delay: calc(var(--step) * 0.6s - 2.4s);
+}
