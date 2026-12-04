@@ -1,13 +1,16 @@
+import { useWatch } from "react-hook-form";
 import { Dumbbell } from "lucide-react";
 import { Card } from "@repo/ui/components/card";
 import { EmptyState } from "@repo/ui/components/empty-state";
+import type { TemplateDraft } from "../../lib";
 import { SupersetList } from "../superset-list";
 import { PlannedExercise } from "./planned-exercise";
-import type { TemplateDraftState } from "./use-template-draft";
+import type { TemplateEditorState } from "./use-template-form";
 
 /** The template's exercises in order, with a count of exercises and working sets. */
-export function PlannedList({ state }: { state: TemplateDraftState }) {
-  const list = state.draft.exercises;
+export function PlannedList({ editor }: { editor: TemplateEditorState }) {
+  const { fields } = editor;
+  const list = useWatch<TemplateDraft, "exercises">({ name: "exercises" });
   const sets = list.reduce((n, e) => n + e.sets.filter((s) => !s.warmup).length, 0);
 
   return (
@@ -23,7 +26,7 @@ export function PlannedList({ state }: { state: TemplateDraftState }) {
           </span>
         ) : null}
       </div>
-      {list.length === 0 ? (
+      {fields.length === 0 ? (
         <Card variant="side">
           <EmptyState
             icon={<Dumbbell />}
@@ -33,19 +36,18 @@ export function PlannedList({ state }: { state: TemplateDraftState }) {
         </Card>
       ) : (
         <SupersetList
-          items={list.map((e) => ({ ...e, name: e.exercise.name }))}
-          onLink={state.link}
+          items={fields.map((f) => ({ ...f, name: f.exercise.name }))}
+          onLink={editor.link}
           render={(planned, i) => (
             <PlannedExercise
-              key={planned.key}
-              planned={planned}
-              open={state.open === planned.key}
+              key={planned.id}
+              index={i}
+              open={editor.open === planned.key}
               isFirst={i === 0}
-              isLast={i === list.length - 1}
-              onToggle={() => state.toggle(planned.key)}
-              onChange={(patch) => state.update(planned.key, patch)}
-              onMove={(by) => state.move(planned.key, by)}
-              onRemove={() => state.remove(planned.key)}
+              isLast={i === fields.length - 1}
+              onToggle={() => editor.toggle(planned.key)}
+              onMove={(by) => editor.move(planned.key, by)}
+              onRemove={() => editor.remove(planned.key)}
             />
           )}
         />

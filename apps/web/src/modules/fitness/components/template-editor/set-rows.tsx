@@ -1,27 +1,32 @@
+import { useFormContext } from "react-hook-form";
 import { X } from "lucide-react";
 import type { Tracking } from "@repo/shared/fitness";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { SET_FIELDS } from "../../constants";
-import type { DraftSet } from "../../lib";
+import type { DraftSet, TemplateDraft } from "../../lib";
 
 /** The planned sets as a small table of fields, warm-ups marked W. */
 export function SetRows({
+  index,
   name,
   tracking,
-  sets,
-  onChange,
+  rows,
+  onRemove,
 }: {
+  /** The exercise's place in the form's `exercises`. */
+  index: number;
   /** The exercise's name, for the fields' labels. */
   name: string;
   tracking: Tracking;
-  sets: DraftSet[];
-  onChange: (sets: DraftSet[]) => void;
+  /** The sets as laid out by the field array (`id` is the React key). */
+  rows: (DraftSet & { id: string })[];
+  onRemove: (i: number) => void;
 }) {
+  const { register, formState } = useFormContext<TemplateDraft>();
+  const errors = formState.errors.exercises?.[index]?.sets;
   const [{ field: first, label: firstLabel }, { field: second, label: secondLabel }] =
     SET_FIELDS[tracking];
-  const set = (i: number, patch: Partial<DraftSet>) =>
-    onChange(sets.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   let working = 0;
 
   return (
@@ -30,20 +35,20 @@ export function SetRows({
       <span className="type-small font-semibold text-subtle">{firstLabel}</span>
       <span className="type-small font-semibold text-subtle">{secondLabel}</span>
       <span />
-      {sets.map((s, i) => {
+      {rows.map((s, i) => {
         const label = s.warmup ? "W" : String(++working);
         const which = s.warmup ? `warm-up set` : `set ${label}`;
         return (
-          <div key={i} className="contents">
+          <div key={s.id} className="contents">
             <span className="type-num text-center text-muted-foreground">{label}</span>
             {[first, second].map((field, col) => (
               <Input
                 key={field}
                 inputMode={field === "kg" ? "decimal" : "numeric"}
                 aria-label={`${col === 0 ? firstLabel : secondLabel}, ${which} of ${name}`}
-                value={String(s[field])}
-                onChange={(e) => set(i, { [field]: e.target.value })}
+                aria-invalid={!!errors?.[i]?.[field] || undefined}
                 className="type-num"
+                {...register(`exercises.${index}.sets.${i}.${field}`)}
               />
             ))}
             <Button
@@ -51,8 +56,8 @@ export function SetRows({
               variant="ghost"
               size="icon"
               aria-label={`Remove ${which} of ${name}`}
-              disabled={sets.length === 1}
-              onClick={() => onChange(sets.filter((_, j) => j !== i))}
+              disabled={rows.length === 1}
+              onClick={() => onRemove(i)}
             >
               <X strokeWidth={1.75} />
             </Button>

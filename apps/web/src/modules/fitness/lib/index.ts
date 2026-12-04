@@ -16,3 +16,4 @@ export * from "./workout-edit";
 export * from "./workout-finish";
 export * from "./workout-rest";
 export * from "./workout-storage";
+export * from "./template-schema";

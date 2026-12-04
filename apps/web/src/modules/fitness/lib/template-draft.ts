@@ -1,5 +1,4 @@
 import {
-  TemplateInput,
   type Exercise,
   type SetTarget,
   type Template,
@@ -70,21 +69,3 @@ export const toTemplateDraft = (template: Template | null): TemplateDraft =>
         exercises: template.exercises.map(toDraftExercise),
       }
     : { name: "", note: "", exercises: [] };
-
-/** What to send, or the first thing to fix. */
-export const parseTemplate = (draft: TemplateDraft) =>
-  TemplateInput.safeParse({
-    name: draft.name,
-    note: draft.note,
-    exercises: draft.exercises.map((e) => ({
-      exerciseId: e.exercise.id,
-      restSeconds: e.restSeconds,
-      supersetWithPrevious: e.supersetWithPrevious,
-      sets: e.sets.map((s) => ({
-        warmup: s.warmup,
-        kg: readNumber(s.kg),
-        reps: e.exercise.tracking === "time" ? null : readNumber(s.reps),
-        seconds: e.exercise.tracking === "time" ? readNumber(s.seconds) : null,
-      })),
-    })),
-  });
