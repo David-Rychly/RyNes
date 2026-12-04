@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { Task, TaskInput, TaskPerson } from "@repo/shared/tasks";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { TaskInput, type Task, type TaskPerson } from "@repo/shared/tasks";
 import type { TaskActionResult } from "../../actions";
 import { blankTask, toInput } from "../../lib";
-import { toDraft } from "./draft";
 import { TaskFormView } from "./task-form-view";
 
-/** The form's state: the draft, saving, deleting with a confirm step, and the error to show. */
+/** The form's state: the fields, saving, and deleting with a confirm step. */
 export function TaskForm({
   task,
   people,
@@ -21,54 +22,42 @@ export function TaskForm({
   onDelete: (id: string) => Promise<TaskActionResult>;
   onDone: () => void;
 }) {
-  const [draft, setDraft] = useState(() => toDraft(task ? toInput(task) : blankTask()));
-  const [error, setError] = useState<string | null>(null);
+  const form = useForm({
+    resolver: zodResolver(TaskInput),
+    defaultValues: task ? toInput(task) : blankTask(),
+  });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  function save() {
-    if (!draft.title.trim()) {
-      setError("Give the task a name.");
-      return;
-    }
-    const minutes = Math.max(5, Math.round(Number(draft.minutes) || 0));
+  /** Runs a save or delete, then closes, or shows what went wrong above the buttons. */
+  const run = (send: () => Promise<TaskActionResult>) =>
     startTransition(async () => {
-      const result = await onSave(task?.id ?? null, { ...draft, title: draft.title.trim(), minutes });
-      if (result.status === "failed") setError(result.error);
+      const result = await send();
+      if (result.status === "failed") form.setError("root", { message: result.error });
       else onDone();
     });
-  }
+
+  const onSubmit = form.handleSubmit((input) => run(() => onSave(task?.id ?? null, input)));
 
   function remove() {
     if (!task) return;
-    startTransition(async () => {
-      const result = await onDelete(task.id);
-      if (result.status === "failed") setError(result.error);
-      else onDone();
-    });
+    if (!confirmDelete) return setConfirmDelete(true);
+    form.clearErrors("root");
+    run(() => onDelete(task.id));
   }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        save();
-      }}
-    >
-      <TaskFormView
-        draft={draft}
-        onChange={(patch) => {
-          setDraft((d) => ({ ...d, ...patch }));
-          if (patch.title?.trim()) setError(null);
-        }}
-        people={people}
-        isEditing={task !== null}
-        error={error}
-        pending={pending}
-        confirmDelete={confirmDelete}
-        onDelete={() => (confirmDelete ? remove() : setConfirmDelete(true))}
-        onCancel={onDone}
-      />
-    </form>
+    <FormProvider {...form}>
+      <form onSubmit={onSubmit} noValidate>
+        <TaskFormView
+          people={people}
+          isEditing={task !== null}
+          pending={pending}
+          confirmDelete={confirmDelete}
+          onDelete={remove}
+          onCancel={onDone}
+        />
+      </form>
+    </FormProvider>
   );
 }

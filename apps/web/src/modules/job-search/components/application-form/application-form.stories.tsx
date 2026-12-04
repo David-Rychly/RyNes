@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { applications, cvs, mews, today } from "../fixtures";
 import { ApplicationForm } from "./application-form";
 import { ApplicationFormSkeleton } from "./application-form-skeleton";
@@ -39,6 +40,21 @@ export const Offer: Story = { args: { application: applications.find((a) => a.id
 
 export const NoCvVersionsYet: Story = { args: { application: null, cvs: [] } };
 
+/** No company, a link without https:// and a step with nothing said: each error shows at its field. */
+export const Invalid: Story = {
+  args: { application: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText(/link to the job posting/i), "mews.com/careers");
+    await userEvent.click(canvas.getByRole("button", { name: "Call with recruiter" }));
+    await userEvent.clear(canvas.getByLabelText("What happened"));
+    await userEvent.click(canvas.getByRole("button", { name: "Save application" }));
+    await expect(await canvas.findByText("Add the company name so you can find it later.")).toBeVisible();
+    await expect(canvas.getByText("Start the link with https://")).toBeVisible();
+    await expect(canvas.getByText("Say what happened.")).toBeVisible();
+  },
+};
+
 export const SaveFails: Story = {
   args: {
     actions: {
@@ -48,6 +64,11 @@ export const SaveFails: Story = {
       }),
       remove: async () => ({ status: "done" }),
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Save application" }));
+    await expect(await canvas.findByText(/couldn't reach the server/i)).toBeVisible();
   },
 };
 

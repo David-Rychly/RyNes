@@ -2,16 +2,18 @@ import type { ReactNode } from "react";
 import { CircleX } from "lucide-react";
 import { Label } from "@repo/ui/components/label";
 
-/** A labelled form field. */
+/** A labelled form field. `error` shows under it as `${id}-error`, for the control's `aria-describedby`. */
 export function Field({
   id,
   label,
   optional,
+  error,
   children,
 }: {
   id: string;
   label: string;
   optional?: boolean;
+  error?: string;
   children: ReactNode;
 }) {
   return (
@@ -21,6 +23,7 @@ export function Field({
         {optional ? <span className="font-normal text-muted-foreground">(optional)</span> : null}
       </Label>
       {children}
+      {error ? <ErrorLine id={`${id}-error`}>{error}</ErrorLine> : null}
     </div>
   );
 }

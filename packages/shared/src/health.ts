@@ -11,7 +11,7 @@ export const Prep = z.enum(["quick", "batch"]);
 export type Prep = z.infer<typeof Prep>;
 
 export const DishInput = z.object({
-  name: z.string().trim().min(1, "Give the dish a name.").max(80),
+  name: z.string().trim().min(1, "Give the dish a name.").max(80, "Keep the name under 80 characters."),
   /** The meals this dish can be planned for. */
   slots: z.array(MealSlot).min(1, "Pick at least one meal."),
   /** Per portion. */
@@ -20,12 +20,12 @@ export const DishInput = z.object({
     .int()
     .min(50, "Calories are between 50 and 2000.")
     .max(2000, "Calories are between 50 and 2000."),
-  proteinG: z.number().int().min(0).max(200, "Protein is at most 200 g."),
+  proteinG: z.number().int().min(0, "Protein can't be negative.").max(200, "Protein is at most 200 g."),
   prep: Prep,
   /** Days one cooking covers; 1 for quick dishes. */
-  portions: z.number().int().min(1).max(7, "One cooking covers at most 7 days."),
+  portions: z.number().int().min(1, "One cooking covers at least 1 day.").max(7, "One cooking covers at most 7 days."),
   /** Ingredients and how to make it. */
-  notes: z.string().trim().max(500),
+  notes: z.string().trim().max(500, "Keep it under 500 characters."),
 });
 export type DishInput = z.infer<typeof DishInput>;
 

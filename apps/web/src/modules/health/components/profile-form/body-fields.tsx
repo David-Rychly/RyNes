@@ -1,43 +1,40 @@
-import type { Activity } from "@repo/shared/health";
+import { Controller, useFormContext } from "react-hook-form";
 import { Segmented } from "@/components/form/segmented";
+import { SelectField } from "@/components/form/select-field";
 import { ACTIVITY_LABEL, SEX_OPTIONS } from "../../constants";
 import type { ProfileDraft } from "../../lib";
 import { NumberField } from "./number-field";
-import { SelectField } from "@/components/form/select-field";
 
-export type DraftProps = { draft: ProfileDraft; onChange: (patch: Partial<ProfileDraft>) => void };
+const ACTIVITY_OPTIONS = Object.entries(ACTIVITY_LABEL).map(([value, label]) => ({ value, label }));
 
 /** What the calorie estimate is worked out from. */
-export function BodyFields({ draft, onChange }: DraftProps) {
+export function BodyFields() {
+  const { control } = useFormContext<ProfileDraft>();
   return (
     <>
-      <Segmented
-        id="profile-sex"
-        label="Sex"
-        options={SEX_OPTIONS}
-        value={draft.sex}
-        onChange={(sex) => onChange({ sex })}
+      <Controller
+        control={control}
+        name="sex"
+        render={({ field }) => (
+          <Segmented id="profile-sex" label="Sex" options={SEX_OPTIONS} value={field.value} onChange={field.onChange} />
+        )}
       />
-      <div className="grid grid-cols-2 gap-4">
-        <NumberField
-          id="profile-birth-year"
-          label="Birth year"
-          value={draft.birthYear}
-          onChange={(birthYear) => onChange({ birthYear })}
-        />
-        <NumberField
-          id="profile-height"
-          label="Height (cm)"
-          value={draft.heightCm}
-          onChange={(heightCm) => onChange({ heightCm })}
-        />
+      <div className="grid grid-cols-2 items-start gap-4">
+        <NumberField id="profile-birth-year" name="birthYear" label="Birth year" />
+        <NumberField id="profile-height" name="heightCm" label="Height (cm)" />
       </div>
-      <SelectField
-        id="profile-activity"
-        label="A typical week"
-        value={draft.activity}
-        options={Object.entries(ACTIVITY_LABEL).map(([value, label]) => ({ value, label }))}
-        onChange={(activity) => onChange({ activity: activity as Activity })}
+      <Controller
+        control={control}
+        name="activity"
+        render={({ field }) => (
+          <SelectField
+            id="profile-activity"
+            label="A typical week"
+            value={field.value}
+            options={ACTIVITY_OPTIONS}
+            onChange={field.onChange}
+          />
+        )}
       />
     </>
   );

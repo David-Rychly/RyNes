@@ -50,15 +50,15 @@ export const TaskList = z.array(Task);
 
 /** What the add and edit form sends. */
 export const TaskInput = z.object({
-  title: z.string().trim().min(1, "Give the task a name.").max(120),
-  description: z.string().trim().max(1000),
+  title: z.string().trim().min(1, "Give the task a name.").max(120, "Keep the title under 120 characters."),
+  description: z.string().trim().max(1000, "Keep the description under 1000 characters."),
   type: TaskType,
   assigneeId: z.string().nullable(),
   minutes: z
-    .number()
-    .int()
+    .number({ error: "Add a time estimate in minutes." })
+    .int("Use whole minutes.")
     .min(5, "Allow at least 5 minutes.")
-    .max(24 * 60),
+    .max(24 * 60, "Keep it under a day."),
   importance: TaskImportance,
   difficulty: TaskDifficulty,
   deadline: DayKey.nullable(),

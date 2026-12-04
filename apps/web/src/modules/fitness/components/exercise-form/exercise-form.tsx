@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { BodyPart, Exercise, ExerciseInput } from "@repo/shared/fitness";
-import { parseExercise, toExerciseDraft, type ActionResult } from "../../lib";
+import { ExerciseDraftSchema, toExerciseDraft, type ActionResult } from "../../lib";
 import { ExerciseFormView } from "./exercise-form-view";
 
 export type ExerciseActions = {
@@ -10,7 +12,7 @@ export type ExerciseActions = {
   remove: (id: string) => Promise<ActionResult>;
 };
 
-/** The form's state: the draft, saving, removing with a confirm step, and the error to show. */
+/** The form's state: the fields, saving, and removing with a confirm step. */
 export function ExerciseForm({
   exercise,
   bodyPart,
@@ -26,46 +28,41 @@ export function ExerciseForm({
   /** Called after saving or cancelling; `removed` after a removal. */
   onDone: (removed?: boolean) => void;
 }) {
-  const [draft, setDraft] = useState(() => toExerciseDraft(exercise, bodyPart));
-  const [error, setError] = useState<string | null>(null);
+  const form = useForm({
+    resolver: zodResolver(ExerciseDraftSchema),
+    defaultValues: toExerciseDraft(exercise, bodyPart),
+  });
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const run = (action: () => Promise<ActionResult>, removed = false) =>
     startTransition(async () => {
       const result = await action();
-      if (result.status === "failed") setError(result.error);
+      if (result.status === "failed") form.setError("root", { message: result.error });
       else onDone(removed);
     });
 
+  const onSubmit = form.handleSubmit((input) => run(() => actions.save(exercise?.id ?? null, input)));
+
+  function remove() {
+    if (!exercise) return;
+    if (!confirmRemove) return setConfirmRemove(true);
+    form.clearErrors("root");
+    run(() => actions.remove(exercise.id), true);
+  }
+
   return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        const parsed = parseExercise(draft);
-        if (!parsed.success) setError(parsed.error.issues[0]?.message ?? "Check the details.");
-        else run(() => actions.save(exercise?.id ?? null, parsed.data));
-      }}
-    >
-      <ExerciseFormView
-        draft={draft}
-        movements={movements}
-        onChange={(patch) => {
-          setDraft((d) => ({ ...d, ...patch }));
-          setError(null);
-        }}
-        isEditing={exercise !== null}
-        error={error}
-        pending={pending}
-        confirmRemove={confirmRemove}
-        onRemove={() =>
-          confirmRemove && exercise
-            ? run(() => actions.remove(exercise.id), true)
-            : setConfirmRemove(true)
-        }
-        onCancel={() => onDone()}
-      />
-    </form>
+    <FormProvider {...form}>
+      <form noValidate onSubmit={onSubmit}>
+        <ExerciseFormView
+          movements={movements}
+          isEditing={exercise !== null}
+          pending={pending}
+          confirmRemove={confirmRemove}
+          onRemove={remove}
+          onCancel={() => onDone()}
+        />
+      </form>
+    </FormProvider>
   );
 }

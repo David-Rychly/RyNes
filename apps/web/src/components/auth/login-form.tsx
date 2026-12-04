@@ -1,69 +1,67 @@
 "use client";
 
-import { useActionState } from "react";
-import { CircleX, LogIn } from "lucide-react";
+import { useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { LogIn } from "lucide-react";
+import { LoginRequest } from "@repo/shared/auth";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
+import { ErrorLine, Field } from "@/components/form/field";
 import type { SignInState } from "@/core/auth/actions";
 
-type SignInAction = (prev: SignInState, form: FormData) => Promise<SignInState>;
+type SignInAction = (values: LoginRequest, next: string | null) => Promise<SignInState>;
 
 /** Signs in, then returns to the page the proxy sent you away from (`?next=`). */
 export function LoginForm({ action }: { action: SignInAction }) {
-  const [state, formAction, pending] = useActionState((prev: SignInState, form: FormData) => {
-    const next = new URLSearchParams(window.location.search).get("next");
-    if (next) form.set("next", next);
-    return action(prev, form);
-  }, { status: "idle" });
+  const [pending, startTransition] = useTransition();
+  const { register, handleSubmit, setError, formState } = useForm({
+    resolver: zodResolver(LoginRequest),
+    defaultValues: { email: "", password: "" },
+  });
+  const { errors } = formState;
 
-  return (
-    <form action={formAction}>
-      <LoginFormView state={state} pending={pending} />
-    </form>
+  const onSubmit = handleSubmit((values) =>
+    // A transition stays pending through the redirect, so the button doesn't flash back.
+    startTransition(async () => {
+      const next = new URLSearchParams(window.location.search).get("next");
+      const result = await action(values, next);
+      if (result.status === "failed") setError("root", { message: result.error });
+    }),
   );
-}
 
-/** The fields and what the last try said. Kept apart so stories can show every state. */
-export function LoginFormView({ state, pending }: { state: SignInState; pending: boolean }) {
-  const failed = !pending && state.status === "failed";
+  const failed = !pending && !!errors.root;
+  const describedBy = (field: "email" | "password") =>
+    [errors[field] && `${field}-error`, failed && "sign-in-error"].filter(Boolean).join(" ") ||
+    undefined;
+
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="email">Email</Label>
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <Field id="email" label="Email" error={errors.email?.message}>
         <Input
           id="email"
-          name="email"
           type="email"
           autoComplete="username"
-          required
-          defaultValue={state.status === "failed" ? state.email : undefined}
-          aria-invalid={failed || undefined}
-          aria-describedby={failed ? "sign-in-error" : undefined}
+          aria-invalid={!!errors.email || failed || undefined}
+          aria-describedby={describedBy("email")}
+          {...register("email")}
         />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Password</Label>
+      </Field>
+      <Field id="password" label="Password" error={errors.password?.message}>
         <Input
           id="password"
-          name="password"
           type="password"
           autoComplete="current-password"
-          required
-          aria-invalid={failed || undefined}
-          aria-describedby={failed ? "sign-in-error" : undefined}
+          aria-invalid={!!errors.password || failed || undefined}
+          aria-describedby={describedBy("password")}
+          {...register("password")}
         />
-      </div>
-      {failed ? (
-        <p id="sign-in-error" role="alert" className="type-small inline-flex items-start gap-1.5 text-destructive">
-          <CircleX className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
-          {state.error}
-        </p>
-      ) : null}
+      </Field>
+      {failed ? <ErrorLine id="sign-in-error">{errors.root?.message}</ErrorLine> : null}
       <Button type="submit" disabled={pending} className="mt-1">
         <LogIn strokeWidth={1.75} />
         {pending ? "Signing in…" : "Sign in"}
       </Button>
-    </div>
+    </form>
   );
 }

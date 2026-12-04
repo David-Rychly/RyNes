@@ -85,6 +85,17 @@ Styling rules:
   - **Refreshing**: while data refreshes (after an action, `router.refresh()`), the current content stays visible; never fall back to the skeleton.
 - Every write (form, button, server action) handles pending (control disabled, spinner), success (the result is visible), and failure (inline error, input kept, field errors next to their fields).
 
+## Forms
+
+Every form uses react-hook-form with a zod schema (`zodResolver`). See `components/auth/login-form.tsx` (simple) and `modules/fitness/components/template-editor/` (field arrays) as examples.
+
+- The schema is the module's contract in `@repo/shared/<id>`, with a short plain message on every rule. When inputs are typed as text (numbers, links), a draft schema in the module's `lib/` turns them into the contract (`ExerciseDraftSchema`, `TemplateDraftSchema`). Put field checks in its first stage: zod skips `.transform`/`.pipe` once the first stage has issues, so later checks would hide.
+- The server action takes typed values (not `FormData`) and validates them again with `safeParse`.
+- Pending comes from `useTransition`, which stays pending through a redirect. A failed action goes to `form.setError("root", { message })`, shown above the buttons; field errors go in `Field`'s `error` prop, with `aria-invalid` and `aria-describedby={`${id}-error`}` on the control.
+- Controls without a native input (Select, ToggleGroup, Switch, Combobox, file) use `Controller` / `useController`; lists use `useFieldArray`; a form split across files uses `FormProvider` + `useFormContext`.
+- Read values with `useWatch`; `watch()` fails the React Compiler lint.
+- Stories cover the invalid, pending and failed states with `play` functions.
+
 ## Storybook
 
 Storybook (`apps/storybook`, `pnpm storybook` → http://localhost:6006) is the catalogue of every component and state. A component is finished only when it has a story:

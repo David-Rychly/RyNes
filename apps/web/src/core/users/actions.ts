@@ -23,18 +23,15 @@ async function send(path: string, init: RequestInit): Promise<AccountFormState> 
   }
 }
 
-export async function addAccount(_prev: AccountFormState, form: FormData): Promise<AccountFormState> {
-  const parsed = CreateUser.safeParse(Object.fromEntries(form));
+/** The add-someone form's values, checked again here: the browser's check can be skipped. */
+export async function addAccount(values: CreateUser): Promise<AccountFormState> {
+  const parsed = CreateUser.safeParse(values);
   if (!parsed.success) return { status: "failed", error: parsed.error.issues[0]?.message ?? "Check the details." };
   return send("/api/users", { method: "POST", body: JSON.stringify(parsed.data) });
 }
 
-export async function setAccountPassword(
-  id: string,
-  _prev: AccountFormState,
-  form: FormData,
-): Promise<AccountFormState> {
-  const parsed = SetPassword.safeParse({ password: form.get("password") });
+export async function setAccountPassword(id: string, values: SetPassword): Promise<AccountFormState> {
+  const parsed = SetPassword.safeParse(values);
   if (!parsed.success) return { status: "failed", error: parsed.error.issues[0]?.message ?? "Check the password." };
   return send(`/api/users/${encodeURIComponent(id)}/password`, { method: "PUT", body: JSON.stringify(parsed.data) });
 }

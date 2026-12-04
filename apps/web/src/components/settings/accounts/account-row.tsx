@@ -21,7 +21,7 @@ export function AccountRow({ user, isYou, actions }: { user: User; isYou: boolea
       </div>
       <Badge variant="secondary">{roleLabel(user.role)}</Badge>
       <div className="flex gap-1">
-        <SetPassword user={user} action={(prev, form) => actions.setPassword(user.id, prev, form)} />
+        <SetPassword user={user} action={(values) => actions.setPassword(user.id, values)} />
         {isYou ? null : <RemoveAccount user={user} action={() => actions.remove(user.id)} />}
       </div>
     </li>
