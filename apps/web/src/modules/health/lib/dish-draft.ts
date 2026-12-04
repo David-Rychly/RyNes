@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { DishInput, type Dish, type MealSlot, type Prep } from "@repo/shared/health";
 
 /** The dish form's fields: numbers stay text while being typed. */
@@ -22,11 +23,22 @@ export const toDishDraft = (dish: Dish | null, slot: MealSlot = "dinner"): DishD
       }
     : { name: "", slots: [slot], kcal: "", proteinG: "", prep: "quick", portions: "2", notes: "" };
 
-/** What to send, or the first thing to fix. */
-export const parseDish = (draft: DishDraft) =>
-  DishInput.safeParse({
-    ...draft,
-    kcal: Math.round(Number(draft.kcal)),
-    proteinG: Math.round(Number(draft.proteinG)),
-    portions: draft.prep === "batch" ? Math.round(Number(draft.portions)) : 1,
-  });
+/** A whole number as typed; empty counts as 0, so the range check says what's wrong. */
+const typedInt = z.string().transform((text) => Math.round(Number(text)));
+
+/**
+ * The dish form: numbers stay text while typed, and a quick dish covers one day. What it outputs
+ * is a `DishInput`. Every field is checked in the first step, so all their errors show at once.
+ */
+export const DishDraftSchema = z
+  .object({
+    name: DishInput.shape.name,
+    slots: DishInput.shape.slots,
+    kcal: typedInt.pipe(DishInput.shape.kcal),
+    proteinG: typedInt.pipe(DishInput.shape.proteinG),
+    prep: DishInput.shape.prep,
+    portions: typedInt,
+    notes: DishInput.shape.notes,
+  })
+  .transform((d) => ({ ...d, portions: d.prep === "batch" ? d.portions : 1 }))
+  .pipe(DishInput);

@@ -1,3 +1,4 @@
+import { useFormContext } from "react-hook-form";
 import { Button } from "@repo/ui/components/button";
 import { DialogDescription, DialogHeader, DialogTitle } from "@repo/ui/components/dialog";
 import { Input } from "@repo/ui/components/input";
@@ -7,53 +8,49 @@ import type { DishDraft } from "../../lib";
 import { CookingFields } from "./cooking-fields";
 import { NumberFields } from "./number-fields";
 
-/** The dish fields and buttons. Kept apart from the form's state so stories can show every state. */
+/** The dish fields and buttons, read from the surrounding form. */
 export function DishFormView({
-  draft,
-  onChange,
   isEditing,
-  error,
   pending,
-  confirmRemove = false,
+  confirmRemove,
   onRemove,
   onCancel,
 }: {
-  draft: DishDraft;
-  onChange: (patch: Partial<DishDraft>) => void;
   isEditing: boolean;
-  error: string | null;
   pending: boolean;
-  confirmRemove?: boolean;
-  onRemove?: () => void;
-  onCancel?: () => void;
+  confirmRemove: boolean;
+  onRemove: () => void;
+  onCancel: () => void;
 }) {
+  const { register, formState } = useFormContext<DishDraft>();
+  const { errors } = formState;
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>{isEditing ? "Edit dish" : "New dish"}</DialogTitle>
         <DialogDescription>Numbers are for one portion.</DialogDescription>
       </DialogHeader>
-      <Field id="dish-name" label="Name">
+      <Field id="dish-name" label="Name" error={errors.name?.message}>
         <Input
           id="dish-name"
-          value={draft.name}
-          onChange={(e) => onChange({ name: e.target.value })}
           placeholder="e.g. Red lentil soup"
-          maxLength={80}
+          aria-invalid={!!errors.name || undefined}
+          aria-describedby={errors.name ? "dish-name-error" : undefined}
+          {...register("name")}
         />
       </Field>
-      <NumberFields draft={draft} onChange={onChange} />
-      <CookingFields draft={draft} onChange={onChange} />
-      <Field id="dish-notes" label="Ingredients and how" optional>
+      <NumberFields />
+      <CookingFields />
+      <Field id="dish-notes" label="Ingredients and how" optional error={errors.notes?.message}>
         <Textarea
           id="dish-notes"
           rows={3}
-          value={draft.notes}
-          onChange={(e) => onChange({ notes: e.target.value })}
-          maxLength={500}
+          aria-invalid={!!errors.notes || undefined}
+          aria-describedby={errors.notes ? "dish-notes-error" : undefined}
+          {...register("notes")}
         />
       </Field>
-      {error ? <ErrorLine>{error}</ErrorLine> : null}
+      {!pending && errors.root ? <ErrorLine>{errors.root.message}</ErrorLine> : null}
       {confirmRemove ? (
         <p className="type-small text-muted-foreground">
           It also leaves the plan from today on. Past days keep it.

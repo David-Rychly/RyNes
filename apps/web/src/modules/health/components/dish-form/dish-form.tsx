@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { Dish, DishInput, MealSlot } from "@repo/shared/health";
-import { parseDish, toDishDraft, type ActionResult } from "../../lib";
+import { DishDraftSchema, toDishDraft, type ActionResult } from "../../lib";
 import { DishFormView } from "./dish-form-view";
 
 export type DishActions = {
@@ -10,7 +12,7 @@ export type DishActions = {
   remove: (id: string) => Promise<ActionResult>;
 };
 
-/** The form's state: the draft, saving, removing with a confirm step, and the error to show. */
+/** The form's state: the fields, saving, and removing with a confirm step. */
 export function DishForm({
   dish,
   slot,
@@ -23,43 +25,40 @@ export function DishForm({
   actions: DishActions;
   onDone: () => void;
 }) {
-  const [draft, setDraft] = useState(() => toDishDraft(dish, slot));
-  const [error, setError] = useState<string | null>(null);
+  const form = useForm({
+    resolver: zodResolver(DishDraftSchema),
+    defaultValues: toDishDraft(dish, slot),
+  });
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const run = (action: () => Promise<ActionResult>) =>
     startTransition(async () => {
       const result = await action();
-      if (result.status === "failed") setError(result.error);
+      if (result.status === "failed") form.setError("root", { message: result.error });
       else onDone();
     });
 
+  const onSubmit = form.handleSubmit((input) => run(() => actions.save(dish?.id ?? null, input)));
+
+  function remove() {
+    if (!dish) return;
+    if (!confirmRemove) return setConfirmRemove(true);
+    form.clearErrors("root");
+    run(() => actions.remove(dish.id));
+  }
+
   return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        const parsed = parseDish(draft);
-        if (!parsed.success) setError(parsed.error.issues[0]?.message ?? "Check the details.");
-        else run(() => actions.save(dish?.id ?? null, parsed.data));
-      }}
-    >
-      <DishFormView
-        draft={draft}
-        onChange={(patch) => {
-          setDraft((d) => ({ ...d, ...patch }));
-          setError(null);
-        }}
-        isEditing={dish !== null}
-        error={error}
-        pending={pending}
-        confirmRemove={confirmRemove}
-        onRemove={() =>
-          confirmRemove && dish ? run(() => actions.remove(dish.id)) : setConfirmRemove(true)
-        }
-        onCancel={onDone}
-      />
-    </form>
+    <FormProvider {...form}>
+      <form noValidate onSubmit={onSubmit}>
+        <DishFormView
+          isEditing={dish !== null}
+          pending={pending}
+          confirmRemove={confirmRemove}
+          onRemove={remove}
+          onCancel={onDone}
+        />
+      </form>
+    </FormProvider>
   );
 }
