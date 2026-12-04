@@ -1,4 +1,4 @@
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import {
   Combobox,
   ComboboxContent,
@@ -12,8 +12,8 @@ import { GUIDE_OPTIONS, guideFrame, type ExerciseDraft, type GuideOption } from 
 
 /** Picks one of the Workout Guide drawings of the move, by name, with a preview of the first one. */
 export function GuideField() {
-  const { control, watch } = useFormContext<ExerciseDraft>();
-  const guide = watch("guide");
+  const { control } = useFormContext<ExerciseDraft>();
+  const guide = useWatch({ control, name: "guide" });
   const picked = GUIDE_OPTIONS.find((o) => o.value === guide) ?? null;
   return (
     <div className="flex items-end gap-3">

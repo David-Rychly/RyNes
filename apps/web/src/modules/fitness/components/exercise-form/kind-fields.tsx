@@ -1,4 +1,4 @@
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Input } from "@repo/ui/components/input";
 import { Field } from "@/components/form/field";
 import { Segmented } from "@/components/form/segmented";
@@ -15,8 +15,8 @@ export function KindFields({
   /** Movements already on the list, offered while typing. */
   movements: string[];
 }) {
-  const { register, control, watch, formState } = useFormContext<ExerciseDraft>();
-  const [name, tracking] = watch(["name", "tracking"]);
+  const { register, control, formState } = useFormContext<ExerciseDraft>();
+  const [name, tracking] = useWatch({ control, name: ["name", "tracking"] });
   const movementError = formState.errors.movement?.message;
   return (
     <>

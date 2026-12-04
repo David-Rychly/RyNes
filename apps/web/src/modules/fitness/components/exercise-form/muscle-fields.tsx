@@ -1,4 +1,4 @@
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import type { BodyPart } from "@repo/shared/fitness";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Label } from "@repo/ui/components/label";
@@ -11,8 +11,8 @@ const options = BODY_PARTS.map((p) => ({ value: p, label: BODY_PART_LABEL[p] }))
 
 /** The main muscle, and the others it works too. */
 export function MuscleFields() {
-  const { control, watch, getValues, setValue, formState } = useFormContext<ExerciseDraft>();
-  const bodyPart = watch("bodyPart");
+  const { control, getValues, setValue, formState } = useFormContext<ExerciseDraft>();
+  const bodyPart = useWatch({ control, name: "bodyPart" });
   const others = BODY_PARTS.filter((p) => p !== bodyPart);
   const alsoError = formState.errors.alsoWorks?.message;
   return (

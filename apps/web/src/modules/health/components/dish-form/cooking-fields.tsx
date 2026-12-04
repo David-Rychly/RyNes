@@ -1,4 +1,4 @@
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
@@ -9,8 +9,8 @@ import type { DishDraft } from "../../lib";
 
 /** Which meals the dish suits, and how much cooking it takes. */
 export function CookingFields() {
-  const { register, control, watch, formState } = useFormContext<DishDraft>();
-  const prep = watch("prep");
+  const { register, control, formState } = useFormContext<DishDraft>();
+  const prep = useWatch({ control, name: "prep" });
   const { slots: slotsError, portions: portionsError } = formState.errors;
   return (
     <>
