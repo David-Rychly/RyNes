@@ -9,7 +9,7 @@ import {
   AccountsCardSkeleton,
   AddAccountForm,
   RemoveAccountView,
-  SetPasswordFormView,
+  SetPasswordForm,
   type AccountActions,
 } from ".";
 
@@ -120,11 +120,18 @@ export const AddSomeoneEmailTaken: Story = {
   },
 };
 
+async function changePassword(password: string) {
+  const body = within(document.body);
+  await userEvent.type(body.getByLabelText("Password"), password);
+  await userEvent.click(body.getByRole("button", { name: "Change password" }));
+  return body;
+}
+
 export const NewPassword: Story = {
   name: "New password",
   render: () => (
     <Open>
-      <SetPasswordFormView name="Jana" state={{ status: "idle" }} pending={false} />
+      <SetPasswordForm name="Jana" action={done} />
     </Open>
   ),
 };
@@ -133,22 +140,39 @@ export const NewPasswordTooShort: Story = {
   name: "New password · too short",
   render: () => (
     <Open>
-      <SetPasswordFormView
-        name="Jana"
-        state={{ status: "failed", error: "Use at least 8 characters for the password." }}
-        pending={false}
-      />
+      <SetPasswordForm name="Jana" action={done} />
     </Open>
   ),
+  play: async () => {
+    const body = await changePassword("kvet");
+    await expect(await body.findByText("Use at least 8 characters for the password.")).toBeVisible();
+  },
+};
+
+export const NewPasswordFailed: Story = {
+  name: "New password · failed",
+  render: () => (
+    <Open>
+      <SetPasswordForm name="Jana" action={fails("Couldn't reach the server. Try again in a moment.")} />
+    </Open>
+  ),
+  play: async () => {
+    const body = await changePassword("kvetina-2026");
+    await expect(await body.findByRole("alert")).toHaveTextContent("Couldn't reach the server");
+  },
 };
 
 export const NewPasswordChanged: Story = {
   name: "New password · changed",
   render: () => (
     <Open>
-      <SetPasswordFormView name="Jana" state={{ status: "done" }} pending={false} />
+      <SetPasswordForm name="Jana" action={done} />
     </Open>
   ),
+  play: async () => {
+    const body = await changePassword("kvetina-2026");
+    await expect(await body.findByRole("status")).toHaveTextContent("Password changed");
+  },
 };
 
 export const Remove: Story = {
