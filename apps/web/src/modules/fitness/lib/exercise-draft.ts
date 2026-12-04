@@ -1,10 +1,27 @@
+import { z } from "zod";
 import { ExerciseInput, type BodyPart, type Exercise } from "@repo/shared/fitness";
 
-/** The exercise form's fields: links stay text while being typed, empty meaning none. */
-export type ExerciseDraft = Omit<ExerciseInput, "videoUrl" | "imageUrl"> & {
-  videoUrl: string;
-  imageUrl: string;
-};
+/** A link as typed: empty means none. */
+const typedLink = z
+  .string()
+  .trim()
+  .transform((v) => v || null)
+  .pipe(ExerciseInput.shape.videoUrl);
+
+/**
+ * The exercise form: links stay text while being typed, and a move without a movement name is its
+ * own movement. What it outputs is an `ExerciseInput`.
+ */
+export const ExerciseDraftSchema = ExerciseInput.extend({
+  movement: z.string(),
+  videoUrl: typedLink,
+  imageUrl: typedLink,
+})
+  .transform((d) => ({ ...d, movement: d.movement.trim() || d.name }))
+  .pipe(ExerciseInput);
+
+/** The exercise form's fields as typed. */
+export type ExerciseDraft = z.input<typeof ExerciseDraftSchema>;
 
 /** The fields of `exercise`, or of a new one for the body part being looked at. */
 export const toExerciseDraft = (
@@ -25,12 +42,3 @@ export const toExerciseDraft = (
         imageUrl: "",
         guide: null,
       };
-
-/** What to send, or the first thing to fix. A move without a movement name is its own movement. */
-export const parseExercise = (draft: ExerciseDraft) =>
-  ExerciseInput.safeParse({
-    ...draft,
-    movement: draft.movement.trim() || draft.name.trim(),
-    videoUrl: draft.videoUrl.trim() || null,
-    imageUrl: draft.imageUrl.trim() || null,
-  });
