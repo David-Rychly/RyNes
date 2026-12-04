@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useTransition } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { Profile, ProfileInput } from "@repo/shared/health";
 import { Button } from "@repo/ui/components/button";
 import { ErrorLine } from "@/components/form/field";
-import { parseProfile, toProfileDraft, type ActionResult } from "../../lib";
+import { profileDraftSchema, toProfileDraft, type ActionResult } from "../../lib";
 import { BodyFields } from "./body-fields";
 import { GoalFields } from "./goal-fields";
 
@@ -23,43 +25,36 @@ export function ProfileForm({
   onDone?: () => void;
   onCancel?: () => void;
 }) {
-  const [draft, setDraft] = useState(() => toProfileDraft(profile));
-  const [error, setError] = useState<string | null>(null);
+  const schema = useMemo(() => profileDraftSchema(needsWeight), [needsWeight]);
+  const form = useForm({ resolver: zodResolver(schema), defaultValues: toProfileDraft(profile) });
   const [pending, startTransition] = useTransition();
-  const change = (patch: Partial<typeof draft>) => {
-    setDraft((d) => ({ ...d, ...patch }));
-    setError(null);
-  };
 
+  const onSubmit = form.handleSubmit((input) =>
+    startTransition(async () => {
+      const result = await onSave(input);
+      if (result.status === "failed") form.setError("root", { message: result.error });
+      else onDone?.();
+    }),
+  );
+
+  const rootError = form.formState.errors.root?.message;
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const parsed = parseProfile(draft, needsWeight);
-        if (!parsed.success)
-          return setError(parsed.error.issues[0]?.message ?? "Check the details.");
-        startTransition(async () => {
-          const result = await onSave(parsed.data);
-          if (result.status === "failed") setError(result.error);
-          else onDone?.();
-        });
-      }}
-    >
-      <BodyFields draft={draft} onChange={change} />
-      <GoalFields draft={draft} onChange={change} needsWeight={needsWeight} />
-      {error ? <ErrorLine>{error}</ErrorLine> : null}
-      <div className="flex justify-end gap-3">
-        {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
-            Cancel
+    <FormProvider {...form}>
+      <form noValidate className="flex flex-col gap-5" onSubmit={onSubmit}>
+        <BodyFields />
+        <GoalFields needsWeight={needsWeight} />
+        {!pending && rootError ? <ErrorLine>{rootError}</ErrorLine> : null}
+        <div className="flex justify-end gap-3">
+          {onCancel ? (
+            <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
+              Cancel
+            </Button>
+          ) : null}
+          <Button type="submit" disabled={pending}>
+            {pending ? "Saving…" : "Save my numbers"}
           </Button>
-        ) : null}
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save my numbers"}
-        </Button>
-      </div>
-    </form>
+        </div>
+      </form>
+    </FormProvider>
   );
 }
