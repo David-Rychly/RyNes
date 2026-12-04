@@ -82,7 +82,7 @@ export function RemoveAccountView({
         </DialogDescription>
       </DialogHeader>
       <FormFooter
-        state={state}
+        error={state.status === "failed" ? state.error : undefined}
         pending={pending}
         submit="Remove"
         pendingText="Removing…"

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 import type { User } from "@repo/shared/auth";
 import { Dialog, DialogContent } from "@repo/ui/components/dialog";
 import type { AccountFormState } from "@/core/users/actions";
 import {
   AccountsCard,
   AccountsCardSkeleton,
-  AddAccountFormView,
+  AddAccountForm,
   RemoveAccountView,
   SetPasswordFormView,
   type AccountActions,
@@ -57,31 +58,66 @@ export const OnlyYou: Story = {
 
 export const Loading: Story = { render: () => <AccountsCardSkeleton /> };
 
+const fails = (error: string) => async (): Promise<AccountFormState> => ({ status: "failed", error });
+
+/** Fills in the add-someone form (dialogs render in a portal, so this looks in the whole body) and sends it. */
+async function addJana(name = "Jana", email = "jana@rynes.cz", password = "kvetina-2026") {
+  const body = within(document.body);
+  if (name) await userEvent.type(body.getByLabelText("Name"), name);
+  if (email) await userEvent.type(body.getByLabelText("Email"), email);
+  if (password) await userEvent.type(body.getByLabelText("Password"), password);
+  await userEvent.click(body.getByRole("button", { name: "Add account" }));
+  return body;
+}
+
 export const AddSomeone: Story = {
   name: "Add someone",
   render: () => (
     <Open>
-      <AddAccountFormView state={{ status: "idle" }} pending={false} />
+      <AddAccountForm action={done} />
     </Open>
   ),
+};
+
+export const AddSomeoneInvalid: Story = {
+  name: "Add someone · missing details",
+  render: () => (
+    <Open>
+      <AddAccountForm action={done} />
+    </Open>
+  ),
+  play: async () => {
+    const body = await addJana("", "jana", "short");
+    await expect(await body.findByText("Add their name.")).toBeVisible();
+    await expect(body.getByText("That doesn't look like an email address.")).toBeVisible();
+    await expect(body.getByText("Use at least 8 characters for the password.")).toBeVisible();
+  },
 };
 
 export const AddSomeoneAdding: Story = {
   name: "Add someone · adding",
   render: () => (
     <Open>
-      <AddAccountFormView state={{ status: "idle" }} pending />
+      <AddAccountForm action={() => new Promise<AccountFormState>(() => {})} />
     </Open>
   ),
+  play: async () => {
+    const body = await addJana();
+    await expect(await body.findByRole("button", { name: "Adding…" })).toBeDisabled();
+  },
 };
 
 export const AddSomeoneEmailTaken: Story = {
   name: "Add someone · email taken",
   render: () => (
     <Open>
-      <AddAccountFormView state={{ status: "failed", error: "Someone already signs in with that email." }} pending={false} />
+      <AddAccountForm action={fails("Someone already signs in with that email.")} />
     </Open>
   ),
+  play: async () => {
+    const body = await addJana();
+    await expect(await body.findByRole("alert")).toHaveTextContent("already signs in");
+  },
 };
 
 export const NewPassword: Story = {

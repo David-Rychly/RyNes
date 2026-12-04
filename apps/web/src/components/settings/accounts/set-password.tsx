@@ -74,9 +74,9 @@ export function SetPasswordFormView({
         </>
       ) : (
         <>
-          <PasswordField hint="At least 8 characters. It's shown as you type." />
+          <PasswordField hint="At least 8 characters. It's shown as you type." required minLength={8} />
           <FormFooter
-            state={state}
+            error={state.status === "failed" ? state.error : undefined}
             pending={pending}
             submit="Change password"
             pendingText="Changing…"

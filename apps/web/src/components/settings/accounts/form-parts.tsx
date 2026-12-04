@@ -1,35 +1,42 @@
-import type { ReactNode } from "react";
-import { CircleX } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@repo/ui/components/button";
 import { DialogClose, DialogFooter } from "@repo/ui/components/dialog";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
-import type { AccountFormState } from "@/core/users/actions";
+import { ErrorLine } from "@/components/form/field";
 
+/** A labelled field with an optional hint. `error` shows as `${id}-error`, for `aria-describedby`. */
 export function Field({
   id,
   label,
   hint,
+  error,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
+  error?: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
+      {error ? <ErrorLine id={`${id}-error`}>{error}</ErrorLine> : null}
       {hint ? <p className="type-small text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
 
-/** Shown as typed, so the admin can read it out. */
-export function PasswordField({ hint }: { hint: string }) {
+/** Shown as typed, so the admin can read it out. Takes `register("password")` or a plain `name`. */
+export function PasswordField({
+  hint,
+  error,
+  ...input
+}: { hint: string; error?: string } & ComponentProps<typeof Input>) {
   return (
-    <Field id="account-password" label="Password" hint={hint}>
+    <Field id="account-password" label="Password" hint={hint} error={error}>
       <Input
         id="account-password"
         name="password"
@@ -37,9 +44,10 @@ export function PasswordField({ hint }: { hint: string }) {
         autoComplete="off"
         spellCheck={false}
         autoCapitalize="none"
-        required
-        minLength={8}
         className="type-num"
+        aria-invalid={!!error || undefined}
+        aria-describedby={error ? "account-password-error" : undefined}
+        {...input}
       />
     </Field>
   );
@@ -47,13 +55,13 @@ export function PasswordField({ hint }: { hint: string }) {
 
 /** The form's error, then Cancel and the submit button. */
 export function FormFooter({
-  state,
+  error,
   pending,
   submit,
   pendingText,
   destructive,
 }: {
-  state: AccountFormState;
+  error?: string;
   pending: boolean;
   submit: string;
   pendingText: string;
@@ -61,12 +69,7 @@ export function FormFooter({
 }) {
   return (
     <>
-      {!pending && state.status === "failed" ? (
-        <p role="alert" className="type-small inline-flex items-start gap-1.5 text-destructive">
-          <CircleX className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
-          {state.error}
-        </p>
-      ) : null}
+      {!pending && error ? <ErrorLine>{error}</ErrorLine> : null}
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="ghost" />}>Cancel</DialogClose>
         <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={pending}>
