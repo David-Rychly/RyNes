@@ -18,6 +18,7 @@ infra/        local infrastructure (docker-compose Postgres), deploy configs
 ```
 
 Rules:
+
 - Infrastructure lives in `infra/`, `packages/config` and `.github/`. Features live in `apps/*` and `packages/shared`.
 - Apps depend on packages, never the other way round.
 - Features are modules: one folder per module in `apps/web/src/modules`, `apps/api/src/modules` and `packages/shared/src`, with the same id everywhere. Shared foundations (home, family, auth) live in `core/`. Module rules are in `AGENTS.md`.
@@ -30,7 +31,7 @@ Requires Node 26+ and pnpm 10 (`npm i -g pnpm`).
 ```sh
 pnpm install
 cp .env.example .env.local
-pnpm dev          # web on http://localhost:3000, api on http://localhost:3001
+pnpm dev          # web on http://localhost:4000, api on http://localhost:4001
 ```
 
 Other commands: `pnpm storybook`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format`.

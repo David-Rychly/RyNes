@@ -4,7 +4,7 @@ import { ApiError } from "@repo/shared/auth";
 import { getSessionToken } from "@/core/auth/session";
 
 // Read on the server only, so the browser never talks to the API directly.
-export const API_URL = process.env.API_URL ?? "http://localhost:3001";
+export const API_URL = process.env.API_URL ?? "http://localhost:4001";
 
 /**
  * Calls the API as the signed-in user. Sends to sign-in when there's no session or the API turns it down (the

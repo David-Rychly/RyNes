@@ -11,7 +11,7 @@ export function createApp() {
   const app = express();
 
   // Comma-separated list of allowed origins: the web app and, in development, Storybook.
-  const origins = (process.env.CORS_ORIGIN ?? "http://localhost:3000,http://localhost:6006")
+  const origins = (process.env.CORS_ORIGIN ?? "http://localhost:4000,http://localhost:6006")
     .split(",")
     .map((o) => o.trim());
   app.use(cors({ origin: origins }));
