@@ -1,25 +1,18 @@
+import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { CircleAlert, Plus } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Card, CardAction, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { STEP_PRESETS } from "../../constants";
-import { draftAsApplication, silenceOf, statusOf, type ApplicationDraft, type EventDraft } from "../../lib";
+import { draftAsApplication, silenceOf, statusOf, type ApplicationDraft } from "../../lib";
 import { SilenceBadge, StatusBadge } from "../status-badge";
 import { StepRow } from "./step-row";
 
 /** What happened after applying. The status follows the latest step. */
-export function StepsCard({
-  draft,
-  today,
-  onChange,
-}: {
-  draft: ApplicationDraft;
-  today: string;
-  onChange: (events: EventDraft[]) => void;
-}) {
-  const app = draftAsApplication(draft);
+export function StepsCard({ today }: { today: string }) {
+  const { control } = useFormContext<ApplicationDraft>();
+  const steps = useFieldArray({ control, name: "events" });
+  const app = draftAsApplication(useWatch({ control }) as ApplicationDraft);
   const silence = silenceOf(app, today);
-  const update = (key: string, patch: Partial<EventDraft>) =>
-    onChange(draft.events.map((e) => (e.key === key ? { ...e, ...patch } : e)));
 
   return (
     <Card variant="side">
@@ -36,20 +29,15 @@ export function StepsCard({
           {silence.hint}
         </p>
       ) : null}
-      {draft.events.length === 0 ? (
+      {steps.fields.length === 0 ? (
         <p className="type-small text-muted-foreground">
           Nothing yet. When a recruiter gets in touch or you hear back, add it here and the status follows the
           latest step.
         </p>
       ) : (
         <ol className="flex flex-col gap-3">
-          {draft.events.map((e) => (
-            <StepRow
-              key={e.key}
-              step={e}
-              onChange={(patch) => update(e.key, patch)}
-              onRemove={() => onChange(draft.events.filter((x) => x.key !== e.key))}
-            />
+          {steps.fields.map((step, i) => (
+            <StepRow key={step.id} index={i} id={step.id} onRemove={() => steps.remove(i)} />
           ))}
         </ol>
       )}
@@ -63,9 +51,7 @@ export function StepsCard({
               key={p.label}
               type="button"
               variant="secondary"
-              onClick={() =>
-                onChange([...draft.events, { key: crypto.randomUUID(), day: today, description: p.description, outcome: p.outcome }])
-              }
+              onClick={() => steps.append({ day: today, description: p.description, outcome: p.outcome })}
             >
               <Plus strokeWidth={1.75} />
               {p.label}

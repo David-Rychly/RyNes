@@ -1,21 +1,27 @@
-import {
-  ApplicationInput,
-  type Application,
-  type Cv,
-  type JobEvent,
-} from "@repo/shared/job-search";
+import { z } from "zod";
+import { ApplicationInput, type Application, type Cv } from "@repo/shared/job-search";
 import { isBlankHtml } from "./html";
 
-/** A step as the form edits it, with a key that stays put while steps are added and removed. */
-export type EventDraft = JobEvent & { key: string };
-export type ApplicationDraft = Omit<ApplicationInput, "events"> & { events: EventDraft[] };
+/** Formatted text from the editor; an emptied editor counts as no text. */
+const richText = z
+  .string()
+  .transform((html) => (isBlankHtml(html) ? "" : html))
+  .pipe(ApplicationInput.shape.posting);
+
+/** The application form: an `ApplicationInput`, with the editors' leftover markup cleared. */
+export const ApplicationDraftSchema = ApplicationInput.extend({
+  posting: richText,
+  coverLetter: richText,
+});
+
+/** The application form's fields as typed. */
+export type ApplicationDraft = z.input<typeof ApplicationDraftSchema>;
 
 /** What the form starts with: the application, or a blank one applied today with the newest CV version. */
 export function toDraft(app: Application | null, cvs: Cv[], today: string): ApplicationDraft {
   if (app) {
     const { company, source, appliedOn, link, posting, coverLetter, cvId, events } = app;
-    const steps = events.map((e, i) => ({ ...e, key: `e${i}` }));
-    return { company, source, appliedOn, link, posting, coverLetter, cvId, events: steps };
+    return { company, source, appliedOn, link, posting, coverLetter, cvId, events };
   }
   const newest = [...cvs].sort((a, b) => b.addedOn.localeCompare(a.addedOn))[0];
   return {
@@ -28,17 +34,6 @@ export function toDraft(app: Application | null, cvs: Cv[], today: string): Appl
     cvId: newest?.id ?? null,
     events: [],
   };
-}
-
-/** The draft checked against the contract; an emptied editor counts as no text. */
-export function parseDraft(draft: ApplicationDraft) {
-  const { events, posting, coverLetter, ...rest } = draft;
-  return ApplicationInput.safeParse({
-    ...rest,
-    posting: isBlankHtml(posting) ? "" : posting,
-    coverLetter: isBlankHtml(coverLetter) ? "" : coverLetter,
-    events: events.map(({ day, description, outcome }) => ({ day, description, outcome })),
-  });
 }
 
 /** The draft as a saved application would be, steps by day, for working out its status. */

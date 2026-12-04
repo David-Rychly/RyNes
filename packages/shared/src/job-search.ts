@@ -14,7 +14,7 @@ export type Status = z.infer<typeof Status>;
 /** One thing that happened after applying: a recruiter's call, an interview, an offer. */
 export const JobEvent = z.object({
   day: DayKey,
-  description: z.string().trim().min(1, "Say what happened.").max(300),
+  description: z.string().trim().min(1, "Say what happened.").max(300, "Keep it under 300 characters."),
   outcome: Outcome,
 });
 export type JobEvent = z.infer<typeof JobEvent>;
@@ -25,13 +25,17 @@ const RichText = z.string().max(100_000, "That text is too long.");
 const Link = z
   .string()
   .trim()
-  .max(2000)
+  .max(2000, "That link is too long.")
   .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "Start the link with https://");
 
 export const ApplicationInput = z.object({
-  company: z.string().trim().min(1, "Add the company name so you can find it later.").max(120),
+  company: z
+    .string()
+    .trim()
+    .min(1, "Add the company name so you can find it later.")
+    .max(120, "Keep the name under 120 characters."),
   /** Where the job was found: jobs.cz, LinkedIn, a referral. */
-  source: z.string().trim().max(80),
+  source: z.string().trim().max(80, "Keep the source under 80 characters."),
   appliedOn: DayKey,
   /** The job posting's address, or empty. */
   link: Link,
@@ -40,7 +44,7 @@ export const ApplicationInput = z.object({
   /** The CV version sent, or null. */
   cvId: z.string().nullable(),
   /** Oldest first. */
-  events: z.array(JobEvent).max(100),
+  events: z.array(JobEvent).max(100, "Keep it to 100 steps."),
 });
 export type ApplicationInput = z.infer<typeof ApplicationInput>;
 
