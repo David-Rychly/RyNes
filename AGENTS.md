@@ -115,6 +115,6 @@ Storybook (`apps/storybook`, `pnpm storybook` → http://localhost:6006) is the 
 - API: routers stay thin; logic goes in the service, data access in repositories (Drizzle for fuel, mock for core family until it gets tables).
 - Copy is English; money and dates use Czech formats (CZK, Europe/Prague).
 
-## General
+<!-- ## General
 
-- answer concisely.
+- answer concisely. -->
