@@ -7,7 +7,7 @@ export interface ApplicationRepository {
   list(userId: string): Promise<Application[]>;
   find(userId: string, id: string): Promise<Application | undefined>;
   create(userId: string, input: ApplicationInput): Promise<Application>;
-  /** Replaces the application and its events. Undefined when there's no such application. */
+  /** Replaces the application, its events and its contacts. Undefined when there's no such application. */
   update(userId: string, id: string, input: ApplicationInput): Promise<Application | undefined>;
   /** False when there's no such application. */
   remove(userId: string, id: string): Promise<boolean>;

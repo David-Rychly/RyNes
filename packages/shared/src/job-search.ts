@@ -16,8 +16,26 @@ export const JobEvent = z.object({
   day: DayKey,
   description: z.string().trim().min(1, "Say what happened.").max(300, "Keep it under 300 characters."),
   outcome: Outcome,
+  /** More about the step, such as the text of an email you received. Plain text, or empty. */
+  detail: z.string().max(20_000, "That text is too long."),
 });
 export type JobEvent = z.infer<typeof JobEvent>;
+
+/** Someone to talk to about an application: a recruiter, a hiring manager, a person at an agency. */
+export const Contact = z.object({
+  name: z.string().trim().min(1, "Add their name.").max(120, "Keep the name under 120 characters."),
+  email: z
+    .string()
+    .trim()
+    .max(200, "That email is too long.")
+    .refine((v) => v === "" || z.email().safeParse(v).success, "That doesn't look like an email address."),
+  phone: z.string().trim().max(40, "Keep the phone number under 40 characters."),
+  /** Their position, e.g. Recruiter, or empty. */
+  role: z.string().trim().max(120, "Keep the position under 120 characters."),
+  /** Their company, for when it isn't the one hiring (an agency), or empty. */
+  company: z.string().trim().max(120, "Keep the company under 120 characters."),
+});
+export type Contact = z.infer<typeof Contact>;
 
 /** Rich text (a pasted job posting, a cover letter), kept as simple HTML. */
 const RichText = z.string().max(100_000, "That text is too long.");
@@ -39,10 +57,16 @@ export const ApplicationInput = z.object({
   appliedOn: DayKey,
   /** The job posting's address, or empty. */
   link: Link,
+  /** A line on what the job is, or empty. */
+  description: z.string().trim().max(200, "Keep it under 200 characters."),
+  /** Anything worth remembering about this application, or empty. */
+  note: z.string().trim().max(5000, "Keep the note under 5000 characters."),
   posting: RichText,
   coverLetter: RichText,
   /** The CV version sent, or null. */
   cvId: z.string().nullable(),
+  /** In the order the person gave them. */
+  contacts: z.array(Contact).max(20, "Keep it to 20 contacts."),
   /** Oldest first. */
   events: z.array(JobEvent).max(100, "Keep it to 100 steps."),
 });

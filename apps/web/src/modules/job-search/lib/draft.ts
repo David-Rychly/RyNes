@@ -20,8 +20,8 @@ export type ApplicationDraft = z.input<typeof ApplicationDraftSchema>;
 /** What the form starts with: the application, or a blank one applied today with the newest CV version. */
 export function toDraft(app: Application | null, cvs: Cv[], today: string): ApplicationDraft {
   if (app) {
-    const { company, source, appliedOn, link, posting, coverLetter, cvId, events } = app;
-    return { company, source, appliedOn, link, posting, coverLetter, cvId, events };
+    const { company, source, appliedOn, link, description, note, posting, coverLetter, cvId, contacts, events } = app;
+    return { company, source, appliedOn, link, description, note, posting, coverLetter, cvId, contacts, events };
   }
   const newest = [...cvs].sort((a, b) => b.addedOn.localeCompare(a.addedOn))[0];
   return {
@@ -29,9 +29,12 @@ export function toDraft(app: Application | null, cvs: Cv[], today: string): Appl
     source: "",
     appliedOn: today,
     link: "",
+    description: "",
+    note: "",
     posting: "",
     coverLetter: "",
     cvId: newest?.id ?? null,
+    contacts: [],
     events: [],
   };
 }

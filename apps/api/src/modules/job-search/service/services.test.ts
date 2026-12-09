@@ -14,6 +14,9 @@ const input = (extra: Partial<ApplicationInput> = {}): ApplicationInput => ({
   source: "Company site",
   appliedOn: "2026-10-13",
   link: "",
+  description: "",
+  note: "",
+  contacts: [],
   posting: "",
   coverLetter: "",
   cvId: null,
@@ -65,9 +68,9 @@ describe("applications", () => {
       ME,
       input({
         events: [
-          { day: "2026-11-06", description: "Take-home task sent back", outcome: "waiting" },
-          { day: "2026-10-20", description: "Call with recruiter", outcome: "waiting" },
-          { day: "2026-11-06", description: "Second call", outcome: "waiting" },
+          { day: "2026-11-06", description: "Take-home task sent back", detail: "", outcome: "waiting" },
+          { day: "2026-10-20", description: "Call with recruiter", detail: "", outcome: "waiting" },
+          { day: "2026-11-06", description: "Second call", detail: "", outcome: "waiting" },
         ],
       }),
     );

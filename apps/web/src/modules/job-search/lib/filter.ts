@@ -29,9 +29,18 @@ export function matchesStatus(app: Application, status: StatusFilter, today: str
   return statusOf(app) === status;
 }
 
-/** Company, source, the posting, the cover letter and every step's note. */
+/** Company, source, description, note, contacts, the posting, the cover letter and every step's note and detail. */
 const haystack = (app: Application) =>
-  [app.company, app.source, textOf(app.posting), textOf(app.coverLetter), ...app.events.map((e) => e.description)]
+  [
+    app.company,
+    app.source,
+    app.description,
+    app.note,
+    textOf(app.posting),
+    textOf(app.coverLetter),
+    ...app.contacts.flatMap((c) => [c.name, c.email, c.phone, c.role, c.company]),
+    ...app.events.flatMap((e) => [e.description, e.detail]),
+  ]
     .join(" ")
     .toLowerCase();
 

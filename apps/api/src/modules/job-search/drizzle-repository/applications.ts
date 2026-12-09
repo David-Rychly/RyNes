@@ -1,39 +1,21 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Application, ApplicationInput } from "@repo/shared/job-search";
 import { getDb } from "../../../core/db";
 import type { ApplicationRepository } from "../repository";
-import { jobSearchApplications as apps, jobSearchEvents as events } from "../schema";
+import { jobSearchApplications as apps } from "../schema";
+import { childrenFor, childrenOf, writeChildren } from "./children";
 import { isUuid } from "./uuid";
 
 type AppRow = typeof apps.$inferSelect;
-type EventRow = typeof events.$inferSelect;
-type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+type ChildRows = Awaited<ReturnType<typeof childrenOf>>;
 
-function toApplication(row: AppRow, rows: EventRow[]): Application {
-  const { id, company, source, appliedOn, link, posting, coverLetter, cvId } = row;
-  const own = rows.filter((e) => e.applicationId === id);
-  const steps = own.map(({ day, description, outcome }) => ({ day, description, outcome }));
-  return { id, company, source, appliedOn, link, posting, coverLetter, cvId, events: steps };
+function toApplication(row: AppRow, children: ChildRows): Application {
+  const { id, company, source, appliedOn, link, description, note, posting, coverLetter, cvId } = row;
+  const own = childrenFor(id, children);
+  return { id, company, source, appliedOn, link, description, note, posting, coverLetter, cvId, ...own };
 }
 
-async function eventsOf(ids: string[]): Promise<EventRow[]> {
-  if (ids.length === 0) return [];
-  return getDb()
-    .select()
-    .from(events)
-    .where(inArray(events.applicationId, ids))
-    .orderBy(asc(events.day), asc(events.position));
-}
-
-async function writeEvents(tx: Tx, applicationId: string, input: ApplicationInput) {
-  await tx.delete(events).where(eq(events.applicationId, applicationId));
-  if (input.events.length === 0) return;
-  await tx
-    .insert(events)
-    .values(input.events.map((e, position) => ({ ...e, applicationId, position })));
-}
-
-const fields = ({ events: _events, ...rest }: ApplicationInput) => rest;
+const fields = ({ events: _events, contacts: _contacts, ...rest }: ApplicationInput) => rest;
 const own = (userId: string, id: string) => and(eq(apps.userId, userId), eq(apps.id, id));
 
 export const drizzleApplicationRepository: ApplicationRepository = {
@@ -43,14 +25,14 @@ export const drizzleApplicationRepository: ApplicationRepository = {
       .from(apps)
       .where(eq(apps.userId, userId))
       .orderBy(desc(apps.appliedOn), desc(apps.createdAt));
-    const steps = await eventsOf(rows.map((r) => r.id));
-    return rows.map((r) => toApplication(r, steps));
+    const children = await childrenOf(rows.map((r) => r.id));
+    return rows.map((r) => toApplication(r, children));
   },
 
   async find(userId, id) {
     if (!isUuid(id)) return undefined;
     const [row] = await getDb().select().from(apps).where(own(userId, id));
-    return row && toApplication(row, await eventsOf([row.id]));
+    return row && toApplication(row, await childrenOf([row.id]));
   },
 
   async create(userId, input) {
@@ -59,10 +41,10 @@ export const drizzleApplicationRepository: ApplicationRepository = {
         .insert(apps)
         .values({ ...fields(input), userId })
         .returning();
-      await writeEvents(tx, created!.id, input);
+      await writeChildren(tx, created!.id, input);
       return created!;
     });
-    return toApplication(row, await eventsOf([row.id]));
+    return toApplication(row, await childrenOf([row.id]));
   },
 
   async update(userId, id, input) {
@@ -73,10 +55,10 @@ export const drizzleApplicationRepository: ApplicationRepository = {
         .set({ ...fields(input), updatedAt: new Date() })
         .where(own(userId, id))
         .returning();
-      if (updated) await writeEvents(tx, id, input);
+      if (updated) await writeChildren(tx, id, input);
       return updated;
     });
-    return row && toApplication(row, await eventsOf([row.id]));
+    return row && toApplication(row, await childrenOf([row.id]));
   },
 
   async remove(userId, id) {

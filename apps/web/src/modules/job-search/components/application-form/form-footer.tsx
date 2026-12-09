@@ -39,7 +39,7 @@ export function FormFooter({
         {remove ? (
           <DeleteDialog
             title={`Delete the application to ${company}?`}
-            description="The application and its steps are gone for good. The CV version stays."
+            description="The application and everything that happened are gone for good. The CV version stays."
             remove={remove}
             onDone={onRemoved}
             trigger={{

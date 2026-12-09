@@ -5,24 +5,21 @@ import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { Input } from "@repo/ui/components/input";
 import { Field } from "@/components/form/field";
 import type { ApplicationDraft } from "../../lib";
+import { AboutFields } from "./about-fields";
+import { invalid } from "./invalid";
 
-const invalid = (id: string, error?: { message?: string }) => ({
-  "aria-invalid": !!error || undefined,
-  "aria-describedby": error ? `${id}-error` : undefined,
-});
-
-/** Company, source, the day of applying and the link to the posting. The main card of the form. */
+/** Company, source, the day of applying, the link, a short description and a note. A side card, beside the timeline. */
 export function DetailsCard({ sources }: { /** Offered as the source. */ sources: string[] }) {
   const { register, control, formState } = useFormContext<ApplicationDraft>();
   const { errors } = formState;
   const link = useWatch({ control, name: "link" });
   const hasLink = /^https?:\/\/\S+/.test(link);
   return (
-    <Card>
+    <Card variant="side">
       <CardHeader>
         <CardTitle>Details</CardTitle>
       </CardHeader>
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4">
         <Field id="application-company" label="Company" error={errors.company?.message}>
           <Input
             id="application-company"
@@ -76,6 +73,7 @@ export function DetailsCard({ sources }: { /** Offered as the source. */ sources
           </div>
         </Field>
       </div>
+      <AboutFields />
     </Card>
   );
 }

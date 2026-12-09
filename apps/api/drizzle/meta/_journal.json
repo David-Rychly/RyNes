@@ -92,6 +92,20 @@
       "when": 1796340994665,
       "tag": "0012_add_fitness_exercise_guides",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796770762867,
+      "tag": "0013_add_job_search_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796772417252,
+      "tag": "0014_add_job_search_contacts",
+      "breakpoints": true
     }
   ]
 }

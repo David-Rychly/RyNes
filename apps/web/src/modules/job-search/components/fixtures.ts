@@ -49,18 +49,22 @@ const mewsPosting =
 const mewsCover =
   "<p>Hi Mews team,</p><p>I spent the last five years as the <b>sole frontend owner</b> on a product team, from micro-frontend architecture to CI/CD and testing.</p><p>Your guest journey work sounds like exactly that kind of ownership:</p><ul><li>React and TypeScript in production, at scale</li><li>Shaping a micro-frontend setup with a platform team</li></ul><p>I would love to talk.</p><p>David</p>";
 
-const step = (day: string, description: string, outcome: JobEvent["outcome"] = "waiting"): JobEvent => ({
-  day,
-  description,
-  outcome,
-});
+const step = (
+  day: string,
+  description: string,
+  outcome: JobEvent["outcome"] = "waiting",
+  detail = "",
+): JobEvent => ({ day, description, outcome, detail });
 
 const app = (a: Partial<Application> & Pick<Application, "id" | "company" | "appliedOn">): Application => ({
   source: "",
   link: "",
+  description: "",
+  note: "",
   posting: "",
   coverLetter: "",
   cvId: "cv1",
+  contacts: [],
   events: [],
   ...a,
 });
@@ -71,11 +75,22 @@ export const mews = app({
   source: "Company site",
   appliedOn: "2026-10-13",
   link: "https://www.mews.com/en/careers",
+  description: "Senior frontend engineer on the guest journey team",
+  note: "Hybrid, 2 days a week in Prague. Ask about the contract option.",
+  contacts: [
+    { name: "Eva Nováková", email: "eva.novakova@mews.com", phone: "+420 777 123 456", role: "Technical recruiter", company: "" },
+    { name: "Tomáš Král", email: "tomas@talentbridge.cz", phone: "", role: "Recruitment consultant", company: "Talent Bridge" },
+  ],
   cvId: "cv2",
   posting: mewsPosting,
   coverLetter: mewsCover,
   events: [
-    step("2026-10-20", "Call with recruiter"),
+    step(
+      "2026-10-20",
+      "Call with recruiter",
+      "waiting",
+      "Hi David,\n\nThanks for applying. Could we have a short call on Monday at 10:00 to talk about the role?\n\nBest,\nEva",
+    ),
     step("2026-11-06", "Take-home task sent back"),
     step("2026-11-25", "Final round with the head of engineering"),
   ],
