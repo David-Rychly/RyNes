@@ -53,6 +53,9 @@ bridge ─► claude -p ──stdin/stdout──► rynes MCP server ──HTTPS
 
 ### Decisions already made
 
+- **Changed (2026-12-09):** the MCP server now lives in its own app, `apps/mcp`, built first for job search
+  (`docs/job-search-mcp/guide.md`). If that's done, skip parts 1 and 2 here: add `fitness_list_workouts` to
+  `apps/mcp/src/tools` and have the bridge start `apps/mcp`. The original plan below said:
 - The MCP server lives in `apps/bridge/src/mcp/`, next to the bridge that uses it, and shares its settings
   (`API_URL`, `RYNES_TOKEN`).
 - Transport is **stdio**: Claude starts the server as a child process and they talk over its stdin and stdout.
