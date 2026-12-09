@@ -3,6 +3,7 @@ import { Button } from "@repo/ui/components/button";
 import { Card } from "@repo/ui/components/card";
 import { EQUIPMENT_LABEL, SET_FIELDS } from "../../constants";
 import type { LiveExercise as Live, LiveSet } from "../../lib";
+import { GuideThumb } from "../guide-thumb";
 import { ExerciseTools } from "./exercise-tools";
 import { LiveSetRow } from "./live-set-row";
 import { useTyping } from "./use-typing";
@@ -17,7 +18,7 @@ export type LiveExerciseHandlers = {
   onRest: (seconds: number) => void;
 };
 
-/** One exercise of the workout: swap and remove, its sets beside last time's, and a button for one more. */
+/** One exercise of the workout: its drawing, swap and remove, its sets beside last time's, and a button for one more. */
 export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandlers) {
   const { exercise, sets, last } = live;
   const [typing, setTyping] = useTyping(exercise.id);
@@ -28,6 +29,7 @@ export function LiveExercise({ live, ...on }: { live: Live } & LiveExerciseHandl
   return (
     <Card variant="side" className="gap-3 p-card" role="group" aria-label={exercise.name}>
       <div className="flex items-start gap-1">
+        <GuideThumb slug={exercise.guide} size="lg" className="mr-2" />
         <div className="min-w-0 flex-1">
           <h2 className="type-h3">{exercise.name}</h2>
           <p className="type-small text-muted-foreground">{meta.join(", ")}</p>

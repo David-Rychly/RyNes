@@ -75,3 +75,7 @@
   animation: fa-flip 2.4s infinite;
   animation-delay: calc(var(--step) * 0.6s - 2.4s);
 }
+@media (prefers-reduced-motion: reduce) {
+  .guide-flip > * { animation: none; opacity: 0; }
+  .guide-flip > :first-child { opacity: 1; }
+}

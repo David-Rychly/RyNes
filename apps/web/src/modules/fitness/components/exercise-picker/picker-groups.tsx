@@ -2,8 +2,9 @@ import { Check } from "lucide-react";
 import type { BodyPart, Exercise } from "@repo/shared/fitness";
 import { cn } from "@repo/ui/lib/utils";
 import { BODY_PART_LABEL, EQUIPMENT_LABEL } from "../../constants";
+import { GuideThumb } from "../guide-thumb";
 
-/** The exercises to pick from, by body part; picked ones are ticked. */
+/** The exercises to pick from, by body part, each with its drawing; picked ones are ticked. */
 export function PickerGroups({
   groups,
   picked,
@@ -36,6 +37,7 @@ export function PickerGroups({
                     onClick={() => onToggle(e.id)}
                     className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-2 text-left outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
                   >
+                    <GuideThumb slug={e.guide} size="lg" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-semibold">{e.name}</span>
                       <span className="type-small text-muted-foreground">

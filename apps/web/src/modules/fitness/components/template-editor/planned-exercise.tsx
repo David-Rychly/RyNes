@@ -42,6 +42,7 @@ export function PlannedExercise({
     <Card variant="side" className="gap-3 p-card" aria-label={exercise.name} role="group">
       <PlannedHeader
         name={exercise.name}
+        guide={exercise.guide}
         meta={meta.join(", ")}
         isFirst={isFirst}
         isLast={isLast}

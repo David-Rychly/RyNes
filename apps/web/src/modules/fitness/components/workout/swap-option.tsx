@@ -2,6 +2,7 @@ import type { Exercise, SetTarget } from "@repo/shared/fitness";
 import { cn } from "@repo/ui/lib/utils";
 import { EQUIPMENT_LABEL } from "../../constants";
 import { formatSet } from "../../lib";
+import { GuideThumb } from "../guide-thumb";
 
 /** An exercise to swap to, with its best set from last time, as a tile (variants) or a row. */
 export function SwapOption({
@@ -31,15 +32,18 @@ export function SwapOption({
       type="button"
       onClick={() => onPick(exercise)}
       className={cn(
-        "flex w-full flex-col items-start text-left outline-none focus-visible:outline-2 focus-visible:outline-ring",
+        "flex w-full text-left outline-none focus-visible:outline-2 focus-visible:outline-ring",
         tile
-          ? "rounded-lg border bg-secondary p-3 hover:bg-surface-3"
-          : "-mx-2 w-[calc(100%+1rem)] rounded-md px-2 py-2 hover:bg-secondary",
+          ? "items-start rounded-lg border bg-secondary p-3 hover:bg-surface-3"
+          : "-mx-2 w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-2 hover:bg-secondary",
       )}
     >
-      <span className="font-semibold">{title}</span>
-      <span className="type-small text-muted-foreground">{sub}</span>
-      {tile ? <span className="type-small type-num text-subtle">{lastLine}</span> : null}
+      {tile ? null : <GuideThumb slug={exercise.guide} />}
+      <span className={cn("flex min-w-0 flex-col", !tile && "flex-1")}>
+        <span className="font-semibold">{title}</span>
+        <span className="type-small text-muted-foreground">{sub}</span>
+        {tile ? <span className="type-small type-num text-subtle">{lastLine}</span> : null}
+      </span>
     </button>
   );
 }

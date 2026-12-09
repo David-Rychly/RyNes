@@ -8,9 +8,10 @@ import {
   ComboboxList,
 } from "@repo/ui/components/combobox";
 import { Field } from "@/components/form/field";
-import { GUIDE_OPTIONS, guideFrame, type ExerciseDraft, type GuideOption } from "../../lib";
+import { GUIDE_OPTIONS, type ExerciseDraft, type GuideOption } from "../../lib";
+import { GuideThumb } from "../guide-thumb";
 
-/** Picks one of the Workout Guide drawings of the move, by name, with a preview of the first one. */
+/** Picks one of the Workout Guide drawings of the move, by name, with the picked move playing beside it. */
 export function GuideField() {
   const { control } = useFormContext<ExerciseDraft>();
   const guide = useWatch({ control, name: "guide" });
@@ -48,16 +49,7 @@ export function GuideField() {
           />
         </Field>
       </div>
-      <span className="flex size-16 shrink-0 items-center justify-center rounded-md border bg-surface-side">
-        {picked ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={guideFrame(picked.value)}
-            alt={`${picked.label}, preview`}
-            className="size-14"
-          />
-        ) : null}
-      </span>
+      <GuideThumb slug={picked?.value ?? null} size="lg" className="border" />
     </div>
   );
 }
