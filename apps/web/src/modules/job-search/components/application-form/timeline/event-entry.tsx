@@ -30,7 +30,12 @@ export function EventEntry({
   if (!step) return null;
   return (
     <TimelineItem dot={step.outcome}>
-      <EntryToggle open={open} panel={panel} onToggle={() => setPicked(!picked)}>
+      <EntryToggle
+        open={open}
+        panel={panel}
+        onToggle={() => setPicked(!picked)}
+        className="-mx-2 -my-1 w-[calc(100%+1rem)] px-2 py-1 transition-colors hover:bg-secondary"
+      >
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="type-num">{step.day ? formatDate(step.day, today) : "No date"}</span>
           <StatusBadge status={step.outcome} />

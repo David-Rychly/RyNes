@@ -3,14 +3,14 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { CircleAlert } from "lucide-react";
 import type { Application, Cv, JobEvent } from "@repo/shared/job-search";
 import { Card, CardAction, CardHeader, CardTitle } from "@repo/ui/components/card";
-import { draftAsApplication, formatDate, newestFirst, silenceOf, statusOf, type ApplicationDraft } from "../../../lib";
+import { draftAsApplication, newestFirst, silenceOf, statusOf, type ApplicationDraft } from "../../../lib";
 import { SilenceBadge, StatusBadge } from "../../status-badge";
 import { AddEventMenu } from "./add-event-menu";
 import { AppliedEntry } from "./applied-entry";
 import { EventEntry } from "./event-entry";
 import { TimelineItem } from "./timeline-item";
 
-/** What happened, newest on top: today and where things stand, every event, and the day of applying at the bottom. */
+/** What happened, newest on top: where things stand now, every event, and the day of applying at the bottom. */
 export function TimelineCard({ application, cvs, today }: { application: Application | null; cvs: Cv[]; today: string }) {
   const { control } = useFormContext<ApplicationDraft>();
   const events = useFieldArray({ control, name: "events" });
@@ -36,7 +36,6 @@ export function TimelineCard({ application, cvs, today }: { application: Applica
       <ol className="flex flex-col">
         <TimelineItem dot="today">
           <div className="flex flex-wrap items-center gap-2 py-0.5">
-            <span className="type-body-strong">Today, {formatDate(today, today)}</span>
             <StatusBadge status={statusOf(app)} />
             {silence ? <SilenceBadge silence={silence} /> : null}
           </div>

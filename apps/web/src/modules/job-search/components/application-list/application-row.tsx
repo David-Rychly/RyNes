@@ -1,45 +1,50 @@
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
-import type { Application } from "@repo/shared/job-search";
-import { daysSince, formatDate, lastEvent, plural, silenceOf, statusOf } from "../../lib";
-import { SilenceBadge, StatusBadge } from "../status-badge";
+"use client";
 
-/** One application. The company opens it; the arrow opens the job posting. */
+import type { KeyboardEvent, MouseEvent } from "react";
+import { useRouter } from "next/navigation";
+import type { Application } from "@repo/shared/job-search";
+import { formatDate, silenceOf, statusOf } from "../../lib";
+import { SilenceBadge, StatusBadge } from "../status-badge";
+import { DescriptionCell } from "./description-cell";
+import { LatestCell } from "./latest-cell";
+import { PostingCell } from "./posting-cell";
+
+/** One application. A click anywhere on the row, or Enter while it has focus, opens it. */
 export function ApplicationRow({ app, cvName, today }: { app: Application; cvName?: string; today: string }) {
-  const last = lastEvent(app);
-  const lastDay = last?.day ?? app.appliedOn;
+  const router = useRouter();
+  const href = `/job-search/applications/${app.id}`;
   const silence = silenceOf(app, today);
 
+  const open = (e: MouseEvent<HTMLTableRowElement>) => {
+    // Links in the row do their own thing, and selecting text shouldn't leave the page.
+    if ((e.target as Element).closest("a, button") || window.getSelection()?.toString()) return;
+    if (e.metaKey || e.ctrlKey) window.open(href, "_blank");
+    else router.push(href);
+  };
+  const onKey = (e: KeyboardEvent<HTMLTableRowElement>) => {
+    if (e.key === "Enter" && e.target === e.currentTarget) router.push(href);
+  };
+
   return (
-    <tr className="border-t align-top">
+    <tr
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={onKey}
+      className="cursor-pointer border-t align-middle transition-colors outline-none hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+    >
       <td className="py-3 pr-4 pl-card">
-        <div className="flex items-center gap-1.5">
-          <Link href={`/job-search/applications/${app.id}`} className="type-body-strong hover:underline">
-            {app.company}
-          </Link>
-          {app.link ? (
-            <a
-              href={app.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open the job posting for ${app.company}`}
-              className="inline-flex rounded-sm p-1 text-muted-foreground hover:text-foreground"
-            >
-              <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden />
-            </a>
-          ) : null}
-        </div>
+        <span className="type-body-strong">{app.company}</span>
       </td>
-      <td className="type-num px-4 py-3 whitespace-nowrap">{formatDate(app.appliedOn, today)}</td>
-      <td className="px-4 py-3 text-muted-foreground">{app.source || "–"}</td>
-      <td className="max-w-50 px-4 py-3 text-muted-foreground">{cvName ?? "–"}</td>
       <td className="max-w-70 px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <span>{last?.description ?? "Application sent"}</span>
-          <span className="type-small type-num text-muted-foreground">
-            {formatDate(lastDay, today)}, {plural(daysSince(lastDay, today), "day")} ago
-          </span>
-        </div>
+        <DescriptionCell app={app} />
+      </td>
+      <td className="max-w-50 px-4 py-3">
+        <PostingCell app={app} />
+      </td>
+      <td className="max-w-50 px-4 py-3 text-muted-foreground">{cvName ?? "–"}</td>
+      <td className="type-num px-4 py-3 whitespace-nowrap">{formatDate(app.appliedOn, today)}</td>
+      <td className="max-w-70 px-4 py-3">
+        <LatestCell app={app} today={today} />
       </td>
       <td className="py-3 pr-card pl-4">
         <div className="flex flex-wrap gap-1.5">

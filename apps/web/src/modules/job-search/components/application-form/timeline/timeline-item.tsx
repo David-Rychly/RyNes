@@ -27,7 +27,7 @@ export function TimelineItem({
         <span className={cn("size-3 shrink-0 rounded-full", DOT[dot])} />
         {last ? null : <span className="mt-1 w-px flex-1 bg-border" />}
       </div>
-      <div className={cn("min-w-0 flex-1", !last && "pb-5")}>{children}</div>
+      <div className={cn("min-w-0 flex-1", !last && "pb-10")}>{children}</div>
     </li>
   );
 }

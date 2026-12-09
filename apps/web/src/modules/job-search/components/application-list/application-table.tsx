@@ -2,7 +2,7 @@ import type { Application, Cv } from "@repo/shared/job-search";
 import { Card } from "@repo/ui/components/card";
 import { ApplicationRow } from "./application-row";
 
-const COLUMNS = ["Company", "Applied", "Source", "CV version", "Latest", "Status"];
+const COLUMNS = ["Company", "Description", "Posting", "CV version", "Applied", "Latest", "Status"];
 
 /** The applications as a table; it scrolls sideways on a phone. */
 export function ApplicationTable({
@@ -17,7 +17,7 @@ export function ApplicationTable({
   const cvName = new Map(cvs.map((c) => [c.id, c.description]));
   return (
     <Card className="overflow-x-auto p-0">
-      <table className="w-full min-w-220 border-collapse text-left">
+      <table className="w-full min-w-260 border-collapse text-left">
         <thead>
           <tr>
             {COLUMNS.map((c) => (

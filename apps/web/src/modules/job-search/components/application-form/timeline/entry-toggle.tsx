@@ -7,12 +7,14 @@ export function EntryToggle({
   open,
   panel,
   onToggle,
+  className,
   children,
 }: {
   open: boolean;
   /** The id of the panel it opens. */
   panel: string;
   onToggle: () => void;
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -21,7 +23,10 @@ export function EntryToggle({
       aria-expanded={open}
       aria-controls={panel}
       onClick={onToggle}
-      className="flex w-full items-start gap-2 rounded-md py-0.5 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "flex w-full items-start gap-2 rounded-md py-0.5 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        className,
+      )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">{children}</span>
       <ChevronDown

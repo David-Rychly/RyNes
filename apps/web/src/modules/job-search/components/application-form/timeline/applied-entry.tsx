@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import type { Application, Cv } from "@repo/shared/job-search";
 import { Badge } from "@repo/ui/components/badge";
@@ -29,28 +29,42 @@ export function AppliedEntry({
   const [picked, setPicked] = useState(application === null);
   const open = picked || !!errors.posting || !!errors.coverLetter;
   const cv = cvs.find((c) => c.id === cvId);
-  const set = (name: "posting" | "coverLetter") => (html: string) => setValue(name, html, { shouldDirty: true });
+  const set = (name: "posting" | "coverLetter") => (html: string) =>
+    setValue(name, html, { shouldDirty: true });
+  // The whole summary opens it. The toggle and the CV button handle their own clicks, and clicks in the CV
+  // dialog bubble up through React's portal without being inside this box.
+  const toggleFromSummary = (e: MouseEvent<HTMLDivElement>) => {
+    const target = e.target as Element;
+    if (!e.currentTarget.contains(target) || target.closest("button, a, input")) return;
+    setPicked(!open);
+  };
 
   return (
     <TimelineItem dot="applied" last>
-      <EntryToggle open={open} panel="applied-details" onToggle={() => setPicked(!picked)}>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="type-num">{appliedOn ? formatDate(appliedOn, today) : "No date"}</span>
-          <Badge variant="secondary">Applied</Badge>
-        </span>
-      </EntryToggle>
-      <AppliedChecks
-        items={[
-          { done: !isBlankHtml(posting), yes: "Job posting saved", no: "No job posting" },
-          {
-            done: !!cv,
-            yes: `CV: ${cv?.description}`,
-            no: "No CV version",
-            action: <CvDialog cvs={cvs} today={today} />,
-          },
-          { done: !isBlankHtml(coverLetter), yes: "Cover letter added", no: "No cover letter" },
-        ]}
-      />
+      {/* Mouse only: the toggle button inside is what the keyboard and screen readers use. */}
+      <div
+        onClick={toggleFromSummary}
+        className="-mx-2 -my-1 cursor-pointer rounded-md px-2 py-1 transition-colors hover:bg-secondary"
+      >
+        <EntryToggle open={open} panel="applied-details" onToggle={() => setPicked(!open)}>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="type-num">{appliedOn ? formatDate(appliedOn, today) : "No date"}</span>
+            <Badge variant="secondary">Applied</Badge>
+          </span>
+        </EntryToggle>
+        <AppliedChecks
+          items={[
+            { done: !isBlankHtml(posting), yes: "Job posting saved", no: "No job posting" },
+            {
+              done: !!cv,
+              yes: `CV: ${cv?.description}`,
+              no: "No CV version",
+              action: <CvDialog cvs={cvs} today={today} />,
+            },
+            { done: !isBlankHtml(coverLetter), yes: "Cover letter added", no: "No cover letter" },
+          ]}
+        />
+      </div>
       <div id="applied-details" hidden={!open} className="mt-4 flex flex-col gap-5">
         <RichTextField
           title="Job posting"
