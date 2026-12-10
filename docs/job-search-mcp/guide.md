@@ -33,7 +33,7 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 1 | `draft` in the contract and the API | `packages/shared`, `apps/api` | [x] |
 | 2 | `draft` in the app | `apps/web` | [x] |
 | 3 | A long-lived token | `apps/api` | [x] |
-| 4 | An MCP server with a `ping` tool | `apps/mcp` | [ ] |
+| 4 | An MCP server with a `ping` tool | `apps/mcp` | [x] |
 | 5 | The API client the tools share | `apps/mcp/src` | [ ] |
 | 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [ ] |
 | 7 | `job_search_create_application` | `apps/mcp/src/tools` | [ ] |
@@ -66,7 +66,8 @@ rynes MCP server (apps/mcp) ── HTTPS + your token ──► rynes API /api/j
   (`lib/draft.ts`, `ApplicationDraftSchema`).
 - **Cover letter versions go into the one cover letter field**, each under its own heading ("Version 1 · Short and
   direct"). You delete the ones you don't want in the editor. No schema change for this.
-- **The server lives in `apps/mcp`**, its own workspace app. The assistant step 2 guide points here.
+- **The server lives in `apps/mcp`**, its own workspace app, on the MCP TypeScript SDK v2
+  (`@modelcontextprotocol/server`). The assistant step 2 guide points here.
 - **Transport is stdio**: Claude Code starts the server as a child process. Nothing listens on a port.
 - **Tools call the API, never the database.** The API already checks every input against `ApplicationInput`,
   files it under the token's user, and keeps job searches private. The tools get all that for free.
@@ -116,22 +117,33 @@ everything else that has to follow.
 
 ### How, step by step
 
-1. **The contract.** In `ApplicationInput`, add `isDraft: z.boolean()`. Add `"draft"` to `Status`:
-   `z.enum(["draft", "sent", ...Outcome.options])`. Not to `Outcome`: a timeline step can't end in "draft".
-   Update the comment on `Status` to say a draft is a job you haven't applied to yet.
+1. **The contract.** In `ApplicationInput`, add `isDraft: z.boolean()` next to `appliedOn`. Add `"draft"` to
+   `Status`: `z.enum(["draft", "sent", ...Outcome.options])`. Not to `Outcome`: a timeline step can't end in
+   "draft", so the database enum `job_search_outcome` stays as it is. Write one doc comment on `Status` saying what
+   it means (a job you haven't applied to yet), not who makes it: you can make drafts by hand too.
 2. **What `appliedOn` means for a draft.** It stays required: for a draft it's the day you saved it, and "Mark as
-   sent" (part 2) moves it to the day you send. That keeps the column `not null` and the sorting simple.
+   sent" (part 2) moves it to the day you send. After that it never changes; later steps have their own days.
+   Moving it matters: silence ("Ignored" after 20 days), stats and sorting all count from `appliedOn`, so a draft
+   saved weeks ago would show as Ignored the moment you send it. The day it was saved isn't lost: `createdAt` keeps
+   it.
 3. **The table.** In `apps/api/src/modules/job-search/schema.ts`, add `isDraft: boolean().notNull().default(false)`
-   to `jobSearchApplications`. Every existing row becomes "not a draft", which is right.
+   to `jobSearchApplications`. Every existing row becomes "not a draft", which is right. Without the default,
+   Postgres couldn't add a `NOT NULL` column to a table that has rows.
 4. **The migration.** `pnpm --filter api db:generate`, read the SQL in `apps/api/drizzle/` (it should be one
    `ALTER TABLE … ADD COLUMN "is_draft" boolean DEFAULT false NOT NULL`), then `pnpm --filter api db:migrate`.
-5. **The repository.** `drizzle-repository/applications.ts` maps rows to `Application` and back. Add the field in
-   both directions.
-6. **A rule in the service.** A draft has no history yet, so `service/applications.ts` rejects a draft that has
-   timeline steps (`events.length > 0`) with a plain message: "A draft can't have steps yet. Mark it as sent
-   first." Use the existing errors in `service/errors.ts`.
-7. **Tests.** In `service/services.test.ts`: a draft saves and reads back as a draft; a draft with a step is
-   refused.
+   Adding a column is safe on the live database: the deployed API doesn't read it, and its inserts get the default.
+   Migrate first, deploy after.
+5. **The repository.** `drizzle-repository/applications.ts`: add the field to `toApplication` (row → application).
+   The write side needs nothing: `fields(input)` spreads every field except `events` and `contacts` into the
+   insert and update.
+6. **A rule in the service.** A draft has no history yet, so `service/applications.ts` gets a `checkDraft(input)`
+   next to `checkCv`, called in both `create` and `update` (or you could add steps by editing). It throws
+   `JobSearchError(400, DRAFT_WITH_STEPS)`: "A draft can't have steps yet. Remove them, or save it as sent." The
+   wording fits both places it can show: a draft being edited and a new form saved as a draft (part 2).
+7. **Tests.** In `service/services.test.ts`, the `input()` helper gets `isDraft: false`, and a `describe("drafts")`
+   covers: a draft saves and reads back as one; a draft with a step is refused; steps added to a draft by editing
+   are refused; marking it as sent with a step works. The in-memory `appRepo().update` has to really update for the
+   last one.
 
 ### What to learn here
 
@@ -141,7 +153,8 @@ service. The TypeScript errors after step 1 are your to-do list.
 ### Check
 
 `pnpm --filter api test` and `pnpm typecheck` pass. The web app will fail to type-check until part 2: that's
-expected, and it's the list of what part 2 has to do.
+expected, and it's the list of what part 2 has to do. (Turborepo stops at the first package that fails, so the
+web errors only show once `api` passes.)
 
 ---
 
@@ -149,34 +162,48 @@ expected, and it's the list of what part 2 has to do.
 
 ### What you're building
 
-Drafts show in the list with a "Draft" badge, stay out of the stats, nudges and the Ghosted/Ignored filters, and a
-**Mark as sent** button turns one into a real application.
+Drafts show in the list with a "Draft" badge and stay out of the overview, nudges and the Ghosted/Ignored filters.
+A new application can be saved as a draft, and a **Mark as sent** button turns a draft into a real application.
 
 ### Why
 
 The status logic lives in one file, `modules/job-search/lib/status.ts`. Get it right there and the list, filters
-and overview follow.
+and nudges follow.
 
 ### How, step by step
 
-1. **`statusOf`** returns `"draft"` first when `app.isDraft`, before looking at steps.
-2. **`isInPlay`** stays as it is: it checks for `sent` or `waiting`, so a draft is already out of play. Check that
-   `silenceOf` returns `null` for a draft (it only looks at `sent` and `waiting` too).
-3. **Labels and colors.** `STATUS_LABEL` in `constants.ts` gets `draft: "Draft"`. In `status-badge.tsx`, give it
-   the `outline` variant with a dashed border, so it reads as "not real yet" next to Withdrawn (also outline).
-4. **The overview.** `lib/overview.ts`: add `"draft"` to `STATUSES` if you want drafts in the breakdown, and leave
-   them out of the totals ("applications sent", response rate). A job you haven't applied to isn't an
-   application yet.
-5. **The filter.** `lib/filter.ts`: a "Drafts" option in the status filter. Decide whether "All" includes drafts
-   (recommended: yes, so a new draft is easy to find).
-6. **The form.** `lib/draft.ts` (`toDraft`) carries `isDraft` through. A new application from the app's own form
-   starts with `isDraft: false`, so nothing changes for you there. Hide the timeline card while editing a draft
-   (the service refuses steps on a draft anyway).
-7. **Mark as sent.** On a draft's detail page, a button that saves it with `isDraft: false` and `appliedOn` set to
-   today (Europe/Prague). It's a server action like the others in `actions/applications.ts`: check the session,
-   `safeParse`, pending and failure states. A small dialog asking for the send day (default today) is a nice extra.
-8. **Stories.** `application-list.stories.tsx` gets a row that's a draft; `overview.stories.tsx` gets a fixture
-   with drafts in it so you can see they're left out. Add a draft to `components/fixtures.ts`.
+1. **`statusOf`** returns `"draft"` when `app.isDraft`, before looking at steps.
+2. **`isInPlay` and `silenceOf`** stay as they are: both only act on `sent` or `waiting`, so a draft is never in
+   play, never nudged and never Ignored, however old.
+3. **Labels and colors.** `STATUS_LABEL` in `constants.ts` gets `draft: "Draft"`. In `status-badge.tsx` it's the
+   `outline` variant plus `border-dashed`, so it reads as "not real yet" next to Withdrawn (also outline).
+4. **The overview leaves drafts out, in one place.** `stats`, `bySource` and `byCv` in `lib/overview.ts` count every
+   application they get, so a draft would lower the reply rate and count as "sent in the last 30 days". Instead of
+   fixing each, `Overview` filters once at the top (`applications.filter((a) => !a.isDraft)`) and passes only sent
+   applications to every card. Its empty state checks that list too, so with only drafts you see "No
+   applications yet", not cards full of zeros. In `lib/overview.ts`, `type SentStatus = Exclude<Status, "draft">`
+   types `STATUSES` and the standing card's `BAR` colors, so no unused `draft` color is needed.
+5. **The filter.** `lib/filter.ts`: `"draft"` in `StatusFilter`, and a "Draft" option in `STATUS_FILTERS`.
+   `matchesStatus` needs no change (its last line compares `statusOf`). "All" includes drafts, so a new one is easy
+   to find.
+6. **The form.** `lib/draft.ts` (`toDraft`) carries `isDraft` through, and a blank form starts with
+   `isDraft: false`. **Keep the timeline card on a draft**: the posting and cover letter live inside it, in the
+   "applied" entry at the bottom. On a draft, the card hides the "Add event" menu and says "Not sent yet. Mark it as
+   sent when you apply, then add what happens next here."; the applied entry's badge and the page header say "Saved"
+   instead of "Applied".
+7. **Save as draft and Mark as sent reuse the form's save.** No new server action: the API's PUT takes the whole
+   application anyway. In `use-application-form.ts`, one `submit(kind, input)` does the save, and the buttons only
+   change fields in what is sent, so if saving fails the form stays as it was:
+   - `save`: as it is.
+   - `saveDraft` (new application only): `{ ...input, isDraft: true }`.
+   - `markSent` (saved draft only): `{ ...input, isDraft: false, appliedOn: today }`.
+   `busy` says which button started the save, so only that one shows "Saving…", "Saving draft…" or "Marking as
+   sent…". It's set *before* `startTransition`: a state update inside a transition only shows once it ends. The
+   footer shows Save application + Save as draft on a new form, Mark as sent + Save draft on a draft. A dialog to
+   pick the send day is left for later; the applied day can be edited after sending.
+8. **Stories.** A GoodData `draft` in `components/fixtures.ts` (in `applications` too), with a posting and three
+   cover letter versions in the format part 7 writes. Form: `Draft`, `SavingAsDraft`, `MarkingAsSent`,
+   `MarkAsSentFails`. List: `Drafts`. Overview: `OnlyDrafts`.
 
 ### What to learn here
 
@@ -184,9 +211,11 @@ Keeping derived state (status) in one pure function and letting every view read 
 
 ### Check
 
-`pnpm typecheck`, `pnpm lint` and `pnpm --filter storybook build` pass. Mark an old application as a draft
-directly in the database (or via a story), and it shows with the badge, out of the stats. Mark it as sent and it's
-back.
+`pnpm typecheck`, `pnpm lint` and `pnpm --filter storybook build` pass. With `pnpm dev`, save a new application as
+a draft: it shows with the badge, out of the overview. Mark it as sent and it's back, applied today.
+
+Test against the local API (or deploy the API first): an old API's contract doesn't know `isDraft`, and zod drops
+unknown fields without an error, so the draft would quietly be saved as sent.
 
 ---
 
@@ -201,27 +230,35 @@ back.
 The MCP server calls the API, and the API lets nobody in without a token. The server can't sign in with a password,
 so it gets a token made for it once. It's **your** token, so the server acts as you and sees only your job search.
 
-This is exactly Part 3 of the assistant step 1 guide (on `feature/assistant`). Follow that part, and tick it there
-too when it's done.
+It's built here on `main`; the assistant plan reuses it.
 
-### How, in short
+### How, step by step
 
-1. `signToken` in `packages/shared/src/auth-token.ts` takes an optional `ttlSeconds` (default
-   `TOKEN_TTL_SECONDS`).
-2. `usersService.findByEmail` (lowercase the email first).
-3. `apps/api/src/core/users/create-token.cli.ts`, written like `create-user.cli.ts`.
-4. A `token:create` script in `apps/api/package.json`.
+1. **`signToken`** in `packages/shared/src/auth-token.ts` takes `ttlSeconds = TOKEN_TTL_SECONDS` as a fourth
+   parameter, after `now`, so no existing call changes. The CLI passes `undefined` for `now` to keep its default.
+2. **`usersService.findByEmail(email)`**: trim and lowercase, look it up, and strip `passwordHash` before returning
+   (`const { passwordHash: _, ...user } = found`), like `authenticate` does. The hash never leaves the service.
+3. **`apps/api/src/core/users/create-token.cli.ts`**: `parseArgs` with `--email` and `--days` (default 365, a whole
+   number of days, 1 or more). A `fail(message): never` helper prints one sentence and exits 1; because it returns
+   `never`, `values.email ?? fail(...)` is typed as a plain string. It signs the same claims as sign-in (`sub`,
+   `name`, `role`) with `jwtSecret()`. **Only the token goes to stdout**; the "Token for …" line goes to stderr, so
+   the output can be piped into a file.
+4. **A `token:create` script** in `apps/api/package.json`, like `user:create`.
 
 The token works only against the API whose `JWT_SECRET` signed it. Your `.env.local` holds the same secret as the
 live API, so a token made locally works against both. Treat it like a password: it goes in `apps/mcp/.env` (already
-ignored by git), never in a committed file.
+ignored by git), never in a committed file or a chat. There's no per-token revoke: changing `JWT_SECRET` signs
+everyone out, and removing the account stops its tokens at once (every request looks the user up).
 
 ### Check
 
+```powershell
+pnpm --silent --filter api token:create --email <your email>
+curl.exe -i -H "Authorization: Bearer <token>" http://localhost:4001/api/job-search/applications
 ```
-curl -H "Authorization: Bearer <token>" https://<your-api>/api/job-search/applications
-```
-answers 200 with your applications.
+
+answers 200 with your applications; with one letter of the token changed, 401. In Windows PowerShell, write
+`curl.exe`: plain `curl` is an alias for `Invoke-WebRequest`, which doesn't understand `-H`.
 
 ---
 
@@ -238,30 +275,41 @@ how to test without Claude. After that, real tools are more of the same.
 
 ### How, step by step
 
-1. **The app.** `apps/mcp/package.json` (name `mcp`, `"type": "module"`, `@repo/shared: workspace:*`), a
-   `tsconfig.json` like `apps/api`'s, and a `typecheck` script so Turborepo checks it.
-2. **The SDK.** Add `@modelcontextprotocol/sdk` with an exact version (the repo pins versions). It uses zod for
-   input schemas; check the version you pick works with zod 4, which this repo uses.
-3. **The server.** `src/server.ts`: create an `McpServer({ name: "rynes", version })`, register the tools, connect
-   a `StdioServerTransport`. About 15 lines.
-4. **One file per tool.** `src/tools/ping.ts` exports a function that registers the tool on the server. `server.ts`
-   imports and calls each one.
+1. **The app.** `apps/mcp/package.json`: name `mcp`, `"type": "module"`, scripts
+   `"start": "tsx --env-file-if-exists=.env src/server.ts"` and `"typecheck": "tsc"`. A `tsconfig.json` like
+   `apps/api`'s with `"include": ["src"]`. Exact versions, as everywhere in the repo.
+2. **The SDK is v2: `@modelcontextprotocol/server`** (2.5.0), not the v1 `@modelcontextprotocol/sdk` package, which
+   it replaces. It's built on zod 4; add `zod` at the same version as `packages/shared` so both share one copy.
+3. **One file per tool.** `src/tools/ping.ts` exports `registerPing(server: McpServer)`, which calls
+   `server.registerTool("ping", { description }, async () => ({ content: [{ type: "text", text: "pong" }] }))`. No
+   `inputSchema`: it takes no arguments; real tools pass a `z.object({...})`. The description is written for
+   Claude: it's how the model decides when to call the tool.
+4. **The server.** `src/server.ts` (about 10 lines): `serveStdio` from `@modelcontextprotocol/server/stdio` takes a
+   factory that creates `new McpServer({ name: "rynes", version: "0.1.0" })`, calls each `register…` and returns
+   it. It's a factory because v2 serves clients on both the old and the new protocol: it creates the server once
+   the client has said which one it speaks. Tools then show in Claude Code as `mcp__rynes__<name>`.
 5. **Never write to stdout.** stdout *is* the conversation with Claude. A stray `console.log` breaks the
    connection. Log with `console.error` only.
-6. **A start script**: `"start": "tsx --env-file-if-exists=.env src/server.ts"`.
-7. **Settings.** `src/env.ts` reads `API_URL` and `RYNES_TOKEN` and fails with a plain sentence if one is
-   missing. Add an `apps/mcp/.env.example` with both names and no values.
+6. **Settings, read late.** `src/env.ts` exports `env()`, which returns `{ apiUrl, token }` from `API_URL` and
+   `RYNES_TOKEN`, trims them, drops a trailing `/` from the URL, and throws one plain sentence saying how to fix a
+   missing one. Tools call it when they run, not at startup: the server always starts, and a tool that can't work
+   tells Claude why, instead of Claude Code showing only "failed". Add `apps/mcp/.env.example` with both names and
+   no values, and your own `apps/mcp/.env` (UTF-8 **without BOM**: with one, Node reads the first name as
+   `\uFEFFAPI_URL` and it looks unset).
 
 ### What to learn here
 
-The MCP TypeScript SDK: `McpServer`, `registerTool`, the stdio transport, tool results.
+The MCP TypeScript SDK: `McpServer`, `registerTool`, `serveStdio`, tool results.
 
 ### Check
 
 ```
+pnpm --filter mcp typecheck
 npx @modelcontextprotocol/inspector pnpm --silent --filter mcp start
 ```
-opens a test page in your browser. "List tools" shows `ping`; calling it returns "pong".
+
+opens a test page in your browser. Connect, "List tools" shows `ping`; calling it returns "pong". If the Inspector
+can't start the server on Windows, put `cmd /c` before `pnpm`.
 
 ---
 
@@ -280,7 +328,8 @@ longer valid" lets Claude tell you what to fix; a stack trace doesn't.
 
 ### How, step by step
 
-1. Build the URL from `API_URL`, send `Authorization: Bearer RYNES_TOKEN`, `schema.parse` the JSON answer with the
+1. Read `apiUrl` and `token` from `env()` (part 4) inside the call, so a missing setting becomes the tool's answer.
+   Build the URL from `apiUrl`, send `Authorization: Bearer <token>`, `schema.parse` the JSON answer with the
    `@repo/shared/job-search` schemas.
 2. Turn failures into a small error type with a plain sentence:
    - network error → "Can't reach the rynes API."
