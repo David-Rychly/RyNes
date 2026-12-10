@@ -41,7 +41,8 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 9 | The `/job-draft` command | `.claude/commands` | [ ] |
 | 10 | Import the Excel list | a chat with Claude | [ ] |
 
-Parts 1 and 2 are a normal app feature and work on their own: you can mark a draft by hand before any MCP exists.
+Parts 1 and 2 are a normal app feature and work on their own: the app's own form can save a draft before any MCP
+exists.
 
 ## The big picture
 
@@ -73,7 +74,9 @@ rynes MCP server (apps/mcp) ── HTTPS + your token ──► rynes API /api/j
   files it under the token's user, and keeps job searches private. The tools get all that for free.
 - **Tool names** follow `<module>_<verb>_<thing>`. In Claude Code they appear as `mcp__rynes__job_search_…`.
 - **The API the tools call is the live one** (your Vercel API URL), so drafts land in the app on your phone. For
-  testing you can point `API_URL` at `http://localhost:4001` with `pnpm dev` running.
+  testing you can point `API_URL` at `http://localhost:4001` with `pnpm dev` running. Deploy the API and the web
+  (parts 1 and 2) before pointing it at the live one: an API without `isDraft` in its contract drops the field
+  without an error, and every draft would be saved as sent.
 
 ---
 
@@ -332,13 +335,17 @@ longer valid" lets Claude tell you what to fix; a stack trace doesn't.
    Build the URL from `apiUrl`, send `Authorization: Bearer <token>`, `schema.parse` the JSON answer with the
    `@repo/shared/job-search` schemas.
 2. Turn failures into a small error type with a plain sentence:
-   - network error → "Can't reach the rynes API."
+   - network error → "Can't reach the rynes API at <apiUrl>. Is it running?"
    - 401 → "The rynes token is no longer valid. Make a new one with token:create."
-   - 400 → the API's own message and field errors. These matter most: they tell Claude which field to fix
-     ("description: Keep it under 200 characters.") so it can retry by itself.
+   - 400 and 404 → the API's own sentence. The API answers `{ "error": "<sentence>" }` (`apps/api/src/core/parse.ts`
+     and the module's error handler): only the **first** problem, and **without the field name**. That's fine
+     here: field mistakes are caught before the call, by the SDK checking the tool's input schema (built from the
+     contract in part 7), and its errors do name the field. What reaches the API's 400 is mostly the service's
+     rules ("A draft can't have steps yet. Remove them, or save it as sent.", "That CV version isn't on the list
+     any more."), which are already sentences Claude can act on.
    - a schema mismatch → "The rynes API answered in an unexpected shape."
 3. A helper that turns a thrown error into a tool result with `isError: true` and that sentence, so every tool
-   handles failure the same way.
+   handles failure the same way. It also catches the plain `Error`s `env()` throws for a missing setting.
 
 ### Check
 
@@ -369,7 +376,7 @@ answers from). Both are written for a model, not a screen.
    cover letter: they're long and Claude doesn't need them to find a duplicate.
 3. **Status:** work it out the same way the web does: draft first, then the last step's outcome, else sent. It's
    three lines; if you want one shared copy, move `statusOf` into `@repo/shared/job-search` and have the web
-   import it from there.
+   import it from there. The `status` input is the contract's `Status` enum, which already includes `draft`.
 4. **Description**, roughly: "Lists the user's job applications, newest first, one line each. Use it to check
    whether a job is already saved before creating one, or to answer questions about applications."
 
@@ -396,21 +403,27 @@ One tool for both keeps the server small, and the API already knows how to save 
    `coverLetter`, `cvId`, plus:
    - `postingHtml: string`: the posting as simple HTML.
    - `coverLetters: { title: string; html: string }[]`: the versions, 0 to 4.
-   - `isDraft` defaults to `true`, `appliedOn` to today (Europe/Prague), `contacts`, `events`, `source`, `link`,
-     `description`, `note` default to empty.
+   - `isDraft` defaults to `true` (`ApplicationInput.shape.isDraft.default(true)`), `appliedOn` to today
+     (Europe/Prague), `contacts`, `events`, `source`, `link`, `description`, `note` default to empty.
+   - **Today in Prague.** `todayKey` exists twice, in `apps/api/src/core/days.ts` and `apps/web/src/lib/days.ts`,
+     and the MCP server can import neither. Move it into `packages/shared/src/days.ts` (next to `DayKey`) and have
+     all three import it from `@repo/shared/days`.
    Give each field a `.describe()`: the descriptions are how Claude learns what goes where ("source: where the job
    was found, such as jobs.cz, LinkedIn, Startupjobs, a referral").
 2. **The cover letter field.** Join the versions into one HTML string: `<h3>Version 1 · {title}</h3>{html}` for
    each, with an empty `<p></p>` between them.
-3. **Allowed HTML.** The app keeps only `p, br, h3, b, i, u, ul, ol, li, a, blockquote` and drops the rest when it
-   shows the text (`modules/job-search/lib/html.ts`). Say so in the description of both HTML fields, so Claude
-   writes clean HTML instead of having it stripped later.
+3. **Allowed HTML.** The app keeps only `p, br, h3, b, i, u, ul, ol, li, blockquote` and `a` with an http(s) link
+   when it shows the text (`modules/job-search/lib/html.ts`); `h2`/`h4` become `h3`, `strong`/`em` become `b`/`i`,
+   and anything else (tables, spans) is reduced to its text. Say so in the description of both HTML fields, so
+   Claude writes clean HTML instead of having it stripped later.
 4. **Call** `POST /api/job-search/applications` through the part 5 client.
 5. **Output:** one short confirmation with the app link to the new record:
    "Saved draft: Seznam.cz · Senior frontend developer. https://<your-web>/job-search/applications/<id>".
-   Read the web URL from a `WEB_URL` setting.
+   Read the web URL from a `WEB_URL` setting: add `webUrl` to `env()` (part 4), and `WEB_URL=` to `.env.example`
+   and your `.env` (`http://localhost:4000` locally).
 6. **Description**, roughly: "Creates a job application. For a job the user hasn't applied to yet, keep isDraft
-   true and leave events empty. Check with job_search_list_applications first that it isn't saved already."
+   true and leave events empty (the API refuses steps on a draft). Check with job_search_list_applications first
+   that it isn't saved already."
 
 ### What to learn here
 
@@ -442,8 +455,11 @@ A `.mcp.json` at the repo root, so Claude Code in this project starts the server
    `cmd /c` because on Windows `pnpm` is a `.cmd` file that can't be started directly. `--silent` because pnpm
    would otherwise print its own lines to stdout and break the conversation (part 4, step 5).
 2. **The token stays out of it.** `.mcp.json` is committed; the token lives in `apps/mcp/.env`, which the start
-   script reads.
-3. **Approve it.** The next time you start Claude Code here, it asks whether to trust the project's `rynes`
+   script reads (`pnpm --filter mcp` runs it inside `apps/mcp`, so `.env` is found there).
+3. **Local or live.** `API_URL` and `WEB_URL` in `apps/mcp/.env` decide where drafts go. Keep them on localhost
+   while you build; switch to the live URLs only after the API and the web with parts 1 and 2 are deployed (see
+   "Decisions already made").
+4. **Approve it.** The next time you start Claude Code here, it asks whether to trust the project's `rynes`
    server. Say yes. `/mcp` shows it as connected, with its three tools.
 
 ### Check

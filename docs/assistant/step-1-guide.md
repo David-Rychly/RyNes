@@ -45,7 +45,7 @@ Mix freely. Tick the box in the table when the part's check passes.
 | 0 | Legion ready: Claude Code on your subscription | Legion | [ ] |
 | 1 | The contract: the shapes both apps agree on | `packages/shared` | [ ] |
 | 2 | Tables and migration: where messages live | `apps/api` | [ ] |
-| 3 | A long-lived token for the bridge | `apps/api` | [ ] |
+| 3 | A long-lived token for the bridge | `apps/api` | [x] |
 | 4 | API for you: read the chat, send a message | `apps/api` | [ ] |
 | 5 | API for the bridge: take work, report back | `apps/api` | [ ] |
 | 6 | A bridge that only echoes | `apps/bridge` | [ ] |
@@ -268,6 +268,9 @@ The three tables exist in Neon (the Neon console's table view, or `psql`).
 ---
 
 ## Part 3 · A long-lived token
+
+**Done on `main` (2026-12-10)** as part 3 of `docs/job-search-mcp/guide.md`: `token:create` exists. Merge `main`
+into this branch instead of building it again.
 
 ### What you're building
 
