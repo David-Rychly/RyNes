@@ -60,8 +60,9 @@ export async function signToken(
   claims: Omit<TokenClaims, "exp">,
   secret: string,
   now = Date.now(),
+  ttlSeconds = TOKEN_TTL_SECONDS,
 ): Promise<string> {
-  const exp = Math.floor(now / 1000) + TOKEN_TTL_SECONDS;
+  const exp = Math.floor(now / 1000) + ttlSeconds;
   const payload = toBase64Url(encoder.encode(JSON.stringify({ ...claims, exp })));
   const signature = await crypto.subtle.sign(
     "HMAC",

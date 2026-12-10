@@ -32,7 +32,7 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 0 | MCP in plain words | reading | [x] |
 | 1 | `draft` in the contract and the API | `packages/shared`, `apps/api` | [x] |
 | 2 | `draft` in the app | `apps/web` | [x] |
-| 3 | A long-lived token | `apps/api` | [ ] |
+| 3 | A long-lived token | `apps/api` | [x] |
 | 4 | An MCP server with a `ping` tool | `apps/mcp` | [ ] |
 | 5 | The API client the tools share | `apps/mcp/src` | [ ] |
 | 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [ ] |

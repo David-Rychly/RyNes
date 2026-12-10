@@ -26,6 +26,14 @@ export function createUsersService(repo: UsersRepository) {
       return repo.findById(id);
     },
 
+    /** The account that signs in with this email, without its password hash. */
+    async findByEmail(email: string): Promise<User | undefined> {
+      const found = await repo.findByEmail(email.trim().toLowerCase());
+      if (!found) return undefined;
+      const { passwordHash: _, ...user } = found;
+      return user;
+    },
+
     /** The user, or undefined when the email and password don't match. */
     async authenticate(email: string, password: string): Promise<User | undefined> {
       const found = await repo.findByEmail(email.trim().toLowerCase());
