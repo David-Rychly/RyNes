@@ -2,7 +2,7 @@ import type { Application } from "@repo/shared/job-search";
 import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { cn } from "@repo/ui/lib/utils";
 import { STATUS_LABEL } from "../../constants";
-import { percent, pipeline, SentStatus, SILENT_DAYS, silentCounts } from "../../lib";
+import { percent, pipeline, type SentStatus, SILENT_DAYS, silentCounts } from "../../lib";
 
 const BAR: Record<SentStatus, string> = {
   sent: "bg-subtle",

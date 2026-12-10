@@ -19,7 +19,9 @@ export function Overview({
   cvs: Cv[];
   today: string;
 }) {
-  if (applications.length === 0) {
+  const sentApplications = applications.filter((a) => !a.isDraft);
+
+  if (sentApplications.length === 0) {
     const Icon = jobSearchModule.icon;
     return (
       <EmptyState
@@ -31,8 +33,6 @@ export function Overview({
       />
     );
   }
-
-  const sentApplications = applications.filter((a) => !a.isDraft);
 
   return (
     <div className="flex flex-col gap-stack">

@@ -9,7 +9,7 @@ export const SECTIONS = [
 ] as const;
 
 export const STATUS_LABEL: Record<Status, string> = {
-  draft: "draft",
+  draft: "Draft",
   sent: "Sent",
   waiting: "Waiting",
   offer: "Offer",

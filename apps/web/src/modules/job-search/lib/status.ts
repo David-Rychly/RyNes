@@ -9,7 +9,7 @@ export const NUDGE_DAYS = 14;
 /** The latest step (events are kept oldest first), or null before anything happened. */
 export const lastEvent = (app: Application): JobEvent | null => app.events.at(-1) ?? null;
 
-/** The latest step's outcome, or `sent` while nothing has happened. */
+/** The latest step's outcome, or `sent` while nothing has happened or draft for a job you haven't applied to yet. */
 export const statusOf = (app: Application): Status => {
   if (app.isDraft) {
     return "draft";
