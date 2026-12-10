@@ -19,6 +19,9 @@ export const Default: Story = {};
 
 export const StillInPlay: Story = { args: { initialFilters: { ...NO_FILTERS, status: "active" } } };
 
+/** Saved from a job link, not sent yet. */
+export const Drafts: Story = { args: { initialFilters: { ...NO_FILTERS, status: "draft" } } };
+
 export const Ghosted: Story = { args: { initialFilters: { ...NO_FILTERS, status: "ghosted" } } };
 
 export const Searched: Story = { args: { initialFilters: { ...NO_FILTERS, query: "micro-frontend" } } };

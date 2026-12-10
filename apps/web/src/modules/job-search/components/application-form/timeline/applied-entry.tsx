@@ -21,9 +21,9 @@ export function AppliedEntry({
   today: string;
 }) {
   const { control, setValue, formState } = useFormContext<ApplicationDraft>();
-  const [appliedOn, cvId, posting, coverLetter] = useWatch({
+  const [appliedOn, isDraft, cvId, posting, coverLetter] = useWatch({
     control,
-    name: ["appliedOn", "cvId", "posting", "coverLetter"],
+    name: ["appliedOn", "isDraft", "cvId", "posting", "coverLetter"],
   });
   const { errors } = formState;
   const [picked, setPicked] = useState(application === null);
@@ -49,7 +49,7 @@ export function AppliedEntry({
         <EntryToggle open={open} panel="applied-details" onToggle={() => setPicked(!open)}>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="type-num">{appliedOn ? formatDate(appliedOn, today) : "No date"}</span>
-            <Badge variant="secondary">Applied</Badge>
+            <Badge variant="secondary">{isDraft ? "Saved" : "Applied"}</Badge>
           </span>
         </EntryToggle>
         <AppliedChecks

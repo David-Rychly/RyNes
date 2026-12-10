@@ -111,7 +111,23 @@ export const mews = app({
   ],
 });
 
+/** Saved from a job link, not sent yet: the posting and three cover letter versions to pick from. */
+export const draft = app({
+  id: "a13",
+  company: "GoodData",
+  source: "jobs.cz",
+  isDraft: true,
+  appliedOn: "2026-12-02",
+  link: "https://www.jobs.cz/rpd/2000654321/",
+  description: "Senior frontend engineer, dashboards, Prague or remote, 100-130k",
+  posting:
+    "<h3>Senior frontend engineer</h3><p>Build the dashboards our customers use every day.</p><ul><li>React and TypeScript</li><li>Prague office or fully remote</li><li>100-130k CZK a month</li></ul>",
+  coverLetter:
+    "<h3>Version 1 · Short and direct</h3><p>Hi GoodData team, I build React dashboards for a living and would love to build yours.</p><p></p><h3>Version 2 · Why GoodData</h3><p>I've used GoodData embedded in two products I worked on, so I know what your customers need from a dashboard.</p><p></p><h3>Version 3 · Your requirements</h3><ul><li>Five years of React and TypeScript</li><li>Charts and large tables that stay fast</li></ul>",
+});
+
 export const applications: Application[] = [
+  draft,
   app({
     id: "a12",
     company: "Twisto",
