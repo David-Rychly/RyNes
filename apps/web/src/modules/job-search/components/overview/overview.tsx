@@ -10,7 +10,15 @@ import { NudgesCard } from "./nudges-card";
 import { StandingCard } from "./standing-card";
 
 /** How the job search is going: the numbers, who needs a follow-up, the latest news and what works. */
-export function Overview({ applications, cvs, today }: { applications: Application[]; cvs: Cv[]; today: string }) {
+export function Overview({
+  applications,
+  cvs,
+  today,
+}: {
+  applications: Application[];
+  cvs: Cv[];
+  today: string;
+}) {
   if (applications.length === 0) {
     const Icon = jobSearchModule.icon;
     return (
@@ -24,19 +32,21 @@ export function Overview({ applications, cvs, today }: { applications: Applicati
     );
   }
 
+  const sentApplications = applications.filter((a) => !a.isDraft);
+
   return (
     <div className="flex flex-col gap-stack">
-      <GlanceCard applications={applications} today={today} />
+      <GlanceCard applications={sentApplications} today={today} />
       <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <NudgesCard applications={applications} today={today} />
-        <NewsCard applications={applications} today={today} />
+        <NudgesCard applications={sentApplications} today={today} />
+        <NewsCard applications={sentApplications} today={today} />
       </div>
       <div className="grid grid-cols-1 items-start gap-stack md:grid-cols-2 lg:grid-cols-3">
-        <StandingCard applications={applications} today={today} />
-        <BreakdownCard title="By source" rows={bySource(applications)} />
+        <StandingCard applications={sentApplications} today={today} />
+        <BreakdownCard title="By source" rows={bySource(sentApplications)} />
         <BreakdownCard
           title="CV versions"
-          rows={byCv(applications, cvs)}
+          rows={byCv(sentApplications, cvs)}
           empty="Upload your CV versions to see which one gets replies."
         />
       </div>

@@ -20,14 +20,41 @@ export type ApplicationDraft = z.input<typeof ApplicationDraftSchema>;
 /** What the form starts with: the application, or a blank one applied today with the newest CV version. */
 export function toDraft(app: Application | null, cvs: Cv[], today: string): ApplicationDraft {
   if (app) {
-    const { company, source, appliedOn, link, description, note, posting, coverLetter, cvId, contacts, events } = app;
-    return { company, source, appliedOn, link, description, note, posting, coverLetter, cvId, contacts, events };
+    const {
+      company,
+      source,
+      appliedOn,
+      isDraft,
+      link,
+      description,
+      note,
+      posting,
+      coverLetter,
+      cvId,
+      contacts,
+      events,
+    } = app;
+    return {
+      company,
+      source,
+      appliedOn,
+      isDraft,
+      link,
+      description,
+      note,
+      posting,
+      coverLetter,
+      cvId,
+      contacts,
+      events,
+    };
   }
   const newest = [...cvs].sort((a, b) => b.addedOn.localeCompare(a.addedOn))[0];
   return {
     company: "",
     source: "",
     appliedOn: today,
+    isDraft: false,
     link: "",
     description: "",
     note: "",

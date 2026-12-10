@@ -10,9 +10,34 @@ type AppRow = typeof apps.$inferSelect;
 type ChildRows = Awaited<ReturnType<typeof childrenOf>>;
 
 function toApplication(row: AppRow, children: ChildRows): Application {
-  const { id, company, source, appliedOn, link, description, note, posting, coverLetter, cvId } = row;
+  const {
+    id,
+    company,
+    source,
+    appliedOn,
+    isDraft,
+    link,
+    description,
+    note,
+    posting,
+    coverLetter,
+    cvId,
+  } = row;
   const own = childrenFor(id, children);
-  return { id, company, source, appliedOn, link, description, note, posting, coverLetter, cvId, ...own };
+  return {
+    id,
+    company,
+    source,
+    appliedOn,
+    isDraft,
+    link,
+    description,
+    note,
+    posting,
+    coverLetter,
+    cvId,
+    ...own,
+  };
 }
 
 const fields = ({ events: _events, contacts: _contacts, ...rest }: ApplicationInput) => rest;
@@ -63,10 +88,7 @@ export const drizzleApplicationRepository: ApplicationRepository = {
 
   async remove(userId, id) {
     if (!isUuid(id)) return false;
-    const removed = await getDb()
-      .delete(apps)
-      .where(own(userId, id))
-      .returning({ id: apps.id });
+    const removed = await getDb().delete(apps).where(own(userId, id)).returning({ id: apps.id });
     return removed.length > 0;
   },
 };

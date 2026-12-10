@@ -10,7 +10,12 @@ export const NUDGE_DAYS = 14;
 export const lastEvent = (app: Application): JobEvent | null => app.events.at(-1) ?? null;
 
 /** The latest step's outcome, or `sent` while nothing has happened. */
-export const statusOf = (app: Application): Status => lastEvent(app)?.outcome ?? "sent";
+export const statusOf = (app: Application): Status => {
+  if (app.isDraft) {
+    return "draft";
+  }
+  return lastEvent(app)?.outcome ?? "sent";
+};
 
 /** Sent or waiting: nobody has said yes or no yet. */
 export const isInPlay = (app: Application) => {
@@ -45,7 +50,11 @@ export function silenceOf(app: Application, today: string): Silence | null {
     const days = daysSince(last.day, today);
     const after = last.description.toLowerCase();
     if (days > SILENT_DAYS)
-      return { kind: "ghosted", days, hint: `They stopped replying ${days} days ago, after: ${after}.` };
+      return {
+        kind: "ghosted",
+        days,
+        hint: `They stopped replying ${days} days ago, after: ${after}.`,
+      };
   }
   return null;
 }

@@ -9,6 +9,7 @@ export const SECTIONS = [
 ] as const;
 
 export const STATUS_LABEL: Record<Status, string> = {
+  draft: "draft",
   sent: "Sent",
   waiting: "Waiting",
   offer: "Offer",
@@ -26,6 +27,7 @@ export const OUTCOME_OPTIONS: { value: Outcome; label: string }[] = [
 export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "active", label: "Still in play" },
+  { value: "draft", label: "Draft" },
   { value: "sent", label: "Sent" },
   { value: "waiting", label: "Waiting" },
   { value: "offer", label: "Offer" },

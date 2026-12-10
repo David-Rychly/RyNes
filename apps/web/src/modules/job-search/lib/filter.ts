@@ -4,7 +4,16 @@ import { isInPlay, lastActivity, silenceOf, statusOf } from "./status";
 
 /** `active` is sent or waiting; `ghosted` and `ignored` are the quiet ones. */
 export type StatusFilter =
-  "all" | "active" | "sent" | "waiting" | "offer" | "denied" | "withdrawn" | "ghosted" | "ignored";
+  | "all"
+  | "active"
+  | "draft"
+  | "sent"
+  | "waiting"
+  | "offer"
+  | "denied"
+  | "withdrawn"
+  | "ghosted"
+  | "ignored";
 export type SortKey = "newest" | "oldest" | "activity" | "company";
 
 export type ListFilters = {
@@ -17,7 +26,13 @@ export type ListFilters = {
   sort: SortKey;
 };
 
-export const NO_FILTERS: ListFilters = { query: "", status: "all", source: "all", cv: "all", sort: "newest" };
+export const NO_FILTERS: ListFilters = {
+  query: "",
+  status: "all",
+  source: "all",
+  cv: "all",
+  sort: "newest",
+};
 
 export const isFiltered = (f: ListFilters) =>
   f.query.trim() !== "" || f.status !== "all" || f.source !== "all" || f.cv !== "all";
@@ -51,7 +66,11 @@ const SORTS: Record<SortKey, (a: Application, b: Application) => number> = {
   company: (a, b) => a.company.localeCompare(b.company),
 };
 
-export function filterApplications(apps: Application[], f: ListFilters, today: string): Application[] {
+export function filterApplications(
+  apps: Application[],
+  f: ListFilters,
+  today: string,
+): Application[] {
   const query = f.query.trim().toLowerCase();
   return apps
     .filter(

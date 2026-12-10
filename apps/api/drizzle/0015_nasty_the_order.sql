@@ -1,0 +1,1 @@
+ALTER TABLE "job_search_applications" ADD COLUMN "is_draft" boolean DEFAULT false NOT NULL;

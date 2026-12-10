@@ -1,10 +1,10 @@
-import type { Application, Status } from "@repo/shared/job-search";
+import type { Application } from "@repo/shared/job-search";
 import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
 import { cn } from "@repo/ui/lib/utils";
 import { STATUS_LABEL } from "../../constants";
-import { percent, pipeline, SILENT_DAYS, silentCounts } from "../../lib";
+import { percent, pipeline, SentStatus, SILENT_DAYS, silentCounts } from "../../lib";
 
-const BAR: Record<Status, string> = {
+const BAR: Record<SentStatus, string> = {
   sent: "bg-subtle",
   waiting: "bg-primary",
   offer: "bg-success",
@@ -13,7 +13,13 @@ const BAR: Record<Status, string> = {
 };
 
 /** How many applications are at each status, and how many went silent. */
-export function StandingCard({ applications, today }: { applications: Application[]; today: string }) {
+export function StandingCard({
+  applications,
+  today,
+}: {
+  applications: Application[];
+  today: string;
+}) {
   const { ghosted, ignored } = silentCounts(applications, today);
   return (
     <Card variant="side">

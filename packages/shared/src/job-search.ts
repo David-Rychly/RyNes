@@ -7,14 +7,18 @@ import { DayKey } from "./days";
 export const Outcome = z.enum(["waiting", "offer", "denied", "withdrawn"]);
 export type Outcome = z.infer<typeof Outcome>;
 
-/** `sent` while nothing has happened since applying. */
-export const Status = z.enum(["sent", ...Outcome.options]);
+/** "draft" for a job you haven't applied to yet; "sent" while nothing has happened since applying. */
+export const Status = z.enum(["draft", "sent", ...Outcome.options]);
 export type Status = z.infer<typeof Status>;
 
 /** One thing that happened after applying: a recruiter's call, an interview, an offer. */
 export const JobEvent = z.object({
   day: DayKey,
-  description: z.string().trim().min(1, "Say what happened.").max(300, "Keep it under 300 characters."),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Say what happened.")
+    .max(300, "Keep it under 300 characters."),
   outcome: Outcome,
   /** More about the step, such as the text of an email you received. Plain text, or empty. */
   detail: z.string().max(20_000, "That text is too long."),
@@ -28,7 +32,10 @@ export const Contact = z.object({
     .string()
     .trim()
     .max(200, "That email is too long.")
-    .refine((v) => v === "" || z.email().safeParse(v).success, "That doesn't look like an email address."),
+    .refine(
+      (v) => v === "" || z.email().safeParse(v).success,
+      "That doesn't look like an email address.",
+    ),
   phone: z.string().trim().max(40, "Keep the phone number under 40 characters."),
   /** Their position, e.g. Recruiter, or empty. */
   role: z.string().trim().max(120, "Keep the position under 120 characters."),
@@ -54,6 +61,9 @@ export const ApplicationInput = z.object({
     .max(120, "Keep the name under 120 characters."),
   /** Where the job was found: jobs.cz, LinkedIn, a referral. */
   source: z.string().trim().max(80, "Keep the source under 80 characters."),
+  /** True for a job you've saved but not applied to yet. */
+  isDraft: z.boolean(),
+  /** The day you applied, or for a draft, the day you saved it. */
   appliedOn: DayKey,
   /** The job posting's address, or empty. */
   link: Link,
