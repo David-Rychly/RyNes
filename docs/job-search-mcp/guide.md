@@ -34,7 +34,7 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 2 | `draft` in the app | `apps/web` | [x] |
 | 3 | A long-lived token | `apps/api` | [x] |
 | 4 | An MCP server with a `ping` tool | `apps/mcp` | [x] |
-| 5 | The API client the tools share | `apps/mcp/src` | [ ] |
+| 5 | The API client the tools share | `apps/mcp/src` | [x] |
 | 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [ ] |
 | 7 | `job_search_create_application` | `apps/mcp/src/tools` | [ ] |
 | 8 | Plug it into Claude Code | `.mcp.json` | [ ] |
@@ -331,26 +331,31 @@ longer valid" lets Claude tell you what to fix; a stack trace doesn't.
 
 ### How, step by step
 
-1. Read `apiUrl` and `token` from `env()` (part 4) inside the call, so a missing setting becomes the tool's answer.
-   Build the URL from `apiUrl`, send `Authorization: Bearer <token>`, `schema.parse` the JSON answer with the
-   `@repo/shared/job-search` schemas.
-2. Turn failures into a small error type with a plain sentence:
-   - network error → "Can't reach the rynes API at <apiUrl>. Is it running?"
+1. **`getJson` and `sendJson`** are thin wrappers around one private `call`. They take the schema as `z.ZodType<T>`
+   and return `Promise<T>`, so the caller gets the right type without a cast. `sendJson` takes `"POST" | "PUT"`.
+2. **`call`** reads `apiUrl` and `token` from `env()` (part 4) inside the call, so a missing setting becomes the tool's
+   answer. It sends `Authorization: Bearer <token>` and checks the JSON answer against the schema.
+3. **Failures are plain `Error`s with one sentence:**
+   - no answer (`fetch` rejects) → "Can't reach the rynes API at <apiUrl>. Is it running?"
    - 401 → "The rynes token is no longer valid. Make a new one with token:create."
-   - 400 and 404 → the API's own sentence. The API answers `{ "error": "<sentence>" }` (`apps/api/src/core/parse.ts`
-     and the module's error handler): only the **first** problem, and **without the field name**. That's fine
+   - any other error status → the API's own sentence, read with `ApiError` from `@repo/shared/auth`, or the status
+     when it didn't send one. The API sends only the **first** problem, **without the field name**. That's fine
      here: field mistakes are caught before the call, by the SDK checking the tool's input schema (built from the
      contract in part 7), and its errors do name the field. What reaches the API's 400 is mostly the service's
-     rules ("A draft can't have steps yet. Remove them, or save it as sent.", "That CV version isn't on the list
-     any more."), which are already sentences Claude can act on.
-   - a schema mismatch → "The rynes API answered in an unexpected shape."
-3. A helper that turns a thrown error into a tool result with `isError: true` and that sentence, so every tool
-   handles failure the same way. It also catches the plain `Error`s `env()` throws for a missing setting.
+     rules ("A draft can't have steps yet. Remove them, or save it as sent."), which Claude can act on.
+   - a schema mismatch → "The rynes API answered in an unexpected shape.", with the details on stderr. An API
+     older than the contract (no `isDraft`) shows up this way.
+
+   `fetch` needs both the `.catch` and the `res.ok` check: it rejects only when no answer came, and a 401 or 500 is
+   an answer.
+4. **No helper for tool errors.** When a tool throws, the SDK catches it and answers with `isError: true` and the
+   error's message. So tools just let errors through.
 
 ### Check
 
-A throwaway script calls `getJson("/api/job-search/applications", ApplicationList)` and prints how many you have.
-With a nonsense token it prints the token sentence. Delete it afterwards.
+A throwaway `src/try.ts` calls `getJson("/api/job-search/applications", ApplicationList)` and prints how many you
+have. Run it with `pnpm --filter mcp exec tsx --env-file-if-exists=.env src/try.ts`. With `$env:RYNES_TOKEN` set to
+nonsense (the shell wins over `.env`) it fails with the token sentence. Delete it afterwards.
 
 ---
 
