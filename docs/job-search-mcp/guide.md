@@ -35,7 +35,7 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 3 | A long-lived token | `apps/api` | [x] |
 | 4 | An MCP server with a `ping` tool | `apps/mcp` | [x] |
 | 5 | The API client the tools share | `apps/mcp/src` | [x] |
-| 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [ ] |
+| 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [x] |
 | 7 | `job_search_create_application` | `apps/mcp/src/tools` | [ ] |
 | 8 | Plug it into Claude Code | `.mcp.json` | [ ] |
 | 9 | The `/job-draft` command | `.claude/commands` | [ ] |
@@ -375,19 +375,24 @@ answers from). Both are written for a model, not a screen.
 
 ### How, step by step
 
-1. **Input:** optional `query` (matches company, description, link) and optional `status`.
-2. **Output:** one line per application, newest first, nothing more than needed:
-   `2026-12-01 · Seznam.cz · Senior frontend developer · draft · https://… · id 3f2a…`. Leave out the posting and
-   cover letter: they're long and Claude doesn't need them to find a duplicate.
-3. **Status:** work it out the same way the web does: draft first, then the last step's outcome, else sent. It's
-   three lines; if you want one shared copy, move `statusOf` into `@repo/shared/job-search` and have the web
-   import it from there. The `status` input is the contract's `Status` enum, which already includes `draft`.
-4. **Description**, roughly: "Lists the user's job applications, newest first, one line each. Use it to check
-   whether a job is already saved before creating one, or to answer questions about applications."
+1. **One `statusOf`.** It moved from the web's `lib/status.ts` to `@repo/shared/job-search`, so the app and Claude
+   can't disagree about a status. The web's `lib/status.ts` imports and re-exports it, so nothing else changed.
+2. **Input:** optional `query` (company, description or link, any case) and optional `status`, the contract's
+   `Status` enum. Each has a `.describe()`, which is sent to Claude. The query is a plain text search, so its
+   description asks for one short piece, such as the company name.
+3. **Output:** the count first, then one line per application, newest first (the API's own order):
+   `2026-12-01 · Seznam.cz · Senior frontend developer · draft · https://… · id 3f2a…`. The posting and cover
+   letter stay out: they're long and Claude doesn't need them to find a duplicate. With nothing to show it says so
+   in words ("None of the 12 saved applications match."), because an empty answer could also mean a failure.
+4. **Description:** what the tool does, then when to use it ("to check whether a job is already saved before
+   creating one, or to answer questions about applications"). `annotations: { readOnlyHint: true }` tells the client
+   it changes nothing.
+5. **Register it** in `server.ts` with `registerListApplications(server)`.
 
 ### Check
 
-In the Inspector, call it with no input and with `query: "seznam"`.
+In the Inspector, call it with no input, with a company you have in capitals, with `query: "nope"`, and with
+`status: "draft"`.
 
 ---
 
