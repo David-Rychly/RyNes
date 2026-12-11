@@ -1,5 +1,7 @@
-import type { Application, JobEvent, Status } from "@repo/shared/job-search";
+import { statusOf, type Application, type JobEvent } from "@repo/shared/job-search";
 import { daysUntil } from "@/lib/days";
+
+export { statusOf };
 
 /** After this many quiet days an application counts as ghosted or ignored. */
 export const SILENT_DAYS = 20;
@@ -8,14 +10,6 @@ export const NUDGE_DAYS = 14;
 
 /** The latest step (events are kept oldest first), or null before anything happened. */
 export const lastEvent = (app: Application): JobEvent | null => app.events.at(-1) ?? null;
-
-/** `draft` for a job not applied to yet; otherwise the latest step's outcome, or `sent` while nothing has happened. */
-export const statusOf = (app: Application): Status => {
-  if (app.isDraft) {
-    return "draft";
-  }
-  return lastEvent(app)?.outcome ?? "sent";
-};
 
 /** Sent or waiting: nobody has said yes or no yet. */
 export const isInPlay = (app: Application) => {

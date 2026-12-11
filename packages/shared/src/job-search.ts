@@ -108,3 +108,7 @@ export const Cv = CvInput.extend({
 });
 export type Cv = z.infer<typeof Cv>;
 export const CvList = z.array(Cv);
+
+/** `draft` for a job not applied to yet; otherwise the latest step's outcome, or `sent` while nothing has happened. */
+export const statusOf = (app: Application): Status =>
+  app.isDraft ? "draft" : (app.events.at(-1)?.outcome ?? "sent");
