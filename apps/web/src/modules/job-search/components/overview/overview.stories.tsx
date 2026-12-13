@@ -24,6 +24,9 @@ export const NoRepliesYet: Story = {
   args: { applications: applications.filter((a) => a.events.length === 0), cvs: [] },
 };
 
+/** Only drafts saved: nothing is sent yet, so there is nothing to count. */
+export const OnlyDrafts: Story = { args: { applications: applications.filter((a) => a.isDraft) } };
+
 export const Empty: Story = { args: { applications: [] } };
 
 export const Loading: Story = { render: () => <OverviewSkeleton /> };

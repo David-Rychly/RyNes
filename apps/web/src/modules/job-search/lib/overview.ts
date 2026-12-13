@@ -1,12 +1,27 @@
 import type { Application, Cv, Outcome, Status } from "@repo/shared/job-search";
 import { formatDate, percent, plural } from "./format";
-import { daysSince, isInPlay, lastActivity, lastEvent, NUDGE_DAYS, silenceOf, statusOf } from "./status";
+import {
+  daysSince,
+  isInPlay,
+  lastActivity,
+  lastEvent,
+  NUDGE_DAYS,
+  silenceOf,
+  statusOf,
+} from "./status";
 
 export type Nudge = { app: Application; line: string; quietDays: number; ghosted: boolean };
-export type NewsItem = { appId: string; company: string; description: string; day: string; outcome: Outcome };
+export type NewsItem = {
+  appId: string;
+  company: string;
+  description: string;
+  day: string;
+  outcome: Outcome;
+};
 export type Breakdown = { label: string; line: string };
 
-const STATUSES: Status[] = ["sent", "waiting", "offer", "denied", "withdrawn"];
+export type SentStatus = Exclude<Status, "draft">;
+const STATUSES: SentStatus[] = ["sent", "waiting", "offer", "denied", "withdrawn"];
 
 /** Still in play and quiet for two weeks or more, the quietest first. */
 export function nudges(apps: Application[], today: string): Nudge[] {
@@ -68,5 +83,8 @@ export function bySource(apps: Application[]): Breakdown[] {
 export const byCv = (apps: Application[], cvs: Cv[]): Breakdown[] =>
   cvs.map((cv) => {
     const group = apps.filter((a) => a.cvId === cv.id);
-    return { label: cv.description, line: group.length ? replyLine(group) : `${plural(0, "application")} yet` };
+    return {
+      label: cv.description,
+      line: group.length ? replyLine(group) : `${plural(0, "application")} yet`,
+    };
   });

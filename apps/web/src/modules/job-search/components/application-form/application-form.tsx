@@ -25,7 +25,7 @@ export function ApplicationForm({
   today: string;
   actions: ApplicationActions;
 }) {
-  const { form, pending, save, remove, removed } = useApplicationForm(application, cvs, today, actions);
+  const { form, pending, busy, save, markSent, saveDraft, remove, removed } = useApplicationForm(application, cvs, today, actions);
   const { errors } = form.formState;
   return (
     <FormProvider {...form}>
@@ -40,6 +40,9 @@ export function ApplicationForm({
         <FormFooter
           company={application?.company ?? ""}
           pending={pending}
+          busy={busy}
+          markSent={markSent}
+          saveDraft={saveDraft}
           error={pending ? null : (errors.root?.message ?? errors.events?.root?.message ?? null)}
           remove={remove}
           onRemoved={removed}

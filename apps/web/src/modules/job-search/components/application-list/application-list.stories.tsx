@@ -14,12 +14,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every status shows up: sent, waiting, offer, denied, withdrawn, ghosted and ignored. */
+/** Opens on the applications still in play. */
 export const Default: Story = {};
 
-export const StillInPlay: Story = { args: { initialFilters: { ...NO_FILTERS, status: "active" } } };
+/** Every status shows up: sent, waiting, offer, denied, withdrawn, ghosted and ignored. */
+export const Everything: Story = { args: { initialFilters: NO_FILTERS } };
 
-export const Ghosted: Story = { args: { initialFilters: { ...NO_FILTERS, status: "ghosted" } } };
+/** Saved from a job link, not sent yet. */
+export const Drafts: Story = { args: { initialFilters: { ...NO_FILTERS, status: ["draft"] } } };
+
+/** Several chips in one group: any of them matches. */
+export const GhostedOrIgnored: Story = {
+  args: { initialFilters: { ...NO_FILTERS, status: ["ghosted", "ignored"] } },
+};
 
 export const Searched: Story = { args: { initialFilters: { ...NO_FILTERS, query: "micro-frontend" } } };
 

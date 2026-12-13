@@ -1,4 +1,5 @@
 import {
+  boolean,
   date,
   index,
   integer,
@@ -48,6 +49,7 @@ export const jobSearchApplications = pgTable(
     company: text().notNull(),
     source: text().notNull().default(""),
     appliedOn: date({ mode: "string" }).notNull(),
+    isDraft: boolean().notNull().default(false),
     link: text().notNull().default(""),
     description: text().notNull().default(""),
     note: text().notNull().default(""),

@@ -10,11 +10,16 @@ const VARIANT: Record<Status, ComponentProps<typeof Badge>["variant"]> = {
   offer: "success",
   denied: "destructive",
   withdrawn: "outline",
+  draft: "outline",
 };
 
 /** Where an application stands, as a word on a chip. */
 export function StatusBadge({ status }: { status: Status }) {
-  return <Badge variant={VARIANT[status]}>{STATUS_LABEL[status]}</Badge>;
+  return (
+    <Badge variant={VARIANT[status]} className={status === "draft" ? "border-dashed" : undefined}>
+      {STATUS_LABEL[status]}
+    </Badge>
+  );
 }
 
 /** Ghosted or Ignored; the hint says since when. */

@@ -1,6 +1,6 @@
 import type { Application, ApplicationInput } from "@repo/shared/job-search";
 import type { ApplicationRepository, CvRepository } from "../repository";
-import { JobSearchError, NO_APPLICATION, NO_CV } from "./errors";
+import { DRAFT_WITH_STEPS, JobSearchError, NO_APPLICATION, NO_CV } from "./errors";
 
 /** Steps oldest first; the same day keeps the order they were given in. */
 const tidy = (input: ApplicationInput): ApplicationInput => ({
@@ -17,6 +17,11 @@ export function createApplicationsService(apps: ApplicationRepository, cvs: CvRe
     if (input.cvId && !(await cvs.find(userId, input.cvId))) throw new JobSearchError(400, NO_CV);
   }
 
+  /** Drafts can not have events, application must be submitted first. */
+  function checkDraft(input: ApplicationInput) {
+    if (input.isDraft && input.events.length > 0) throw new JobSearchError(400, DRAFT_WITH_STEPS);
+  }
+
   return {
     list: (userId: string): Promise<Application[]> => apps.list(userId),
 
@@ -28,11 +33,13 @@ export function createApplicationsService(apps: ApplicationRepository, cvs: CvRe
 
     async create(userId: string, input: ApplicationInput): Promise<Application> {
       await checkCv(userId, input);
+      checkDraft(input);
       return apps.create(userId, tidy(input));
     },
 
     async update(userId: string, id: string, input: ApplicationInput): Promise<Application> {
       await checkCv(userId, input);
+      checkDraft(input);
       const app = await apps.update(userId, id, tidy(input));
       if (!app) throw new JobSearchError(404, NO_APPLICATION);
       return app;

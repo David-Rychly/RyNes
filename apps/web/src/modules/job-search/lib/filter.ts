@@ -4,26 +4,45 @@ import { isInPlay, lastActivity, silenceOf, statusOf } from "./status";
 
 /** `active` is sent or waiting; `ghosted` and `ignored` are the quiet ones. */
 export type StatusFilter =
-  "all" | "active" | "sent" | "waiting" | "offer" | "denied" | "withdrawn" | "ghosted" | "ignored";
+  | "active"
+  | "draft"
+  | "sent"
+  | "waiting"
+  | "offer"
+  | "denied"
+  | "withdrawn"
+  | "ghosted"
+  | "ignored";
 export type SortKey = "newest" | "oldest" | "activity" | "company";
 
+/** Each list holds the picked chips; an empty list means any. */
 export type ListFilters = {
   query: string;
-  status: StatusFilter;
-  /** "all" or a source name. */
-  source: string;
-  /** "all" or a CV version id. */
-  cv: string;
+  status: StatusFilter[];
+  /** Source names. */
+  source: string[];
+  /** CV version ids. */
+  cv: string[];
   sort: SortKey;
 };
 
-export const NO_FILTERS: ListFilters = { query: "", status: "all", source: "all", cv: "all", sort: "newest" };
+export const NO_FILTERS: ListFilters = {
+  query: "",
+  status: [],
+  source: [],
+  cv: [],
+  sort: "activity",
+};
+
+/** What the list opens with: only the applications still in play. */
+export const DEFAULT_FILTERS: ListFilters = { ...NO_FILTERS, status: ["active"] };
 
 export const isFiltered = (f: ListFilters) =>
-  f.query.trim() !== "" || f.status !== "all" || f.source !== "all" || f.cv !== "all";
+  f.query.trim() !== "" || f.status.length > 0 || f.source.length > 0 || f.cv.length > 0;
+
+const anyOf = <V>(picked: V[], value: V) => picked.length === 0 || picked.includes(value);
 
 export function matchesStatus(app: Application, status: StatusFilter, today: string): boolean {
-  if (status === "all") return true;
   if (status === "active") return isInPlay(app);
   if (status === "ghosted" || status === "ignored") return silenceOf(app, today)?.kind === status;
   return statusOf(app) === status;
@@ -51,14 +70,18 @@ const SORTS: Record<SortKey, (a: Application, b: Application) => number> = {
   company: (a, b) => a.company.localeCompare(b.company),
 };
 
-export function filterApplications(apps: Application[], f: ListFilters, today: string): Application[] {
+export function filterApplications(
+  apps: Application[],
+  f: ListFilters,
+  today: string,
+): Application[] {
   const query = f.query.trim().toLowerCase();
   return apps
     .filter(
       (app) =>
-        matchesStatus(app, f.status, today) &&
-        (f.source === "all" || (app.source || "Unknown") === f.source) &&
-        (f.cv === "all" || app.cvId === f.cv) &&
+        (f.status.length === 0 || f.status.some((s) => matchesStatus(app, s, today))) &&
+        anyOf(f.source, app.source || "Unknown") &&
+        anyOf(f.cv, app.cvId) &&
         (!query || haystack(app).includes(query)),
     )
     .sort(SORTS[f.sort]);

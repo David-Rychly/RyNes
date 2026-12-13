@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rynes": {
+      "command": "fnm",
+      "args": ["exec", "--using=26", "pnpm", "--silent", "--filter", "mcp", "start"]
+    }
+  }
+}

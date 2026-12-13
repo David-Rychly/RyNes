@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, within } from "storybook/test";
-import { applications, cvs, mews, today } from "../fixtures";
+import { applications, cvs, draft, mews, today } from "../fixtures";
 import { ApplicationForm } from "./application-form";
 import { ApplicationFormSkeleton } from "./application-form-skeleton";
 
@@ -33,10 +33,52 @@ export const Editing: Story = {};
 
 export const New: Story = { args: { application: null } };
 
+/** Save as draft says it's working while it saves a job not applied to yet. */
+export const SavingAsDraft: Story = {
+  args: { application: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText(/^company/i), "GoodData");
+    await userEvent.click(canvas.getByRole("button", { name: "Save as draft" }));
+    await expect(await canvas.findByRole("button", { name: "Saving draft…" })).toBeDisabled();
+  },
+};
+
 /** Waiting, but quiet for more than 20 days after the last step. */
 export const Ghosted: Story = { args: { application: applications.find((a) => a.id === "a5")! } };
 
 export const Offer: Story = { args: { application: applications.find((a) => a.id === "a3")! } };
+
+/** Not sent yet: no steps can be added, and Mark as sent saves it as sent today. */
+export const Draft: Story = { args: { application: draft } };
+
+/** Mark as sent says it's working while it saves. */
+export const MarkingAsSent: Story = {
+  args: { application: draft },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("button", { name: "Add event" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Mark as sent" }));
+    await expect(await canvas.findByRole("button", { name: "Marking as sent…" })).toBeDisabled();
+  },
+};
+
+/** Marking as sent fails: the error shows and it's still a draft. */
+export const MarkAsSentFails: Story = {
+  args: {
+    application: draft,
+    actions: {
+      save: async () => ({ status: "failed", error: "Couldn't reach the server. Try again in a moment." }),
+      remove: async () => ({ status: "done" }),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Mark as sent" }));
+    await expect(await canvas.findByText(/couldn't reach the server/i)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Mark as sent" })).toBeEnabled();
+  },
+};
 
 export const NoCvVersionsYet: Story = { args: { application: null, cvs: [] } };
 

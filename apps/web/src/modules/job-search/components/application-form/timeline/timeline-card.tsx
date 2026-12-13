@@ -17,6 +17,8 @@ export function TimelineCard({ application, cvs, today }: { application: Applica
   const draft = useWatch({ control }) as ApplicationDraft;
   const app = draftAsApplication(draft);
   const silence = silenceOf(app, today);
+  // A draft has no steps yet (the API refuses them): it gets them once it's marked as sent.
+  const isDraft = app.isDraft;
   // The fields hold a new event before the watched values do, and the watched values hold later edits.
   const order = newestFirst(events.fields.map((f, i) => draft.events?.[i]?.day ?? f.day));
   const [fresh, setFresh] = useState<number | null>(null);
@@ -29,9 +31,11 @@ export function TimelineCard({ application, cvs, today }: { application: Applica
     <Card>
       <CardHeader>
         <CardTitle>What happened next</CardTitle>
-        <CardAction>
-          <AddEventMenu today={today} onAdd={add} />
-        </CardAction>
+        {isDraft ? null : (
+          <CardAction>
+            <AddEventMenu today={today} onAdd={add} />
+          </CardAction>
+        )}
       </CardHeader>
       <ol className="flex flex-col">
         <TimelineItem dot="today">
@@ -45,7 +49,11 @@ export function TimelineCard({ application, cvs, today }: { application: Applica
               {silence.hint}
             </p>
           ) : null}
-          {order.length === 0 ? (
+          {isDraft ? (
+            <p className="type-small mt-1 text-muted-foreground">
+              Not sent yet. Mark it as sent when you apply, then add what happens next here.
+            </p>
+          ) : order.length === 0 ? (
             <p className="type-small mt-1 text-muted-foreground">
               Nothing yet. When a recruiter gets in touch or you hear back, add it here and the status follows the
               newest event.

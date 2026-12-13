@@ -10,4 +10,6 @@ export class JobSearchError extends Error {
 
 export const NO_APPLICATION = "That application isn't on the list any more.";
 export const NO_CV = "That CV version isn't on the list any more.";
-export const CV_IN_USE = "An application sent this CV version, so it stays to keep your history complete.";
+export const CV_IN_USE =
+  "An application sent this CV version, so it stays to keep your history complete.";
+export const DRAFT_WITH_STEPS = "A draft can't have steps yet. Remove them, or save it as sent.";

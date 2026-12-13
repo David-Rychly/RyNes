@@ -4,7 +4,7 @@ import type { Application, ApplicationInput, Cv } from "@repo/shared/job-search"
 import type { ApplicationRepository, CvRepository } from "../repository";
 import { createApplicationsService } from "./applications";
 import { createCvsService } from "./cvs";
-import { CV_IN_USE, JobSearchError, NO_APPLICATION, NO_CV } from "./errors";
+import { CV_IN_USE, DRAFT_WITH_STEPS, JobSearchError, NO_APPLICATION, NO_CV } from "./errors";
 
 const ME = "u1";
 const SOMEONE_ELSE = "u2";
@@ -13,6 +13,7 @@ const input = (extra: Partial<ApplicationInput> = {}): ApplicationInput => ({
   company: "Mews",
   source: "Company site",
   appliedOn: "2026-10-13",
+  isDraft: false,
   link: "",
   description: "",
   note: "",
@@ -56,7 +57,12 @@ function appRepo(): ApplicationRepository & { saved: Application[] } {
       saved.push(app);
       return app;
     },
-    update: async () => undefined,
+    update: async (_userId, id, data) => {
+      const i = saved.findIndex((a) => a.id === id);
+      if (i < 0) return undefined;
+      saved[i] = { ...data, id };
+      return saved[i];
+    },
     remove: async () => false,
   };
 }
@@ -68,7 +74,12 @@ describe("applications", () => {
       ME,
       input({
         events: [
-          { day: "2026-11-06", description: "Take-home task sent back", detail: "", outcome: "waiting" },
+          {
+            day: "2026-11-06",
+            description: "Take-home task sent back",
+            detail: "",
+            outcome: "waiting",
+          },
           { day: "2026-10-20", description: "Call with recruiter", detail: "", outcome: "waiting" },
           { day: "2026-11-06", description: "Second call", detail: "", outcome: "waiting" },
         ],
@@ -82,13 +93,59 @@ describe("applications", () => {
 
   it("only takes the person's own CV versions", async () => {
     const service = createApplicationsService(appRepo(), cvRepo([{ ...cv, owner: SOMEONE_ELSE }]));
-    await assert.rejects(service.create(ME, input({ cvId: "cv1" })), new JobSearchError(400, NO_CV));
+    await assert.rejects(
+      service.create(ME, input({ cvId: "cv1" })),
+      new JobSearchError(400, NO_CV),
+    );
   });
 
   it("says when an application is gone", async () => {
     const service = createApplicationsService(appRepo(), cvRepo([]));
     await assert.rejects(service.get(ME, "nope"), new JobSearchError(404, NO_APPLICATION));
-    await assert.rejects(service.update(ME, "nope", input()), new JobSearchError(404, NO_APPLICATION));
+    await assert.rejects(
+      service.update(ME, "nope", input()),
+      new JobSearchError(404, NO_APPLICATION),
+    );
+  });
+});
+
+describe("drafts", () => {
+  const step = {
+    day: "2026-10-20",
+    description: "Call with recruiter",
+    detail: "",
+    outcome: "waiting",
+  } as const;
+
+  it("saves a draft and reads it back as one", async () => {
+    const service = createApplicationsService(appRepo(), cvRepo([]));
+    const created = await service.create(ME, input({ isDraft: true }));
+    assert.equal((await service.get(ME, created.id)).isDraft, true);
+  });
+
+  it("refuses a draft with steps", async () => {
+    const service = createApplicationsService(appRepo(), cvRepo([]));
+    await assert.rejects(
+      service.create(ME, input({ isDraft: true, events: [step] })),
+      new JobSearchError(400, DRAFT_WITH_STEPS),
+    );
+  });
+
+  it("refuses steps added to a draft by editing it", async () => {
+    const service = createApplicationsService(appRepo(), cvRepo([]));
+    const draft = await service.create(ME, input({ isDraft: true }));
+    await assert.rejects(
+      service.update(ME, draft.id, input({ isDraft: true, events: [step] })),
+      new JobSearchError(400, DRAFT_WITH_STEPS),
+    );
+  });
+
+  it("takes steps once the draft is marked as sent", async () => {
+    const service = createApplicationsService(appRepo(), cvRepo([]));
+    const draft = await service.create(ME, input({ isDraft: true }));
+    const sent = await service.update(ME, draft.id, input({ isDraft: false, events: [step] }));
+    assert.equal(sent.isDraft, false);
+    assert.equal(sent.events.length, 1);
   });
 });
 

@@ -40,7 +40,8 @@ async function Edit({ params }: Props) {
   const [, application] = await Promise.all([getCurrentUser(), fetchApplication(id)]);
   if (!application) notFound();
   const today = todayKey(new Date());
-  const applied = `Applied ${formatDate(application.appliedOn, today)}${application.source ? ` via ${application.source}` : ""}`;
+  const verb = application.isDraft ? "Saved" : "Applied";
+  const applied = `${verb} ${formatDate(application.appliedOn, today)}${application.source ? ` via ${application.source}` : ""}`;
   return (
     <>
       <PageHeader module={jobSearchModule} back={BACK} title={application.company} description={applied} />
