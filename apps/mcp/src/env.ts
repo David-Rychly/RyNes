@@ -5,6 +5,8 @@
 export type Env = {
   /** The rynes API, such as http://localhost:4001 or the live one. No trailing slash. */
   apiUrl: string;
+  /** The rynes web, such as http://localhost:4000 or the live one. No trailing slash. */
+  webUrl: string;
   /** A sign-in token made with token:create. Whoever has it acts as you. */
   token: string;
 };
@@ -17,10 +19,17 @@ function required(name: string, hint: string): string {
 
 export function env(): Env {
   return {
-    apiUrl: required("API_URL", "Use http://localhost:4001 with pnpm dev running, or the live API.").replace(
-      /\/+$/,
-      "",
+    apiUrl: required(
+      "API_URL",
+      "Use http://localhost:4001 with pnpm dev running, or the live API.",
+    ).replace(/\/+$/, ""),
+    webUrl: required(
+      "WEB_URL",
+      "Use http://localhost:4000 with pnpm dev running, or the live URL.",
+    ).replace(/\/+$/, ""),
+    token: required(
+      "RYNES_TOKEN",
+      "Make one with: pnpm --filter api token:create --email <your email>.",
     ),
-    token: required("RYNES_TOKEN", "Make one with: pnpm --filter api token:create --email <your email>."),
   };
 }
