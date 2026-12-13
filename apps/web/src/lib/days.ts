@@ -1,10 +1,5 @@
 // Days in the app are Prague days, whatever time zone the server or browser runs in.
-const TIME_ZONE = "Europe/Prague";
-
-// en-CA formats as YYYY-MM-DD.
-const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
-/** Today in Prague, `YYYY-MM-DD`. */
-export const todayKey = (now: Date) => dayKeyFormat.format(now);
+export { todayKey } from "@repo/shared/days";
 
 // Day keys are read as UTC midnight, so the formats below use UTC to show the same day back.
 const keyToDate = (key: string) => new Date(`${key}T00:00:00Z`);
