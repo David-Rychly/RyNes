@@ -38,7 +38,7 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [x] |
 | 7 | `job_search_create_application` | `apps/mcp/src/tools` | [x] |
 | 8 | Plug it into Claude Code | `.mcp.json` | [x] |
-| 9 | The `/job-draft` skill | `.claude/skills/job-draft` | [ ] |
+| 9 | The `/job-draft` skill | `.claude/skills/job-draft` | [x] |
 | 10 | Import the Excel list | a chat with Claude | [ ] |
 
 Parts 1 and 2 are a normal app feature and work on their own: the app's own form can save a draft before any MCP
