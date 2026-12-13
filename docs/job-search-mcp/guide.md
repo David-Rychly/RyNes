@@ -36,8 +36,8 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 4 | An MCP server with a `ping` tool | `apps/mcp` | [x] |
 | 5 | The API client the tools share | `apps/mcp/src` | [x] |
 | 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [x] |
-| 7 | `job_search_create_application` | `apps/mcp/src/tools` | [ ] |
-| 8 | Plug it into Claude Code | `.mcp.json` | [ ] |
+| 7 | `job_search_create_application` | `apps/mcp/src/tools` | [x] |
+| 8 | Plug it into Claude Code | `.mcp.json` | [x] |
 | 9 | The `/job-draft` command | `.claude/commands` | [ ] |
 | 10 | Import the Excel list | a chat with Claude | [ ] |
 
@@ -458,12 +458,18 @@ A `.mcp.json` at the repo root, so Claude Code in this project starts the server
    ```json
    {
      "mcpServers": {
-       "rynes": { "command": "cmd", "args": ["/c", "pnpm", "--silent", "--filter", "mcp", "start"] }
+       "rynes": {
+         "command": "fnm",
+         "args": ["exec", "--using=26", "pnpm", "--silent", "--filter", "mcp", "start"]
+       }
      }
    }
    ```
-   `cmd /c` because on Windows `pnpm` is a `.cmd` file that can't be started directly. `--silent` because pnpm
-   would otherwise print its own lines to stdout and break the conversation (part 4, step 5).
+   `fnm exec --using=26` because Node comes from fnm and is on PATH only in shells where fnm was activated; Claude
+   Code starts the server without that, and plain `pnpm` fails with "'node' is not recognized". pnpm is a real
+   `pnpm.exe` (WinGet), so no `cmd /c` is needed. `--silent` because pnpm would otherwise print its own lines to
+   stdout and break the conversation (part 4, step 5). Each argument is its own string: Claude Code runs the
+   command without a shell.
 2. **The token stays out of it.** `.mcp.json` is committed; the token lives in `apps/mcp/.env`, which the start
    script reads (`pnpm --filter mcp` runs it inside `apps/mcp`, so `.env` is found there).
 3. **Local or live.** `API_URL` and `WEB_URL` in `apps/mcp/.env` decide where drafts go. Keep them on localhost
