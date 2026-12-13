@@ -38,7 +38,7 @@ and reviews) or **"do part N"** (Claude writes it and explains). Tick the table 
 | 6 | `job_search_list_applications` | `apps/mcp/src/tools` | [x] |
 | 7 | `job_search_create_application` | `apps/mcp/src/tools` | [x] |
 | 8 | Plug it into Claude Code | `.mcp.json` | [x] |
-| 9 | The `/job-draft` command | `.claude/commands` | [ ] |
+| 9 | The `/job-draft` skill | `.claude/skills/job-draft` | [ ] |
 | 10 | Import the Excel list | a chat with Claude | [ ] |
 
 Parts 1 and 2 are a normal app feature and work on their own: the app's own form can save a draft before any MCP
@@ -485,11 +485,13 @@ answers.
 
 ---
 
-## Part 9 · The `/job-draft` command
+## Part 9 · The `/job-draft` skill
 
 ### What you're building
 
-`.claude/commands/job-draft.md`: a saved prompt, so `/job-draft <link>` always does the job the same way.
+`.claude/skills/job-draft/SKILL.md`: a saved recipe, so `/job-draft <link>` always does the job the same way. A skill
+rather than a command file because it's a folder: the profile and letter examples it reads sit next to it.
+`disable-model-invocation: true` makes it run only when you type it, since it writes to your data.
 
 ### Why
 
@@ -498,7 +500,7 @@ duplicates, write three letters, Czech or English…" every time.
 
 ### How, step by step
 
-The command file is plain instructions, with `$ARGUMENTS` where the link goes. It should tell Claude to:
+`SKILL.md` is plain instructions, with `$ARGUMENTS` where the link goes. It should tell Claude to:
 
 1. **Read the posting** at `$ARGUMENTS` with WebFetch. If the page needs a sign-in (LinkedIn does), stop and ask
    you to paste the posting's text.
@@ -511,9 +513,9 @@ The command file is plain instructions, with `$ARGUMENTS` where the link goes. I
    experience you don't have.
 5. **Save** with `job_search_create_application` and reply with one line and the app link.
 
-**What Claude knows about you.** Good letters need your background. Keep a short profile (experience, strengths,
-what you're looking for, the tone you like) in `.claude/job-profile.md`, and have the command read it. Add that
-path to `.gitignore`: it's personal. Later, a `job_search_list_cvs` tool could give Claude your latest CV instead.
+**What Claude knows about you.** Good letters need your background. The skill reads two files next to it:
+`profile.md` (the CV, plus what you're looking for) and `cover-letter-examples.md` (letters you sent, for your
+voice). Both are in `.gitignore`: they're personal. Later, a `job_search_list_cvs` tool could give Claude your latest CV instead.
 
 ### Check
 

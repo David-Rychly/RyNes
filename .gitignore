@@ -13,3 +13,7 @@ next-env.d.ts
 npm-debug.log*
 pnpm-debug.log*
 storybook-static
+
+# job-draft skill: personal profile and letters
+.claude/skills/job-draft/profile.md
+.claude/skills/job-draft/cover-letter-examples.md
