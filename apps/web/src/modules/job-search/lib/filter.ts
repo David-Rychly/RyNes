@@ -2,7 +2,7 @@ import type { Application } from "@repo/shared/job-search";
 import { textOf } from "./html";
 import { isInPlay, lastActivity, silenceOf, statusOf } from "./status";
 
-/** `active` is sent or waiting; `ghosted` and `ignored` are the quiet ones. */
+/** `active` is draft, sent or waiting, minus the ones quiet for two months; `ghosted` and `ignored` are the quiet ones. */
 export type StatusFilter =
   | "active"
   | "draft"
@@ -43,7 +43,7 @@ export const isFiltered = (f: ListFilters) =>
 const anyOf = <V>(picked: V[], value: V) => picked.length === 0 || picked.includes(value);
 
 export function matchesStatus(app: Application, status: StatusFilter, today: string): boolean {
-  if (status === "active") return isInPlay(app);
+  if (status === "active") return isInPlay(app, today);
   if (status === "ghosted" || status === "ignored") return silenceOf(app, today)?.kind === status;
   return statusOf(app) === status;
 }

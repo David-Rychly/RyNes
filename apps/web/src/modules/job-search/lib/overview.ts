@@ -23,10 +23,15 @@ export type Breakdown = { label: string; line: string };
 export type SentStatus = Exclude<Status, "draft">;
 const STATUSES: SentStatus[] = ["sent", "waiting", "offer", "denied", "withdrawn"];
 
-/** Still in play and quiet for two weeks or more, the quietest first. */
+/** Sent, still in play and quiet for two weeks or more, the quietest first. Drafts need no follow-up. */
 export function nudges(apps: Application[], today: string): Nudge[] {
   return apps
-    .filter((app) => isInPlay(app) && daysSince(lastActivity(app), today) >= NUDGE_DAYS)
+    .filter(
+      (app) =>
+        !app.isDraft &&
+        isInPlay(app, today) &&
+        daysSince(lastActivity(app), today) >= NUDGE_DAYS,
+    )
     .map((app) => {
       const last = lastEvent(app);
       const line = last
@@ -49,7 +54,7 @@ export function news(apps: Application[], limit = 6): NewsItem[] {
 export function stats(apps: Application[], today: string) {
   const replied = apps.filter((a) => a.events.length > 0).length;
   return {
-    inPlay: apps.filter(isInPlay).length,
+    inPlay: apps.filter((a) => isInPlay(a, today)).length,
     sentLast30: apps.filter((a) => daysSince(a.appliedOn, today) <= 30).length,
     replyRate: percent(replied, apps.length),
     offers: apps.filter((a) => statusOf(a) === "offer").length,

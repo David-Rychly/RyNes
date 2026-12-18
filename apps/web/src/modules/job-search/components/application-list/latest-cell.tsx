@@ -9,7 +9,7 @@ export function LatestCell({ app, today }: { app: Application; today: string }) 
   const lastDay = last?.day ?? app.appliedOn;
   const summary = (
     <>
-      <span>{last?.description ?? "Application sent"}</span>
+      <span>{last?.description ?? (app.isDraft ? "Not sent yet" : "Application sent")}</span>
       <span className="type-small type-num text-muted-foreground">
         {formatDate(lastDay, today)}, {plural(daysSince(lastDay, today), "day")} ago
       </span>

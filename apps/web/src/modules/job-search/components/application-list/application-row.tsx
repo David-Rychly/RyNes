@@ -32,7 +32,10 @@ export function ApplicationRow({ app, cvName, today }: { app: Application; cvNam
       onKeyDown={onKey}
       className="cursor-pointer border-t align-middle transition-colors outline-none hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
-      <td className="py-3 pr-4 pl-card">
+      {/* Drafts get an orange edge; an inset shadow keeps the columns aligned with other rows. */}
+      <td
+        className={`py-3 pr-4 pl-card ${app.isDraft ? "shadow-[inset_3px_0_0_var(--color-attention)]" : ""}`}
+      >
         <span className="type-body-strong">{app.company}</span>
       </td>
       <td className="max-w-70 px-4 py-3">

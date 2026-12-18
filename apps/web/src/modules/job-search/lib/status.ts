@@ -11,10 +11,17 @@ export const NUDGE_DAYS = 14;
 /** The latest step (events are kept oldest first), or null before anything happened. */
 export const lastEvent = (app: Application): JobEvent | null => app.events.at(-1) ?? null;
 
-/** Sent or waiting: nobody has said yes or no yet. */
-export const isInPlay = (app: Application) => {
+/** After this many quiet days a sent or waiting application counts as given up. */
+export const GIVE_UP_DAYS = 60;
+
+/** Draft, sent or waiting: nobody has said yes or no yet, and it hasn't been quiet for two months. */
+export const isInPlay = (app: Application, today: string) => {
   const status = statusOf(app);
-  return status === "sent" || status === "waiting";
+  if (status === "draft") return true;
+  return (
+    (status === "sent" || status === "waiting") &&
+    daysSince(lastActivity(app), today) <= GIVE_UP_DAYS
+  );
 };
 
 /** The day anything last happened: the latest step, or the day of applying. */

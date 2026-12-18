@@ -93,6 +93,7 @@ const extra = {
   "primary-soft": "accent-soft",
   success: "success",
   warning: "warning",
+  attention: "attention",
   danger: "danger",
   scrim: "scrim",
 };

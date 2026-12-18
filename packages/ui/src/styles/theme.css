@@ -28,6 +28,7 @@
   --fa-chart-5: oklch(0.45 0.085 224.283);
   --fa-success: oklch(0.765 0.177 163.223);
   --fa-warning: oklch(0.828 0.189 84.429);
+  --fa-attention: oklch(0.75 0.183 55.934);
   --fa-danger: oklch(0.704 0.191 22.216);
   --fa-scrim: oklch(0 0 0 / 80%);
   color-scheme: dark;
@@ -200,6 +201,7 @@
   --color-primary-soft: var(--fa-accent-soft);
   --color-success: var(--fa-success);
   --color-warning: var(--fa-warning);
+  --color-attention: var(--fa-attention);
   --color-danger: var(--fa-danger);
   --color-scrim: var(--fa-scrim);
   --radius-sm: calc(var(--radius) * 0.6);
