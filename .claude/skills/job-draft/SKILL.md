@@ -3,7 +3,7 @@ name: job-draft
 description: Save a job posting as a draft application in the family app, with three cover letter versions to pick from.
 argument-hint: <job posting link>
 disable-model-invocation: true
-allowed-tools: WebFetch, Read, mcp__rynes__job_search_list_applications, mcp__rynes__job_search_create_application
+allowed-tools: Bash, Read, mcp__rynes__job_search_list_applications, mcp__rynes__job_search_create_application
 ---
 
 Save the job posting at $ARGUMENTS as a draft job application. Follow the steps in order and stop where a step says so.
@@ -11,12 +11,20 @@ Save the job posting at $ARGUMENTS as a draft job application. Follow the steps 
 ## 1. Read the posting
 
 - If no link was given, ask for one and stop.
-- Fetch the link with WebFetch. Ask it for the **full posting text, word for word**: title, company, place, salary,
-  every section with its headings and lists. Not a summary: the text is saved as the posting.
+- You need the **full posting text, word for word**: title, company, place, salary, every section with its headings
+  and lists. Not a summary: the text is saved as the posting.
+- Download the page with `curl -sL -A "Mozilla/5.0" -o <scratchpad>/job/page.html "<link>"` (a new folder in the
+  scratchpad) and pull the text out yourself. WebFetch won't do: for most sites it only returns a summary.
+  - First look for a `<script type="application/ld+json">` with `"@type": "JobPosting"` (jobs.cz, most job
+    boards). Its `description` is the posting as HTML; `title`, `hiringOrganization`, `jobLocation`, `baseSalary`
+    and `validThrough` fill in the rest. Parse it with `node -e` and `JSON.parse`, not by hand.
+  - Otherwise take the posting's main block from the HTML (strip tags, keep headings and lists).
+  - Contacts (recruiter name, phone, email) are often outside the description: grep the page for them.
+  - If `baseSalary` is in the data but the visible text says no salary, save the range and say where it came from.
 - If the page needs a sign-in (LinkedIn does), shows no posting, or the job is closed, say so, ask the user to
   paste the posting text, and stop.
-- If you only get a summary or a translation instead of the original text, ask the user to paste the posting text
-  and stop. Say what you learned so far (role, place, remote, salary) so they can decide whether it's worth it.
+- If you can't get the original text from the download, ask the user to paste it and stop. Say what you learned so
+  far (role, place, remote, salary) so they can decide whether it's worth it.
 
 ## 2. Check it isn't saved already
 
